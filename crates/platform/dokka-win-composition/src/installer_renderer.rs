@@ -11,6 +11,7 @@ use std::sync::Arc;
 
 use dokka_scene::{Color, IconImage, Scene};
 use windows::System::DispatcherQueueController;
+use windows::UI::Composition::Desktop::DesktopWindowTarget;
 use windows::UI::Composition::{Compositor, ContainerVisual, SpriteVisual};
 use windows::Win32::Foundation::HWND;
 use windows::Win32::System::WinRT::Composition::ICompositorDesktopInterop;
@@ -47,6 +48,9 @@ pub struct InstallerRenderer {
     layers: Option<SceneLayers>,
     content: ContainerVisual,
     painter: Painter,
+    // Engancha el árbol visual a la ventana: si se suelta, la ventana
+    // queda transparente.
+    _target: DesktopWindowTarget,
     compositor: Compositor,
     // Va al final: el compositor necesita la cola mientras exista.
     _queue: DispatcherQueueController,
@@ -210,6 +214,7 @@ impl InstallerRenderer {
             layers: None,
             content,
             painter,
+            _target: target,
             compositor,
             _queue: queue,
         })
