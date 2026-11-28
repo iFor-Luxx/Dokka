@@ -74,6 +74,12 @@ impl SceneLayers {
         self.content.clone()
     }
 
+    /// Padre del contenido: lo que cuelga aquí debajo no se funde con él.
+    /// Solo lo usa el instalador para la foto y la entrada.
+    pub(crate) fn holder_root(&self) -> ContainerVisual {
+        self.holder.clone()
+    }
+
     pub(crate) fn build(
         compositor: &Compositor,
         painter: &Painter,

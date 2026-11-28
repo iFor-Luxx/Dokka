@@ -1,8 +1,8 @@
 //! Dibujador de UNA sola ventana para el instalador.
 //!
-//! Reutiliza `Painter` y `SceneLayers` como el resto de Dokka: la foto de
-//! fondo va colgada al fondo del contenido (debajo de tarjetas y textos,
-//! encima del cristal) y recortada a las esquinas. `SceneRenderer` pide seis
+//! Reutiliza `Painter` y `SceneLayers` como el resto de Dokka: foto y entrada
+//! cuelgan del `holder`, bajo el contenido y no dentro (su fundido es solo de
+//! la interfaz), sobre el cristal y recortadas a las esquinas. `SceneRenderer` pide seis
 //! ventanas y no sirve aquí. La entrada inicial (fondo y montañas que viajan
 //! desenfocadas, fundido de la foto y subida del contenido) la animan los
 //! visuales de `installer_entry_layers` con el compositor.
@@ -83,6 +83,9 @@ impl InstallerRenderer {
             .as_ref()
             .is_none_or(|layers| !layers.matches(scene));
         let layers = self.layers.take();
+        if rebuild && let Some(old) = &layers {
+            self.detach_from(old);
+        }
         self.layers = Some(Self::apply_tree(
             &self.compositor,
             &self.painter,
@@ -96,15 +99,16 @@ impl InstallerRenderer {
         if !self.photo_placed
             && let Some(layers) = &self.layers
         {
+            let holder = layers.holder_root();
             let content = layers.content_root();
-            content.Children()?.InsertAtBottom(&self.photo)?;
+            holder.Children()?.InsertAtBottom(&self.photo)?;
             self.photo_placed = true;
             if let (Some(entry), Some(timing)) = (&mut self.entry, &self.timing)
-                && (entry.place(&content).is_err()
+                && (entry.place(&holder).is_err()
                     || Self::start_entry(&self.compositor, &*entry, timing, &self.photo, &content)
                         .is_err())
             {
-                let _ = Self::drop_entry(&mut self.entry, &content, &self.photo, &content);
+                let _ = Self::drop_entry(&mut self.entry, &holder, &self.photo, &content);
                 self.timing = None;
                 let _ = self.photo.SetOpacity(1.0);
                 let _ = content.SetOpacity(1.0);
@@ -127,15 +131,27 @@ impl InstallerRenderer {
             self.timing = None;
             return Ok(());
         };
-        let content = layers.content_root();
+        let (holder, content) = (layers.holder_root(), layers.content_root());
         if let Some(entry) = self.entry.take()
-            && let Err(error) = entry.finish(&content, &self.photo, &content)
+            && let Err(error) = entry.finish(&holder, &self.photo, &content)
         {
             self.timing = None;
             return Err(CompositionError::from(error));
         }
         self.timing = None;
         Ok(())
+    }
+
+    /// Suelta foto y entrada del árbol viejo: Windows las cerraría con él.
+    fn detach_from(&mut self, old: &SceneLayers) {
+        let holder = old.holder_root();
+        if let Some(entry) = self.entry.take() {
+            let _ = entry.finish(&holder, &self.photo, &old.content_root());
+        }
+        self.timing = None;
+        let _ = holder
+            .Children()
+            .and_then(|children| children.Remove(&self.photo));
     }
 
     /// Arranca la entrada una sola vez tras colgar las capas.

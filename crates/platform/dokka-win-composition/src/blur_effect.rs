@@ -51,7 +51,9 @@ const BLUR_OPTIMIZATION_SPEED: u32 = 0;
 const BLUR_BORDER_MODE_SOFT: u32 = 0;
 
 /// Desenfoque gaussiano con una sola fuente: solo el radio (índice 0) cambia.
-#[implement(IGraphicsEffect, IGraphicsEffectD2D1Interop)]
+/// `IGraphicsEffectSource` va en la lista aunque `IGraphicsEffect` ya la
+/// requiera: si falta, el compositor no la encuentra y rechaza el efecto.
+#[implement(IGraphicsEffect, IGraphicsEffectSource, IGraphicsEffectD2D1Interop)]
 struct GaussianBlurEffect {
     amount: f32,
     source: IGraphicsEffectSource,
