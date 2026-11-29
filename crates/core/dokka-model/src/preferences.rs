@@ -1,5 +1,6 @@
 //! Lo que el usuario puede ajustar desde Preferencias.
 
+use super::battery_style::{BatteryBarStyle, BatteryPanelStyle};
 use super::control_item::HiddenControls;
 
 /// Límites de los multiplicadores del dock, sobre las medidas del tema (1.0).
@@ -91,6 +92,12 @@ pub struct MenubarPreferences {
     pub order: [MenubarItem; 7],
     /// Controles del centro ocultos; los demás se reacomodan sin huecos.
     pub hidden_controls: HiddenControls,
+    /// Cómo se ve la batería en la barra.
+    pub battery_bar: BatteryBarStyle,
+    /// Cómo se ve el panel de la batería.
+    pub battery_panel: BatteryPanelStyle,
+    /// Lee accesorios con receptor USB.
+    pub battery_receivers: bool,
 }
 
 /// Un icono ordenable de la parte derecha de la barra.
@@ -130,6 +137,9 @@ impl Default for MenubarPreferences {
             background_apps: true,
             order: MenubarItem::FACTORY_ORDER,
             hidden_controls: HiddenControls::empty(),
+            battery_bar: BatteryBarStyle::default(),
+            battery_panel: BatteryPanelStyle::default(),
+            battery_receivers: true,
         }
     }
 }

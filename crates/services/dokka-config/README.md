@@ -11,7 +11,9 @@ las preferencias en `%APPDATA%\Dokka\preferences.txt` (`PreferencesFile`,
 `menubar.music`, `menubar.language`, `menubar.search`, `menubar.control_center`,
 `menubar.background_apps`, `menubar.hidden_controls` (nombres en minúsculas
 separados por comas, en el orden de fábrica; lo desconocido se ignora y vacío
-es nada oculto), `menubar.order` (`volume,network,music,background_apps,language,search,control_center`
+es nada oculto), `menubar.battery_bar` (`icon` o `percent`), `menubar.battery_panel`
+(`rings` o `list`), `menubar.battery_receivers` (`true` o `false`; lo desconocido
+deja el defecto), `menubar.order` (`volume,network,music,background_apps,language,search,control_center`
 de izquierda a derecha), `general.hour_24` y `general.week_starts_monday`
 (formato de 24 horas y semana desde el lunes, propios de Dokka); sin archivo devuelve los valores de fábrica, las
 claves desconocidas o los valores mal escritos se ignoran (el orden incompleto,

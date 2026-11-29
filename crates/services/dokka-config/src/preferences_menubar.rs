@@ -5,7 +5,9 @@
 //! fábrica. El orden incompleto, repetido o mal escrito conserva los válidos
 //! en su orden y añade los que falten en el orden de fábrica.
 
-use dokka_model::{ControlItem, HiddenControls, MenubarItem, Preferences};
+use dokka_model::{
+    BatteryBarStyle, BatteryPanelStyle, ControlItem, HiddenControls, MenubarItem, Preferences,
+};
 
 use super::preferences_file::{format_bool, parse_bool};
 
@@ -97,6 +99,42 @@ fn format_hidden(hidden: HiddenControls) -> String {
         .join(",")
 }
 
+/// Estilo de la batería en la barra leído de `menubar.battery_bar`:
+/// `icon` solo icono, `percent` con porcentaje. Lo desconocido deja el defecto.
+fn parse_battery_bar(value: &str) -> Option<BatteryBarStyle> {
+    match value {
+        "icon" => Some(BatteryBarStyle::Icon),
+        "percent" => Some(BatteryBarStyle::IconAndPercent),
+        _ => None,
+    }
+}
+
+/// Estilo para escribir: `icon` o `percent`.
+fn format_battery_bar(style: BatteryBarStyle) -> String {
+    match style {
+        BatteryBarStyle::Icon => "icon".to_owned(),
+        BatteryBarStyle::IconAndPercent => "percent".to_owned(),
+    }
+}
+
+/// Estilo del panel leído de `menubar.battery_panel`: `rings` o `list`.
+/// Lo desconocido deja el defecto.
+fn parse_battery_panel(value: &str) -> Option<BatteryPanelStyle> {
+    match value {
+        "rings" => Some(BatteryPanelStyle::Rings),
+        "list" => Some(BatteryPanelStyle::List),
+        _ => None,
+    }
+}
+
+/// Estilo del panel para escribir: `rings` o `list`.
+fn format_battery_panel(style: BatteryPanelStyle) -> String {
+    match style {
+        BatteryPanelStyle::Rings => "rings".to_owned(),
+        BatteryPanelStyle::List => "list".to_owned(),
+    }
+}
+
 /// Aplica una clave de la barra; `true` si era de la barra.
 pub(crate) fn apply_menubar(preferences: &mut Preferences, key: &str, value: &str) -> bool {
     match key {
@@ -150,6 +188,24 @@ pub(crate) fn apply_menubar(preferences: &mut Preferences, key: &str, value: &st
             preferences.menubar.hidden_controls = parse_hidden(value);
             true
         }
+        "menubar.battery_bar" => {
+            if let Some(style) = parse_battery_bar(value) {
+                preferences.menubar.battery_bar = style;
+            }
+            true
+        }
+        "menubar.battery_panel" => {
+            if let Some(style) = parse_battery_panel(value) {
+                preferences.menubar.battery_panel = style;
+            }
+            true
+        }
+        "menubar.battery_receivers" => {
+            if let Some(parsed) = parse_bool(value) {
+                preferences.menubar.battery_receivers = parsed;
+            }
+            true
+        }
         _ => false,
     }
 }
@@ -177,6 +233,18 @@ pub(crate) fn render_menubar(preferences: &Preferences) -> Vec<(&'static str, St
         (
             "menubar.hidden_controls",
             format_hidden(preferences.menubar.hidden_controls),
+        ),
+        (
+            "menubar.battery_bar",
+            format_battery_bar(preferences.menubar.battery_bar),
+        ),
+        (
+            "menubar.battery_panel",
+            format_battery_panel(preferences.menubar.battery_panel),
+        ),
+        (
+            "menubar.battery_receivers",
+            format_bool(preferences.menubar.battery_receivers),
         ),
     ]
 }
