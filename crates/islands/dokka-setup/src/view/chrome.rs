@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use dokka_scene::{Dot, Drawing, Icon, IconImage, Panel, Rect, Shape, Text, TextAlign};
+use dokka_scene::{Drawing, Icon, IconImage, Panel, Rect, Shape, Text, TextAlign};
 use dokka_theme::{Theme, installer as measures};
 
 use super::super::{Control, Setup};
@@ -206,29 +206,77 @@ pub(super) fn title_texts(theme: &Theme, title: &str, subtitle: &str, top: f32) 
     ]
 }
 
-/// Círculo de estado con su dibujo (check verde o aviso naranja).
-pub(super) fn badge(
-    theme: &Theme,
-    color: dokka_scene::Color,
-    drawing: Arc<Drawing>,
-) -> (Dot, Icon) {
-    let x = measures::center_x() - measures::BADGE_SIDE / 2.0;
-    let dot = Dot {
-        x,
-        y: measures::BADGE_TOP,
-        diameter: measures::BADGE_SIDE,
+/// Insignia en un único icono: fondo primero y glifo encogido después.
+/// Un solo `Icon` porque los puntos se pintan encima y tapaban el dibujo.
+pub(super) fn badge(theme: &Theme, color: dokka_scene::Color, glyph: Arc<Drawing>) -> Icon {
+    let scale = measures::BADGE_GLYPH_SIDE / measures::BADGE_SIDE;
+    let mut shapes = Vec::with_capacity(glyph.shapes.len() + 1);
+    shapes.push(Shape::Circle {
+        x: 50.0,
+        y: 50.0,
+        radius: 50.0,
         color,
-    };
-    let side = measures::BADGE_GLYPH_SIDE;
-    let icon = Icon {
-        x: x + (measures::BADGE_SIDE - side) / 2.0,
-        y: measures::BADGE_TOP + (measures::BADGE_SIDE - side) / 2.0,
-        side,
+    });
+    shapes.extend(glyph.shapes.iter().map(|shape| scaled_shape(shape, scale)));
+    let drawing = Arc::new(Drawing { shapes });
+    Icon {
+        x: measures::center_x() - measures::BADGE_SIDE / 2.0,
+        y: measures::BADGE_TOP,
+        side: measures::BADGE_SIDE,
         image: Some(IconImage::Drawing(drawing)),
         placeholder: theme.tray.clear,
         placeholder_radius: 0.0,
-    };
-    (dot, icon)
+    }
+}
+
+/// Encoge el glifo (`BADGE_GLYPH_SIDE`) a la insignia (`BADGE_SIDE`).
+fn scaled_shape(shape: &Shape, scale: f32) -> Shape {
+    let at = |p: (f32, f32)| (50.0 + (p.0 - 50.0) * scale, 50.0 + (p.1 - 50.0) * scale);
+    match shape {
+        Shape::Line {
+            from,
+            to,
+            width,
+            color,
+        } => Shape::Line {
+            from: at(*from),
+            to: at(*to),
+            width: width * scale,
+            color: *color,
+        },
+        Shape::Circle {
+            x,
+            y,
+            radius,
+            color,
+        } => Shape::Circle {
+            x: 50.0 + (x - 50.0) * scale,
+            y: 50.0 + (y - 50.0) * scale,
+            radius: radius * scale,
+            color: *color,
+        },
+        other => other.clone(),
+    }
+}
+
+/// Dibujo del "!" de aviso (raya y punto, nunca texto), en el lienzo de 100.
+pub(super) fn warn_drawing(color: dokka_scene::Color) -> Arc<Drawing> {
+    Arc::new(Drawing {
+        shapes: vec![
+            Shape::Line {
+                from: (50.0, 28.0),
+                to: (50.0, 58.0),
+                width: 10.0,
+                color,
+            },
+            Shape::Circle {
+                x: 50.0,
+                y: 74.0,
+                radius: 6.0,
+                color,
+            },
+        ],
+    })
 }
 
 /// Dibujo del check, en el lienzo de 100.
