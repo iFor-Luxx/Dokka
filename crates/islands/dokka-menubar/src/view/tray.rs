@@ -3,6 +3,7 @@
 
 use std::sync::Arc;
 
+use dokka_model::BatteryBarStyle;
 use dokka_scene::{Icon, IconImage, Overlay, Panel, Rect, Text, TextAlign};
 use dokka_theme::{menubar as bar_measures, menubar_tray as measures};
 
@@ -11,8 +12,9 @@ use crate::Menubar;
 
 impl Menubar {
     /// Iconos visibles de la fila: el altavoz sigue al nivel y al silencio,
-    /// la red a su tipo, la lupa y los deslizadores a sus dibujos.
-    /// Solo los encendidos; el idioma va como texto aparte.
+    /// la red a su tipo, la lupa y los deslizadores a sus dibujos, la
+    /// batería a su aparato de referencia. Solo los encendidos; el idioma
+    /// y el porcentaje de batería van como texto aparte.
     pub(crate) fn tray_bar_icons(&self, bar_width: f32) -> Vec<Icon> {
         let cells = self.tray_cells(bar_width);
         let at = |kind: TrayKind| {
@@ -22,12 +24,12 @@ impl Menubar {
                 .map(|(_, area)| *area)
         };
         let mut icons = Vec::new();
-        let mut place = |kind: TrayKind, drawing: Arc<dokka_scene::Drawing>| {
+        let mut place = |kind: TrayKind, drawing: Arc<dokka_scene::Drawing>, left: Option<f32>| {
             let Some(area) = at(kind) else {
                 return;
             };
             icons.push(Icon {
-                x: area.x + (area.width - measures::ICON_SIDE) / 2.0,
+                x: area.x + left.unwrap_or((area.width - measures::ICON_SIDE) / 2.0),
                 y: (bar_measures::HEIGHT - measures::ICON_SIDE) / 2.0,
                 side: measures::ICON_SIDE,
                 image: Some(IconImage::Drawing(drawing)),
@@ -39,19 +41,20 @@ impl Menubar {
         for kind in self.visible_kinds() {
             match kind {
                 TrayKind::ControlCenter => {
-                    place(kind, Arc::clone(&self.control_icons.bar));
+                    place(kind, Arc::clone(&self.control_icons.bar), None);
                 }
                 TrayKind::Search => {
-                    place(kind, Arc::clone(self.search_icons.bar()));
+                    place(kind, Arc::clone(self.search_icons.bar()), None);
                 }
                 TrayKind::Music => {
-                    place(kind, Arc::clone(&self.tray_icons.music));
+                    place(kind, Arc::clone(&self.tray_icons.music), None);
                 }
                 TrayKind::Network => {
                     place(
                         kind,
                         self.network_icons
                             .for_bar(super::super::logic::network_type(self.network.kind)),
+                        None,
                     );
                 }
                 TrayKind::Volume => {
@@ -61,10 +64,21 @@ impl Menubar {
                             self.volume_icons
                                 .bar(self.volume.level, self.volume.is_muted),
                         ),
+                        None,
                     );
                 }
+                TrayKind::Battery => {
+                    let Some(device) = self.bar_battery() else {
+                        continue;
+                    };
+                    let drawing = self.battery_icons.bar(device.percent, device.charging);
+                    // Con porcentaje, el icono va a la izquierda y el texto a su lado.
+                    let left = (self.shown.battery_bar == BatteryBarStyle::IconAndPercent)
+                        .then_some(measures::BATTERY_ICON_INSET);
+                    place(kind, drawing, left);
+                }
                 TrayKind::Background => {
-                    place(kind, Arc::clone(&self.tray_icons.background));
+                    place(kind, Arc::clone(&self.tray_icons.background), None);
                 }
                 TrayKind::Language => {}
             }
@@ -153,10 +167,36 @@ impl Menubar {
         })
     }
 
+    /// Porcentaje de batería a la derecha del icono, solo con
+    /// `IconAndPercent` y algún aparato. Sin hueco visible no hay texto.
+    pub(crate) fn tray_battery_text(&self, bar_width: f32) -> Option<Text> {
+        if self.shown.battery_bar != BatteryBarStyle::IconAndPercent {
+            return None;
+        }
+        let device = self.bar_battery()?;
+        let (_, area) = self
+            .tray_cells(bar_width)
+            .into_iter()
+            .find(|(kind, _)| *kind == TrayKind::Battery)?;
+        Some(Text {
+            x: area.x
+                + measures::BATTERY_ICON_INSET
+                + measures::ICON_SIDE
+                + measures::BATTERY_PERCENT_GAP,
+            center_y: bar_measures::HEIGHT / 2.0,
+            content: format!("{} %", device.percent),
+            size: measures::LANG_TEXT_SIZE,
+            is_bold: false,
+            color: self.theme.menubar.text,
+            align: TextAlign::Left,
+        })
+    }
+
     /// Panel real bajo su icono, según qué fila lo abrió.
     pub(crate) fn tray_overlay(&self) -> Option<Overlay> {
         let open = self.tray?;
         Some(match open.kind {
+            TrayKind::Battery => self.battery_overlay(),
             TrayKind::Volume => self.volume_overlay(),
             TrayKind::Network => self.network_overlay(),
             TrayKind::Music => self.music_overlay(),

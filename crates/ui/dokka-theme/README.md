@@ -9,6 +9,7 @@
   Preferencias (negro ~30%, desenfoque ~30, caída de 8). `TRAY_TILE` y
   `TRAY_TILE_TRANSLUCENT` comparten el tono neutro de `MIST` y `MIST_STRONG` con
   menos alfa para las piezas Liquid Glass, sin aclarar el resto de paneles.
+- `palette.rs`: `BATTERY_GREEN` (#1f8a3b) y `BATTERY_TRACK` (negro al 10%) para la batería; el rojo de nivel bajo reutiliza `INSTALLER_RED` (#c4261d).
 - `theme.rs`: para qué se usa cada color. `PanelColors` (`theme.panel`: fondo,
   borde, texto, texto atenuado de los días vecinos y resaltado de hoy), `MenuColors` (`theme.menu`), `MenubarColors`
   (`theme.menubar`: mismo cristal del dock, texto y hover suave del icono), `TooltipColors`
@@ -83,6 +84,6 @@ y deslizamiento de 0,25/0,18 s;
   `music_panel.rs`: cristal único de música Tahoe de 320 × 138, carátula cuadrada de 56
   con radio concéntrico (exterior menos separación), título y artista recortados y
   "Nada en reproducción" con controles atenuados, glifos Lucide blancos a 28;
-  `nav_pill.rs`: chevrones a 20, radio igual a la mitad del alto y línea central de medio alto; `background.rs` para el segundo plano (320 de ancho, título, filas de 34 con círculo de 26 e icono de 16, hasta diez filas y mensaje de vacío); `volume.rs` para el sonido (320 de ancho, título con porcentaje, barra fina con tirador, sección "Salida" con hasta seis filas de 34 con marca, silenciar y ajustes).
+  `nav_pill.rs`: chevrones a 20, radio igual a la mitad del alto y línea central de medio alto; `background.rs` para el segundo plano (320 de ancho, título, filas de 34 con círculo de 26 e icono de 16, hasta diez filas y mensaje de vacío); `volume.rs` para el sonido (320 de ancho, título con porcentaje, barra fina con tirador, sección "Salida" con hasta seis filas de 34 con marca, silenciar y ajustes); `menubar_tray.rs` para la fila (34 por icono, 44 el centro, 46 idioma y batería con porcentaje con su aire y separación); `battery_panel.rs` para la batería (320 de ancho, título, rejilla de tres columnas con anillo de 64 y grosor de 6 más dos líneas, o filas de 52 con círculo de 34, con alturas por estilo y aparatos).
 
 **No hace:** no dibuja ni contiene lógica. Todavía no se puede cambiar de tema con Dokka abierto.

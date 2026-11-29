@@ -5,8 +5,9 @@ la fuente del sistema y los bytes de la fuente de iconos Lucide (en memoria,
 sin instalar). Muestra la barra superior (`menubar.rs`: icono, app al frente
 con `foreground_app` + `NameCache` y hora con `local_time` (y el hoy del calendario);
 fila derecha a la izquierda de la fecha (de derecha a izquierda: centro de control,
-buscar, idioma como texto con el código real, música, red y volumen con sus
-dibujos según los datos) con su panel real por icono (medido con su `<x>_size`,
+buscar, idioma como texto con el código real, música, red, volumen y batería a
+la izquierda del todo con su dibujo según los datos, con "NN %" si así está
+ajustado) con su panel real por icono (medido con su `<x>_size`,
 colocado bajo su icono sin salirse salvo el buscador, separado de la barra y
 centrado a lo ancho de la pantalla);
 su menú reutiliza `context_menu.rs` para Preferencias, escritorio, administrador, reiniciar y
@@ -22,9 +23,12 @@ buscador separado, sin tocar la reserva, y `draw_menubar`), redibujándola solo 
 (`MenubarPainted`: mes, hover, idioma, apertura y datos de cada panel incluidos).
 Los paneles viven un archivo por panel en el shell (`menubar_volume.rs`,
 `menubar_brightness.rs`, `menubar_network.rs`, `menubar_language.rs`, `menubar_music.rs`,
-`menubar_search.rs`: el shell les pasa `VolumeState`/brillo/`NetworkState`/
-`Vec<LanguageEntry>`/`NowPlayingInfo`/`Vec<AudioOutput>` y ejecuta su `MenubarAction` en
-`run_menubar_action`; el centro de control delega en esas mismas variantes). El segundo plano (`background_panel`:
+`menubar_battery.rs`, `menubar_search.rs`: el shell les pasa `VolumeState`/brillo/`NetworkState`/
+`Vec<LanguageEntry>`/`NowPlayingInfo`/`Vec<DeviceBattery>`/`Vec<AudioOutput>` y ejecuta su `MenubarAction` en
+`run_menubar_action`; el centro de control delega en esas mismas variantes; la
+batería (`WindowsBatteries` apagado al nacer, `set_enabled` y `set_receiver_reading`
+al arrancar y al cambiar Preferencias, copia a la barra solo si cambió, `request_refresh`
+al abrir y cada 30 s con el panel abierto) sin acciones dentro. El segundo plano (`background_panel`:
 cristal único Tahoe con título, una fila por app con círculo suave, icono real y nombre
 recortado, hasta diez filas según la ventana, "Sin apps en segundo plano" si no hay,
 capas constantes y golpe por fila) lo rellena `menubar_background.rs` cada `Tick` con la

@@ -18,7 +18,11 @@ o fino se quita). Más iconos del Centro de control (`control_center`: deslizado
 para la barra y wifi, cable, globo, volumen, música, ajustes, escritorio, bloqueo, vista de tareas,
 proyectar, calculadora, recorte, reloj y actividad oscuros para sus tarjetas claras, con las variantes
 azules de red, escritorio y bloqueo sobre círculo blanco y soles tenue y pleno
-para el brillo).
+para el brillo) y de batería estilo Tahoe (`battery`: barra con contorno fino,
+relleno interior concéntrico y rayo sólido, anillo con pista suave y arco proporcional;
+`battery_devices`: los seis dibujos propios de trazo uniforme —audífonos, mouse, teclado,
+mando, portátil y accesorio—; `battery_strokes` con los trazos comunes; el verde
+y el rojo salen del tema).
 
 **No hace:** no pinta, no lee la hora ni la papelera: recibe esos datos. Los de color son diseños
 propios, no copias de Apple; los de interfaz son Lucide.

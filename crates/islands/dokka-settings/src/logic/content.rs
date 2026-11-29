@@ -40,7 +40,7 @@ pub(crate) fn card_heights(section: usize, card: usize) -> Vec<f32> {
         }
     } else if section == SECTION_MENUBAR {
         match card {
-            0 => vec![measures::CONTENT_ROW_HEIGHT; 7],
+            0 => vec![measures::CONTENT_ROW_HEIGHT; 8],
             1 => vec![measures::CONTENT_ROW_HEIGHT; 3],
             _ => Vec::new(),
         }
@@ -78,6 +78,7 @@ pub(crate) fn section_cards(section: usize) -> Vec<Vec<&'static str>> {
     } else if section == SECTION_MENUBAR {
         vec![
             vec![
+                "Batería",
                 "Volumen",
                 "Red",
                 "Música",

@@ -71,6 +71,9 @@ pub(crate) fn click_menubar(
     // Repetir dentro del mismo no relee. El idioma solo desde cerrado.
     if session.menubar.is_tray_open() && session.menubar.tray_kind() != previous_kind {
         match session.menubar.tray_kind() {
+            Some(dokka_menubar::TrayKind::Battery) => {
+                crate::menubar_battery::request_battery(session);
+            }
             Some(dokka_menubar::TrayKind::Volume) => {
                 crate::menubar_volume::refresh_audio_outputs(session);
             }

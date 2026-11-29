@@ -79,6 +79,7 @@ impl Default for DockPreferences {
 /// Qué iconos muestra la parte derecha de la barra superior.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MenubarPreferences {
+    pub battery: bool,
     pub volume: bool,
     pub network: bool,
     pub music: bool,
@@ -87,22 +88,23 @@ pub struct MenubarPreferences {
     pub control_center: bool,
     /// Iconos de las apps en segundo plano; apagado, Dokka no toca la bandeja.
     pub background_apps: bool,
+    /// Cómo se ve el icono de batería en la barra.
+    pub battery_bar: BatteryBarStyle,
+    /// Cómo se ve el contenido del panel de batería.
+    pub battery_panel: BatteryPanelStyle,
+    /// Consultas a accesorios por receptor USB; apagado solo lee el equipo.
+    pub battery_receivers: bool,
     /// Orden de izquierda a derecha en la barra; cada icono aparece una vez.
     /// La hora no se ordena: va siempre al final.
-    pub order: [MenubarItem; 7],
+    pub order: [MenubarItem; 8],
     /// Controles del centro ocultos; los demás se reacomodan sin huecos.
     pub hidden_controls: HiddenControls,
-    /// Cómo se ve la batería en la barra.
-    pub battery_bar: BatteryBarStyle,
-    /// Cómo se ve el panel de la batería.
-    pub battery_panel: BatteryPanelStyle,
-    /// Lee accesorios con receptor USB.
-    pub battery_receivers: bool,
 }
 
 /// Un icono ordenable de la parte derecha de la barra.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MenubarItem {
+    Battery,
     Volume,
     Network,
     Music,
@@ -114,7 +116,8 @@ pub enum MenubarItem {
 
 impl MenubarItem {
     /// Orden de fábrica, de izquierda a derecha.
-    pub const FACTORY_ORDER: [Self; 7] = [
+    pub const FACTORY_ORDER: [Self; 8] = [
+        Self::Battery,
         Self::Volume,
         Self::Network,
         Self::Music,
@@ -128,6 +131,7 @@ impl MenubarItem {
 impl Default for MenubarPreferences {
     fn default() -> Self {
         Self {
+            battery: true,
             volume: true,
             network: true,
             music: true,
@@ -135,11 +139,11 @@ impl Default for MenubarPreferences {
             search: true,
             control_center: true,
             background_apps: true,
+            battery_bar: BatteryBarStyle::Icon,
+            battery_panel: BatteryPanelStyle::List,
+            battery_receivers: true,
             order: MenubarItem::FACTORY_ORDER,
             hidden_controls: HiddenControls::empty(),
-            battery_bar: BatteryBarStyle::default(),
-            battery_panel: BatteryPanelStyle::default(),
-            battery_receivers: true,
         }
     }
 }

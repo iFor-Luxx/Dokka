@@ -103,6 +103,8 @@ fn refresh_panels(session: &mut DockSession) {
     crate::menubar_volume::refresh_volume(session);
     crate::menubar_brightness::refresh_brightness(session);
     crate::menubar_music::refresh_music(session);
+    crate::menubar_battery::refresh_battery(session);
+    crate::menubar_battery::tick_battery(session);
     crate::menubar_background::refresh_background_apps(session);
     session.menubar.tick_search_cursor();
     session.menubar.tick_gallery_cursor();

@@ -17,7 +17,7 @@ pub(crate) struct MenubarDrag {
     /// Fila agarrada en el orden base.
     from: usize,
     /// Orden al pulsar, sin el arrastre aplicado.
-    base: [MenubarItem; 7],
+    base: [MenubarItem; 8],
     /// `true` cuando ya pasó el umbral y la fila sigue al cursor.
     active: bool,
     /// Cursor actual en vertical, para la fila flotante.
@@ -27,7 +27,7 @@ pub(crate) struct MenubarDrag {
 }
 
 impl MenubarDrag {
-    pub(crate) fn pressed(x: f32, y: f32, from: usize, base: [MenubarItem; 7]) -> Self {
+    pub(crate) fn pressed(x: f32, y: f32, from: usize, base: [MenubarItem; 8]) -> Self {
         Self {
             press_x: x,
             press_y: y,
@@ -70,11 +70,11 @@ impl MenubarDrag {
     }
 
     pub(crate) fn item(self) -> MenubarItem {
-        self.base[self.from.min(6)]
+        self.base[self.from.min(7)]
     }
 
     /// Orden mostrado con el hueco actual, si ya pasó el umbral.
-    pub(crate) fn display(self) -> [MenubarItem; 7] {
+    pub(crate) fn display(self) -> [MenubarItem; 8] {
         if !self.active {
             return self.base;
         }

@@ -1,6 +1,9 @@
 //! Iconos de Dokka: los de color son propios; los de interfaz salen de Lucide.
 
 mod app_tile;
+mod battery;
+mod battery_devices;
+mod battery_strokes;
 mod calendar;
 mod clock;
 mod control_center;
@@ -20,6 +23,12 @@ mod trash;
 mod volume;
 
 pub use app_tile::app_tile;
+
+pub use battery::{BatteryBarColors, BatteryRingColors, battery_bar_icon, battery_ring};
+pub use battery_devices::{
+    battery_accessory_icon, battery_gamepad_icon, battery_headset_icon, battery_keyboard_icon,
+    battery_laptop_icon, battery_mouse_icon,
+};
 
 pub use calendar::calendar_icon;
 pub use clock::clock_icon;

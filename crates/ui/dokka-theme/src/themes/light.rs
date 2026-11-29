@@ -91,6 +91,9 @@ pub fn light() -> Theme {
             panel_border: border,
             separator: palette::TRAY_SEPARATOR,
             percent: palette::TRAY_PERCENT,
+            battery_ok: palette::BATTERY_GREEN,
+            battery_low: palette::INSTALLER_RED,
+            battery_track: palette::BATTERY_TRACK,
         },
         settings: settings_colors(border),
         installer: crate::InstallerColors {

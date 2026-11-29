@@ -14,6 +14,7 @@ mod media;
 mod menubar;
 mod menubar_actions;
 mod menubar_background;
+mod menubar_battery;
 mod menubar_brightness;
 mod menubar_click;
 mod menubar_dismiss;

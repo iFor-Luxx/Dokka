@@ -62,7 +62,7 @@ pub(crate) fn menubar_switch_at(section: usize, width: f32, x: f32, y: f32) -> O
     let tops = card_tops(section);
     let top = tops.into_iter().next()?;
     let heights = super::content::card_heights(section, 0);
-    (0..7).find(|index| {
+    (0..8).find(|index| {
         let touch = content_switch(top, &heights, *index, width);
         in_touch(&touch, x, y)
     })

@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use dokka_components::background_panel::{BackgroundApp, BackgroundHit};
+use dokka_components::battery_panel::BatteryPanelIcons;
 use dokka_components::control_center_panel::ControlCenterIcons;
 use dokka_components::language_panel::LanguageHit;
 use dokka_components::language_panel::{LanguageEntry, LanguageIcons};
@@ -19,7 +20,8 @@ use dokka_icons::{
     control_center_volume_icon, control_center_wifi_icon, menubar_icon,
 };
 use dokka_model::{
-    AudioOutput, MenubarPreferences, NetworkKind, NetworkState, NowPlayingInfo, VolumeState,
+    AudioOutput, DeviceBattery, MenubarPreferences, NetworkKind, NetworkState, NowPlayingInfo,
+    VolumeState,
 };
 use dokka_scene::{Bitmap, Drawing};
 use dokka_theme::Theme;
@@ -42,6 +44,8 @@ pub struct Menubar {
     pub(crate) music_icons: MusicPanelIcons,
     pub(crate) control_icons: ControlCenterIcons,
     pub(crate) search_icons: SearchPanelIcons,
+    pub(crate) battery_icons: BatteryPanelIcons,
+    pub(crate) batteries: Vec<DeviceBattery>,
     pub(crate) app_name: String,
     pub(crate) clock: String,
     pub(crate) icon_hovered: bool,
@@ -127,6 +131,8 @@ impl Menubar {
             music_icons: MusicPanelIcons::new(&theme),
             control_icons: ControlCenterIcons::new(&theme),
             search_icons: SearchPanelIcons::new(&theme),
+            battery_icons: BatteryPanelIcons::new(&theme),
+            batteries: Vec::new(),
             chevrons: MenuChevrons::new(&theme),
             checks: MenuChecks::new(&theme),
             nav_pill: NavPillIcons::new(&theme),

@@ -76,6 +76,7 @@ Cada panel usa su pieza de `dokka-components` (una carpeta por panel con
 | `network.rs` | `open_network`, `set_network`, clic en ajustes |
 | `language.rs` | `open_language`, `set_languages`, elección de idioma |
 | `music.rs` | `open_music`, `set_now_playing` (canción y carátula), botón anterior/pausa/siguiente; expone `artwork` para reutilizarla |
+| `battery.rs` | `open_battery`, `set_batteries` (cierra si se vacía como la música, recoloca si cambia con el panel abierto), icono del equipo o del de menos batería con `IconAndPercent` ("NN %" con su ancho) y panel con `battery_panel`/`battery_panel_size` sin acciones |
 | `search.rs` | `open_search` (separado de la barra, centrado a lo ancho), texto, flechas, Enter y resaltado; `set_search_results` recoloca al cambiar las filas |
 | `control_center.rs` | `open_control_center` con los datos combinados (incluida la carátula, los ocultos de `shown` y el brillo en sus props, con `set_brightness` que recoloca el alto y `set_shown` que lo recoloca si cambian los ocultos); los deslizadores delegan en volumen y brillo (`VolumeSetLevel` / `BrightnessSetLevel` en vivo, con recuerdo de cuál se arrastra), los botones en sus variantes (vista de tareas, proyectar, calculadora, recorte, reloj y tareas son variantes nuevas) y la tarjeta de red abre el panel de red |
 | `control_idle.rs` | cierre solo del centro tras 6 s (`IDLE_CLOSE_SECONDS` del tema) con el cursor fuera y sin clics, arrastres ni teclas: cuenta un `Tick` de 1 s, decide en `control_should_auto_close` (el modo editar queda excluido ahí) y el shell cierra por el camino normal |
@@ -97,6 +98,7 @@ iconos nuevos, en un archivo propio de `dokka-icons` (no en `lucide.rs`, casi ll
 
 | Panel | Datos que le pasa el shell | Cómo vuelve su acción |
 |---|---|---|
+| Batería | `Vec<DeviceBattery>` cada `Tick` si cambió (`set_batteries`) | sin acciones al hacer clic dentro |
 | Volumen | `VolumeState` cada `Tick` y `Vec<AudioOutput>` al abrir y tras elegir | `VolumeSetLevel(f32)` / `VolumeToggleMute` / `ChooseOutput(usize)` / `OpenSoundSettings` |
 | Red | `NetworkState` cada pocos `Tick` y al abrir | `OpenNetworkSettings` |
 | Música | `NowPlayingInfo` y carátula (`artwork`) cada `Tick` | `MusicPrevious` / `MusicToggle` / `MusicNext` |

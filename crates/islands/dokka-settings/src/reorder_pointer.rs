@@ -14,7 +14,7 @@ use super::state::Settings;
 /// Orden mostrado con el arrastre a medias, para dibujar sin guardar todavía.
 pub(crate) fn display_order(
     values: &super::values::ContentValues,
-) -> [dokka_model::MenubarItem; 7] {
+) -> [dokka_model::MenubarItem; 8] {
     match values.reorder {
         Some(drag) => drag.display(),
         None => values.preferences.menubar.order,
@@ -38,7 +38,7 @@ impl Settings {
         };
         let base = self.values().preferences.menubar.order;
         // La fila en el orden base que vive en este hueco mostrado.
-        let item = display[row.min(6)];
+        let item = display[row.min(7)];
         let Some(from) = base.iter().position(|known| *known == item) else {
             return;
         };

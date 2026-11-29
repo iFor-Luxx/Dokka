@@ -161,6 +161,12 @@ pub(crate) const TRAY_TRACK: Color = Color::rgba(0, 0, 0, 40);
 pub(crate) const TRAY_CIRCLE: Color = Color::rgba(0, 0, 0, 22);
 /// Línea fina entre secciones de un menú.
 pub(crate) const TRAY_SEPARATOR: Color = Color::rgba(0, 0, 0, 28);
+/// Verde de la batería cargando o por encima del 20%: #1f8a3b.
+/// Separado de `GREEN` e `INSTALLER_GREEN` porque es el verde de sistema
+/// de la maqueta, más oscuro que esos.
+pub(crate) const BATTERY_GREEN: Color = Color::rgba(31, 138, 59, 255);
+/// Pista del anillo de batería: negro al 10%.
+pub(crate) const BATTERY_TRACK: Color = Color::rgba(0, 0, 0, 26);
 /// Número del volumen dentro del relleno blanco: gris oscuro.
 pub(crate) const TRAY_PERCENT: Color = Color::rgba(30, 32, 36, 170);
 

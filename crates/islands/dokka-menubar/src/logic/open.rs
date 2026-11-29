@@ -86,6 +86,7 @@ impl crate::Menubar {
             return;
         }
         match kind {
+            super::TrayKind::Battery => self.open_battery(bar_width),
             super::TrayKind::Volume => self.open_volume(bar_width),
             super::TrayKind::Network => self.open_network(bar_width),
             super::TrayKind::Music => self.open_music(bar_width),

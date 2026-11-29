@@ -51,7 +51,7 @@ dónde descargar; separada abajo, la fila "Desinstalar Dokka…" en rojo
 atenuada con "Solo disponible en la versión instalada". "Almacenamiento" trae el disco con su barra por categorías,
 la lista con tamaños ("Calculando…" mientras el hilo calcula) y los botones
 de vaciar la papelera (`EmptyTrash`) y ajustes; los demás discos van aparte.
-Barra superior: siete filas reordenables (Volumen, Red, Música,
+Barra superior: ocho filas reordenables (Batería, Volumen, Red, Música,
 Idioma, Buscar, Centro de control y Apps en segundo plano) en una tarjeta,
 cada una con agarre a la izquierda (seis puntos verticales en color
 secundario), nombre e interruptor; debajo, el grupo "Batería" con dos

@@ -159,6 +159,7 @@ dependencies = [
  "dokka-theme",
  "dokka-win-apps",
  "dokka-win-audio-output",
+ "dokka-win-battery",
  "dokka-win-composition",
  "dokka-win-control",
  "dokka-win-install",

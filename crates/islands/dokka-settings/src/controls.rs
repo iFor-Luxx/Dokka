@@ -73,7 +73,7 @@ impl Settings {
         // la izquierda, así que el interruptor sigue al icono en su orden.
         if let Some(row) = menubar_switch_at(selected, width, x, y) {
             let order = self.values().preferences.menubar.order;
-            let Some(item) = order.get(row.min(6)).copied() else {
+            let Some(item) = order.get(row.min(7)).copied() else {
                 return SettingsAction::Stay;
             };
             let mut preferences = self.values().preferences;

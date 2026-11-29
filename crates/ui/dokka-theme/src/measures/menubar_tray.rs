@@ -26,6 +26,10 @@ pub const LANG_BOX_WIDTH: f32 = 22.0;
 pub const LANG_BOX_HEIGHT: f32 = 17.0;
 pub const LANG_BOX_RADIUS: f32 = 4.0;
 pub const LANG_TEXT_SIZE: f32 = 11.0;
+/// Batería con porcentaje: aire a la izquierda del icono y entre el icono
+/// y el texto "NN %", dentro del ancho de idioma.
+pub const BATTERY_ICON_INSET: f32 = 4.0;
+pub const BATTERY_PERCENT_GAP: f32 = 4.0;
 /// Interruptores apilados del centro de control: tamaño y centro de cada uno
 /// en el lienzo de 100.
 pub const TOGGLE_GLYPH_SIZE: f32 = 82.0;

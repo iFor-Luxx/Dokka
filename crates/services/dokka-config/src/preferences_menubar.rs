@@ -14,6 +14,7 @@ use super::preferences_file::{format_bool, parse_bool};
 /// Nombre guardado de cada icono, en minúsculas y sin espacios.
 pub(crate) fn item_name(item: MenubarItem) -> &'static str {
     match item {
+        MenubarItem::Battery => "battery",
         MenubarItem::Volume => "volume",
         MenubarItem::Network => "network",
         MenubarItem::Music => "music",
@@ -27,6 +28,7 @@ pub(crate) fn item_name(item: MenubarItem) -> &'static str {
 /// Icono con este nombre guardado, si está bien escrito.
 fn item_from_name(name: &str) -> Option<MenubarItem> {
     match name {
+        "battery" => Some(MenubarItem::Battery),
         "volume" => Some(MenubarItem::Volume),
         "network" => Some(MenubarItem::Network),
         "music" => Some(MenubarItem::Music),
@@ -41,8 +43,8 @@ fn item_from_name(name: &str) -> Option<MenubarItem> {
 /// Orden leído de `menubar.order`: los válidos en su orden y los que falten
 /// en el orden de fábrica. Lo repetido vale una vez; lo mal escrito se
 /// ignora y nunca falla.
-pub(crate) fn parse_order(value: &str) -> [MenubarItem; 7] {
-    let mut kept: Vec<MenubarItem> = Vec::with_capacity(7);
+pub(crate) fn parse_order(value: &str) -> [MenubarItem; 8] {
+    let mut kept: Vec<MenubarItem> = Vec::with_capacity(8);
     for part in value.split(',') {
         let Some(item) = item_from_name(part.trim()) else {
             continue;
@@ -57,14 +59,14 @@ pub(crate) fn parse_order(value: &str) -> [MenubarItem; 7] {
         }
     }
     let mut order = MenubarItem::FACTORY_ORDER;
-    for (slot, item) in kept.into_iter().take(7).enumerate() {
+    for (slot, item) in kept.into_iter().take(8).enumerate() {
         order[slot] = item;
     }
     order
 }
 
-/// Orden para escribir: siete nombres separados por comas.
-fn format_order(order: &[MenubarItem; 7]) -> String {
+/// Orden para escribir: ocho nombres separados por comas.
+fn format_order(order: &[MenubarItem; 8]) -> String {
     order
         .iter()
         .copied()
@@ -138,6 +140,12 @@ fn format_battery_panel(style: BatteryPanelStyle) -> String {
 /// Aplica una clave de la barra; `true` si era de la barra.
 pub(crate) fn apply_menubar(preferences: &mut Preferences, key: &str, value: &str) -> bool {
     match key {
+        "menubar.battery" => {
+            if let Some(parsed) = parse_bool(value) {
+                preferences.menubar.battery = parsed;
+            }
+            true
+        }
         "menubar.volume" => {
             if let Some(parsed) = parse_bool(value) {
                 preferences.menubar.volume = parsed;
@@ -213,6 +221,7 @@ pub(crate) fn apply_menubar(preferences: &mut Preferences, key: &str, value: &st
 /// Líneas de la barra en orden estable para escribir el archivo.
 pub(crate) fn render_menubar(preferences: &Preferences) -> Vec<(&'static str, String)> {
     vec![
+        ("menubar.battery", format_bool(preferences.menubar.battery)),
         ("menubar.volume", format_bool(preferences.menubar.volume)),
         ("menubar.network", format_bool(preferences.menubar.network)),
         ("menubar.music", format_bool(preferences.menubar.music)),
