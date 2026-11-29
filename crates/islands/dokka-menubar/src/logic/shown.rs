@@ -29,12 +29,15 @@ impl Menubar {
     }
 
     /// `true` si el icono dado está encendido en Preferencias.
+    /// La música pide además que haya canción (`set_now_playing` deja
+    /// `track` en `None` sin sesión o con título vacío): sin canción no se
+    /// dibuja ni recibe clics y los demás se recolocan sin huecos.
     /// Añadir un `TrayKind` nuevo es una línea más en este `match`.
     pub(crate) fn is_shown(&self, kind: TrayKind) -> bool {
         match kind {
             TrayKind::Volume => self.shown.volume,
             TrayKind::Network => self.shown.network,
-            TrayKind::Music => self.shown.music,
+            TrayKind::Music => self.shown.music && self.track.is_some(),
             TrayKind::Background => self.shown.background_apps,
             TrayKind::Language => self.shown.language,
             TrayKind::Search => self.shown.search,
