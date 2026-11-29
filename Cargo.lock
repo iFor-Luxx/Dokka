@@ -204,6 +204,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "dokka-win-battery"
+version = "0.0.1"
+dependencies = [
+ "dokka-contracts",
+ "dokka-model",
+ "windows",
+]
+
+[[package]]
 name = "dokka-win-composition"
 version = "0.0.1"
 dependencies = [

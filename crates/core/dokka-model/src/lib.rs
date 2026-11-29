@@ -4,6 +4,7 @@ mod app_id;
 mod app_info;
 mod app_window;
 mod control_item;
+mod device_battery;
 mod dock_app;
 mod open_window;
 mod preferences;
@@ -16,6 +17,7 @@ pub use app_id::AppId;
 pub use app_info::AppInfo;
 pub use app_window::AppWindow;
 pub use control_item::{ControlItem, HiddenControls};
+pub use device_battery::{BatteryKind, DeviceBattery};
 pub use dock_app::DockApp;
 pub use open_window::OpenWindow;
 pub use preferences::{
