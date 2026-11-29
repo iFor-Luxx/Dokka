@@ -6,7 +6,7 @@
 //! Solo los iconos encendidos en Preferencias tienen caja: los apagados no
 //! se dibujan ni reciben clics y los demás se recolocan sin huecos.
 
-use dokka_model::MenubarItem;
+use dokka_model::{BatteryBarStyle, MenubarItem};
 use dokka_scene::{Rect, Size};
 use dokka_theme::{menubar, menubar_tray as measures};
 
@@ -20,12 +20,14 @@ pub enum TrayKind {
     Music,
     Network,
     Volume,
+    Battery,
 }
 
 impl TrayKind {
     /// Icono de la barra que es este icono ordenable.
     pub(crate) fn from_item(item: MenubarItem) -> Self {
         match item {
+            MenubarItem::Battery => Self::Battery,
             MenubarItem::Volume => Self::Volume,
             MenubarItem::Network => Self::Network,
             MenubarItem::Music => Self::Music,
@@ -37,7 +39,7 @@ impl TrayKind {
     }
 
     /// Orden guardado en Preferencias, de izquierda a derecha en la barra.
-    pub(crate) fn saved_order(shown: &dokka_model::MenubarPreferences) -> [Self; 7] {
+    pub(crate) fn saved_order(shown: &dokka_model::MenubarPreferences) -> [Self; 8] {
         let order = shown.order;
         [
             Self::from_item(order[0]),
@@ -47,13 +49,16 @@ impl TrayKind {
             Self::from_item(order[4]),
             Self::from_item(order[5]),
             Self::from_item(order[6]),
+            Self::from_item(order[7]),
         ]
     }
 
-    fn cell_width(self) -> f32 {
+    fn cell_width(self, bar_style: BatteryBarStyle) -> f32 {
         match self {
             Self::Language => measures::LANG_WIDTH,
             Self::ControlCenter => measures::CONTROL_CELL,
+            // Con porcentaje se reserva el ancho de un código de idioma.
+            Self::Battery if bar_style == BatteryBarStyle::IconAndPercent => measures::LANG_WIDTH,
             _ => measures::CELL,
         }
     }
@@ -112,7 +117,7 @@ impl crate::Menubar {
             bar_width - menubar::SIDE_PADDING - menubar::CLOCK_SLOT - measures::CLOCK_GAP;
         let mut cells = Vec::new();
         for kind in self.visible_kinds().into_iter().rev() {
-            let width = kind.cell_width();
+            let width = kind.cell_width(self.shown.battery_bar);
             let left = right - width;
             cells.push((
                 kind,

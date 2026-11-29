@@ -136,6 +136,12 @@ pub struct TrayColors {
     pub separator: Color,
     /// Número del volumen sobre el relleno blanco.
     pub percent: Color,
+    /// Relleno del anillo y de la batería con carga o por encima del 20%.
+    pub battery_ok: Color,
+    /// Relleno con 20% o menos sin cargar: el mismo rojo del instalador.
+    pub battery_low: Color,
+    /// Pista del anillo de batería: negro al 10%.
+    pub battery_track: Color,
 }
 
 /// Colores de la ventana de Preferencias en tema claro.

@@ -226,6 +226,7 @@ impl Menubar {
             && let Some(kind) = self.tray_kind()
         {
             let chosen = match kind {
+                super::TrayKind::Battery => None,
                 super::TrayKind::Volume => self.volume_click(x, y),
                 super::TrayKind::Network => self.network_click(x, y),
                 super::TrayKind::Music => self.music_click(x, y),

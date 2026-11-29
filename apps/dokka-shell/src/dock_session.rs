@@ -16,6 +16,7 @@ use dokka_win_apps::{
     AppPicker, DesktopCatalog, IconCache, NameCache, SystemAppActions, SystemLauncher,
     SystemRecycleBin, recycle_bin_size,
 };
+use dokka_win_battery::WindowsBatteries;
 use dokka_win_composition::SceneRenderer;
 use dokka_win_control::{SystemBrightness, SystemWindowControl, foreground_window};
 use dokka_win_install::InstalledDokka;
@@ -42,6 +43,8 @@ pub(crate) struct DockSession {
     pub(crate) background_revision: u64,
     /// El error de la bandeja ya se avisó una vez.
     pub(crate) background_error_logged: bool,
+    /// Lector de baterías; `None` si no arrancó.
+    pub(crate) batteries: Option<WindowsBatteries>,
     /// El error de salidas de audio ya se avisó una vez.
     pub(crate) audio_error_logged: bool,
     pub(crate) previews: Previews,
@@ -98,6 +101,7 @@ impl DockSession {
             background_host: None,
             background_revision: 0,
             background_error_logged: false,
+            batteries: None,
             audio_error_logged: false,
             previews: Previews::new(Arc::clone(&theme)),
             foreground: None,
@@ -222,6 +226,11 @@ impl DockSession {
     /// `true` si esta app es la ventana de Preferencias (no se fija ni se lanza).
     pub(crate) fn is_settings_app(info: &dokka_model::AppInfo) -> bool {
         info.id.as_str() == dokka_win_tracking::SETTINGS_APP_ID
+    }
+
+    /// Copia actual de baterías que tiene la barra, para copiar solo si cambió.
+    pub(crate) fn menubar_batteries(&self) -> Vec<dokka_model::DeviceBattery> {
+        self.menubar.batteries().to_vec()
     }
 
     /// Guarda si la barra se oculta sola al abrir Dokka.

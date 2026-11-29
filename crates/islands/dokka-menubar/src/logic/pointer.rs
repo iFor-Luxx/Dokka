@@ -58,7 +58,10 @@ impl Menubar {
             Some(super::TrayKind::Language) => self.language_hover(x, y),
             Some(super::TrayKind::Background) => self.background_hover(x, y),
             Some(super::TrayKind::Search) => self.search_hover(x, y),
-            Some(super::TrayKind::Music) | Some(super::TrayKind::ControlCenter) | None => {}
+            Some(
+                super::TrayKind::Battery | super::TrayKind::Music | super::TrayKind::ControlCenter,
+            )
+            | None => {}
         }
     }
 }

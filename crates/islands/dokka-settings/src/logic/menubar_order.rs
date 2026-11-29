@@ -12,6 +12,7 @@ use super::sections::SECTION_MENUBAR;
 /// Nombre de cada icono en la lista.
 pub(crate) fn menubar_label(item: MenubarItem) -> &'static str {
     match item {
+        MenubarItem::Battery => "Batería",
         MenubarItem::Volume => "Volumen",
         MenubarItem::Network => "Red",
         MenubarItem::Music => "Música",
@@ -25,6 +26,7 @@ pub(crate) fn menubar_label(item: MenubarItem) -> &'static str {
 /// `true` si el icono está encendido en Preferencias.
 pub(crate) fn menubar_on(preferences: &MenubarPreferences, item: MenubarItem) -> bool {
     match item {
+        MenubarItem::Battery => preferences.battery,
         MenubarItem::Volume => preferences.volume,
         MenubarItem::Network => preferences.network,
         MenubarItem::Music => preferences.music,
@@ -38,6 +40,7 @@ pub(crate) fn menubar_on(preferences: &MenubarPreferences, item: MenubarItem) ->
 /// Enciende o apaga el icono en estas preferencias.
 pub(crate) fn toggle_menubar(preferences: &mut MenubarPreferences, item: MenubarItem) {
     match item {
+        MenubarItem::Battery => preferences.battery = !preferences.battery,
         MenubarItem::Volume => preferences.volume = !preferences.volume,
         MenubarItem::Network => preferences.network = !preferences.network,
         MenubarItem::Music => preferences.music = !preferences.music,
@@ -70,7 +73,7 @@ fn card_height_for_menubar() -> f32 {
 
 /// Fila bajo el punto en este orden mostrado, si cae en la tarjeta.
 pub(crate) fn menubar_row_at(
-    display: &[MenubarItem; 7],
+    display: &[MenubarItem; 8],
     width: f32,
     x: f32,
     y: f32,
@@ -84,7 +87,7 @@ pub(crate) fn menubar_row_at(
         return None;
     }
     let slot = ((y - top) / measures::CONTENT_ROW_HEIGHT).floor() as usize;
-    let slot = slot.min(6);
+    let slot = slot.min(7);
     if slot < display.len() {
         Some(slot)
     } else {
@@ -96,16 +99,16 @@ pub(crate) fn menubar_row_at(
 pub(crate) fn reorder_target(top: f32, y: f32) -> usize {
     let clamped = y.clamp(top, top + card_height_for_menubar());
     let slot = ((clamped - top) / measures::CONTENT_ROW_HEIGHT).floor() as usize;
-    slot.min(6)
+    slot.min(7)
 }
 
 /// Orden con la fila `from` movida al hueco `to`.
-pub(crate) fn reordered(base: &[MenubarItem; 7], from: usize, to: usize) -> [MenubarItem; 7] {
+pub(crate) fn reordered(base: &[MenubarItem; 8], from: usize, to: usize) -> [MenubarItem; 8] {
     let mut kept: Vec<MenubarItem> = base.to_vec();
-    let item = kept.remove(from.min(6));
+    let item = kept.remove(from.min(7));
     kept.insert(to.min(kept.len()), item);
     let mut order = MenubarItem::FACTORY_ORDER;
-    for (slot, item) in kept.into_iter().take(7).enumerate() {
+    for (slot, item) in kept.into_iter().take(8).enumerate() {
         order[slot] = item;
     }
     order

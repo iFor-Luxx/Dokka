@@ -1,0 +1,89 @@
+//! Dibujos de batería ya construidos con los colores del tema.
+//!
+//! Los aparatos se construyen una vez (seis variantes); el anillo y la
+//! batería dependen del nivel y se construyen al pintar. El contorno sale
+//! del texto al 55% (dentro del 45-60% de la maqueta) y el rayo es blanco.
+
+use std::sync::Arc;
+
+use dokka_model::BatteryKind;
+use dokka_scene::{Color, Drawing};
+use dokka_theme::Theme;
+
+use dokka_icons::{
+    BatteryBarColors, BatteryRingColors, battery_accessory_icon, battery_bar_icon,
+    battery_gamepad_icon, battery_headset_icon, battery_keyboard_icon, battery_laptop_icon,
+    battery_mouse_icon, battery_ring,
+};
+
+/// Aparatos y colores de batería con el tema aplicado.
+#[derive(Debug, Clone)]
+pub struct BatteryPanelIcons {
+    devices: [Arc<Drawing>; 6],
+    bar: BatteryBarColors,
+    ring: BatteryRingColors,
+}
+
+impl BatteryPanelIcons {
+    pub fn new(theme: &Theme) -> Self {
+        let ink = theme.tray.text;
+        let outline = with_alpha(ink, 55);
+        let bolt = theme.tray.circle_active_icon;
+        Self {
+            devices: [
+                Arc::new(battery_laptop_icon(ink)),
+                Arc::new(battery_mouse_icon(ink)),
+                Arc::new(battery_keyboard_icon(ink)),
+                Arc::new(battery_headset_icon(ink)),
+                Arc::new(battery_gamepad_icon(ink)),
+                Arc::new(battery_accessory_icon(ink)),
+            ],
+            bar: BatteryBarColors {
+                outline,
+                fill: ink,
+                ok: theme.tray.battery_ok,
+                low: theme.tray.battery_low,
+                bolt,
+            },
+            ring: BatteryRingColors {
+                track: theme.tray.battery_track,
+                ok: theme.tray.battery_ok,
+                low: theme.tray.battery_low,
+            },
+        }
+    }
+
+    /// Dibujo de línea del aparato.
+    pub fn device(&self, kind: BatteryKind) -> &Arc<Drawing> {
+        &self.devices[kind_index(kind)]
+    }
+
+    /// Anillo con pista y arco proporcional.
+    pub fn ring(&self, percent: u8, charging: bool) -> Arc<Drawing> {
+        Arc::new(battery_ring(percent, charging, &self.ring))
+    }
+
+    /// Batería de la barra y de la fila de lista.
+    pub fn bar(&self, percent: u8, charging: bool) -> Arc<Drawing> {
+        Arc::new(battery_bar_icon(percent, charging, &self.bar))
+    }
+}
+
+fn kind_index(kind: BatteryKind) -> usize {
+    match kind {
+        BatteryKind::Computer => 0,
+        BatteryKind::Mouse => 1,
+        BatteryKind::Keyboard => 2,
+        BatteryKind::Headset => 3,
+        BatteryKind::Gamepad => 4,
+        BatteryKind::Other => 5,
+    }
+}
+
+/// Mismo color con otra opacidad en tanto por ciento.
+fn with_alpha(color: Color, percent: u8) -> Color {
+    Color {
+        alpha: ((color.alpha as u16 * percent as u16 / 100) as u8).max(1),
+        ..color
+    }
+}

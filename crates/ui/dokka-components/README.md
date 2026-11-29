@@ -80,6 +80,8 @@ color, secciones con título gris y línea separadora, cada control dibujado
 por la vista previa del centro al mismo tamaño con su nombre debajo —los del
 centro atenuados—, y pie fijo con aviso y botón azul "Aceptar"; sin lógica:
 categoría, búsqueda, desplazamientos y el golpe `GalleryHit` los da el
-componente y la isla decide).
+componente y la isla decide) y panel de batería (`battery_panel`: cristal único Tahoe de 320 con título
+"Batería", rejilla de tres columnas con anillo de 64 y porcentaje más tipo/"Cargando"/"Hace N min" o filas
+con círculo de 34, nombre, porcentaje y batería; tamaño por estilo y aparatos, sin interacción).
 
 **No hace:** no conoce ninguna isla ni contiene lógica de negocio. No dibuja: describe qué dibujar.

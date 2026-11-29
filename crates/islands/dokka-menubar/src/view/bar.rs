@@ -199,6 +199,9 @@ impl Menubar {
         if let Some(language) = self.tray_language_text(bar_width) {
             texts.push(language);
         }
+        if let Some(battery) = self.tray_battery_text(bar_width) {
+            texts.push(battery);
+        }
         if !self.clock.is_empty() {
             texts.push(Text {
                 x: bar_width - measures::SIDE_PADDING - measures::CLOCK_SLOT / 2.0,

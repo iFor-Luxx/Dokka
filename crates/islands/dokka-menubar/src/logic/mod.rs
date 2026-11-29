@@ -1,4 +1,5 @@
 mod background;
+mod battery;
 mod calendar;
 mod click;
 mod clock;

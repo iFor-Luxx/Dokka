@@ -8,7 +8,7 @@ pub enum PaintedControl {
     /// Interruptor del Dock (0 ampliación, 1 ocultado, 2 animar,
     /// 3 indicadores, 4 vistas previas).
     DockSwitch(usize),
-    /// Interruptor de la barra superior (fila 0-6).
+    /// Interruptor de la barra superior (fila 0-7).
     MenubarSwitch(usize),
     /// Interruptor de la barra de tareas.
     TaskbarSwitch,

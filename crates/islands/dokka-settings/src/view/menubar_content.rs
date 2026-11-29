@@ -9,7 +9,7 @@
 //!
 //! La cantidad y el estilo no cambian mientras se arrastra: tarjeta, un
 //! resaltado siempre presente (de tamaño cero en reposo), dos planos por
-//! interruptor, seis líneas, siete agarres, siete nombres y el texto de ayuda.
+//! interruptor, siete líneas, ocho agarres, ocho nombres y el texto de ayuda.
 //! El orden de la lista es fijo (el base al pulsar): solo se mueven los
 //! huecos, así `SceneLayers` no reconstruye.
 
@@ -99,8 +99,8 @@ pub(crate) fn menubar_content(
     };
 
     let mut flats = vec![card, highlight];
-    let mut texts = Vec::with_capacity(8);
-    let mut icons = Vec::with_capacity(7);
+    let mut texts = Vec::with_capacity(9);
+    let mut icons = Vec::with_capacity(8);
     // Orden fijo (el de fábrica) para que el estilo de cada plano no cambie al
     // mover ni al soltar: solo se mueven los huecos.
     for item in MenubarItem::FACTORY_ORDER {

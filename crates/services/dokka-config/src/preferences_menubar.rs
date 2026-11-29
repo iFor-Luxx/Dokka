@@ -5,13 +5,16 @@
 //! fábrica. El orden incompleto, repetido o mal escrito conserva los válidos
 //! en su orden y añade los que falten en el orden de fábrica.
 
-use dokka_model::{ControlItem, HiddenControls, MenubarItem, Preferences};
+use dokka_model::{
+    BatteryBarStyle, BatteryPanelStyle, ControlItem, HiddenControls, MenubarItem, Preferences,
+};
 
 use super::preferences_file::{format_bool, parse_bool};
 
 /// Nombre guardado de cada icono, en minúsculas y sin espacios.
 pub(crate) fn item_name(item: MenubarItem) -> &'static str {
     match item {
+        MenubarItem::Battery => "battery",
         MenubarItem::Volume => "volume",
         MenubarItem::Network => "network",
         MenubarItem::Music => "music",
@@ -25,6 +28,7 @@ pub(crate) fn item_name(item: MenubarItem) -> &'static str {
 /// Icono con este nombre guardado, si está bien escrito.
 fn item_from_name(name: &str) -> Option<MenubarItem> {
     match name {
+        "battery" => Some(MenubarItem::Battery),
         "volume" => Some(MenubarItem::Volume),
         "network" => Some(MenubarItem::Network),
         "music" => Some(MenubarItem::Music),
@@ -39,8 +43,8 @@ fn item_from_name(name: &str) -> Option<MenubarItem> {
 /// Orden leído de `menubar.order`: los válidos en su orden y los que falten
 /// en el orden de fábrica. Lo repetido vale una vez; lo mal escrito se
 /// ignora y nunca falla.
-pub(crate) fn parse_order(value: &str) -> [MenubarItem; 7] {
-    let mut kept: Vec<MenubarItem> = Vec::with_capacity(7);
+pub(crate) fn parse_order(value: &str) -> [MenubarItem; 8] {
+    let mut kept: Vec<MenubarItem> = Vec::with_capacity(8);
     for part in value.split(',') {
         let Some(item) = item_from_name(part.trim()) else {
             continue;
@@ -55,14 +59,14 @@ pub(crate) fn parse_order(value: &str) -> [MenubarItem; 7] {
         }
     }
     let mut order = MenubarItem::FACTORY_ORDER;
-    for (slot, item) in kept.into_iter().take(7).enumerate() {
+    for (slot, item) in kept.into_iter().take(8).enumerate() {
         order[slot] = item;
     }
     order
 }
 
-/// Orden para escribir: siete nombres separados por comas.
-fn format_order(order: &[MenubarItem; 7]) -> String {
+/// Orden para escribir: ocho nombres separados por comas.
+fn format_order(order: &[MenubarItem; 8]) -> String {
     order
         .iter()
         .copied()
@@ -97,9 +101,49 @@ fn format_hidden(hidden: HiddenControls) -> String {
         .join(",")
 }
 
+/// Estilo de la barra leído de `menubar.battery_bar`: `icon` o `icon_percent`.
+fn parse_bar_style(value: &str) -> Option<BatteryBarStyle> {
+    match value.trim() {
+        "icon" => Some(BatteryBarStyle::Icon),
+        "icon_percent" => Some(BatteryBarStyle::IconAndPercent),
+        _ => None,
+    }
+}
+
+/// Estilo de la barra para escribir.
+fn format_bar_style(style: BatteryBarStyle) -> String {
+    match style {
+        BatteryBarStyle::Icon => "icon".to_owned(),
+        BatteryBarStyle::IconAndPercent => "icon_percent".to_owned(),
+    }
+}
+
+/// Estilo del panel leído de `menubar.battery_panel`: `list` o `rings`.
+fn parse_panel_style(value: &str) -> Option<BatteryPanelStyle> {
+    match value.trim() {
+        "list" => Some(BatteryPanelStyle::List),
+        "rings" => Some(BatteryPanelStyle::Rings),
+        _ => None,
+    }
+}
+
+/// Estilo del panel para escribir.
+fn format_panel_style(style: BatteryPanelStyle) -> String {
+    match style {
+        BatteryPanelStyle::List => "list".to_owned(),
+        BatteryPanelStyle::Rings => "rings".to_owned(),
+    }
+}
+
 /// Aplica una clave de la barra; `true` si era de la barra.
 pub(crate) fn apply_menubar(preferences: &mut Preferences, key: &str, value: &str) -> bool {
     match key {
+        "menubar.battery" => {
+            if let Some(parsed) = parse_bool(value) {
+                preferences.menubar.battery = parsed;
+            }
+            true
+        }
         "menubar.volume" => {
             if let Some(parsed) = parse_bool(value) {
                 preferences.menubar.volume = parsed;
@@ -142,6 +186,24 @@ pub(crate) fn apply_menubar(preferences: &mut Preferences, key: &str, value: &st
             }
             true
         }
+        "menubar.battery_bar" => {
+            if let Some(parsed) = parse_bar_style(value) {
+                preferences.menubar.battery_bar = parsed;
+            }
+            true
+        }
+        "menubar.battery_panel" => {
+            if let Some(parsed) = parse_panel_style(value) {
+                preferences.menubar.battery_panel = parsed;
+            }
+            true
+        }
+        "menubar.battery_receivers" => {
+            if let Some(parsed) = parse_bool(value) {
+                preferences.menubar.battery_receivers = parsed;
+            }
+            true
+        }
         "menubar.order" => {
             preferences.menubar.order = parse_order(value);
             true
@@ -157,6 +219,7 @@ pub(crate) fn apply_menubar(preferences: &mut Preferences, key: &str, value: &st
 /// Líneas de la barra en orden estable para escribir el archivo.
 pub(crate) fn render_menubar(preferences: &Preferences) -> Vec<(&'static str, String)> {
     vec![
+        ("menubar.battery", format_bool(preferences.menubar.battery)),
         ("menubar.volume", format_bool(preferences.menubar.volume)),
         ("menubar.network", format_bool(preferences.menubar.network)),
         ("menubar.music", format_bool(preferences.menubar.music)),
@@ -172,6 +235,18 @@ pub(crate) fn render_menubar(preferences: &Preferences) -> Vec<(&'static str, St
         (
             "menubar.background_apps",
             format_bool(preferences.menubar.background_apps),
+        ),
+        (
+            "menubar.battery_bar",
+            format_bar_style(preferences.menubar.battery_bar),
+        ),
+        (
+            "menubar.battery_panel",
+            format_panel_style(preferences.menubar.battery_panel),
+        ),
+        (
+            "menubar.battery_receivers",
+            format_bool(preferences.menubar.battery_receivers),
         ),
         ("menubar.order", format_order(&preferences.menubar.order)),
         (

@@ -1,6 +1,7 @@
 //! Medidas visuales, en unidades lógicas.
 
 pub mod background;
+pub mod battery_panel;
 pub mod control_center;
 pub mod control_gallery;
 pub mod dock;

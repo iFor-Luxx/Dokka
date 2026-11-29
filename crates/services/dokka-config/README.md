@@ -7,12 +7,14 @@ las preferencias en `%APPDATA%\Dokka\preferences.txt` (`PreferencesFile`,
 `PreferencesStore`): una por línea como `clave=valor` (`dock.icon_scale`,
 `dock.magnification`, `dock.magnification_strength`, `dock.position`
 (`left`/`bottom`/`right`), `dock.auto_hide`, `dock.animate_launch`,
-`dock.show_indicators`, `dock.previews`, `menubar.volume`, `menubar.network`,
+`dock.show_indicators`, `dock.previews`, `menubar.battery`, `menubar.volume`, `menubar.network`,
 `menubar.music`, `menubar.language`, `menubar.search`, `menubar.control_center`,
-`menubar.background_apps`, `menubar.hidden_controls` (nombres en minúsculas
+`menubar.background_apps`, `menubar.battery_bar` (`icon`/`icon_percent`),
+`menubar.battery_panel` (`list`/`rings`), `menubar.battery_receivers`,
+`menubar.hidden_controls` (nombres en minúsculas
 separados por comas, en el orden de fábrica; lo desconocido se ignora y vacío
-es nada oculto), `menubar.order` (`volume,network,music,background_apps,language,search,control_center`
-de izquierda a derecha), `general.hour_24` y `general.week_starts_monday`
+es nada oculto), `menubar.order` (`battery,volume,network,music,background_apps,language,search,control_center`
+de izquierda a derecha; un orden guardado sin `battery` se completa sin perder el orden del usuario), `general.hour_24` y `general.week_starts_monday`
 (formato de 24 horas y semana desde el lunes, propios de Dokka); sin archivo devuelve los valores de fábrica, las
 claves desconocidas o los valores mal escritos se ignoran (el orden incompleto,
 repetido o mal escrito conserva los válidos en su orden y añade los que falten
