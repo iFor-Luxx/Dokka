@@ -1,4 +1,6 @@
-//! Visuales estáticos de la entrada: fondo y montañas con su recorte.
+//! Visuales estáticos de la entrada: fondo, montañas y el marco que las
+//! recorta. El marco queda quieto con el tamaño y las esquinas de la foto, y
+//! las montañas viajan dentro: nunca se ven fuera de la ventana.
 //!
 //! El alfa de los PNG se respeta porque se decodifican a PBGRA como la foto.
 //! Las animaciones (viaje, desenfoque, fundidos) viven en
@@ -7,7 +9,7 @@
 use std::sync::Arc;
 
 use dokka_scene::IconImage;
-use windows::UI::Composition::{CompositionEffectBrush, Compositor, SpriteVisual};
+use windows::UI::Composition::{CompositionEffectBrush, Compositor, ContainerVisual, SpriteVisual};
 use windows::core::{HSTRING, Result};
 use windows_numerics::{Vector2, Vector3};
 
@@ -50,13 +52,11 @@ pub(crate) fn blurred_visual(
         Y: rect.y,
         Z: 0.0,
     })?;
-    clip_to_photo(compositor, &visual, rect.width, rect.height, rect.radius)?;
     Ok((visual, brush))
 }
 
-/// Fondo estático con el mismo tamaño, posición y recorte que `playa`.
+/// Fondo estático con el mismo tamaño que `playa`, dentro del marco.
 pub(crate) fn still_visual(
-    compositor: &Compositor,
     visual: &SpriteVisual,
     brush: &windows::UI::Composition::CompositionSurfaceBrush,
     rect: &EntryRect,
@@ -70,14 +70,30 @@ pub(crate) fn still_visual(
         X: rect.x,
         Y: rect.y,
         Z: 0.0,
+    })
+}
+
+/// Marco quieto en el sitio de la foto, recortado a sus esquinas: todo lo que
+/// cuelga de él se ve solo dentro de la ventana.
+pub(crate) fn entry_frame(compositor: &Compositor, rect: &EntryRect) -> Result<ContainerVisual> {
+    let frame = compositor.CreateContainerVisual()?;
+    frame.SetSize(Vector2 {
+        X: rect.width,
+        Y: rect.height,
     })?;
-    clip_to_photo(compositor, visual, rect.width, rect.height, rect.radius)
+    frame.SetOffset(Vector3 {
+        X: rect.x,
+        Y: rect.y,
+        Z: 0.0,
+    })?;
+    clip_to_photo(compositor, &frame, rect.width, rect.height, rect.radius)?;
+    Ok(frame)
 }
 
 /// Recorte a las esquinas, igual que la foto del instalador.
 fn clip_to_photo(
     compositor: &Compositor,
-    visual: &SpriteVisual,
+    visual: &ContainerVisual,
     width: f32,
     height: f32,
     radius: f32,

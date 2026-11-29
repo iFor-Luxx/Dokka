@@ -4,7 +4,8 @@
 //! la vez como un solo bloque cada una, con desenfoque gaussiano animado de
 //! `blur_max` a 0 (lineal) mientras viajan (frenada suave). `playa.jpg`
 //! (el `photo` del dibujador) funde encima al llegar y el contenido sube en
-//! bloque. Todo lo anima el compositor; en reposo no queda ningún efecto
+//! bloque. Fondo y montañas viajan dentro de un marco quieto recortado a la
+//! foto: no asoman fuera de la ventana. Todo lo anima el compositor; en reposo no queda ningún efecto
 //! activo: las capas se ocultan y se quitan del árbol. Si alguna imagen falla,
 //! se devuelve `None` y la app muestra `playa.jpg` quieta.
 
@@ -18,18 +19,17 @@ use windows_numerics::Vector3;
 use crate::blur_effect::BLUR_ANIMATABLE;
 use crate::installer_background::decode_background;
 use crate::installer_entry::{EntryTiming, InstallerEntryData, cubic_ease_timing, span};
-use crate::installer_entry_paint::{EntryRect, blurred_visual, still_visual};
+use crate::installer_entry_paint::{EntryRect, blurred_visual, entry_frame, still_visual};
 use crate::painter::Painter;
 
 /// Visuales de la entrada, aún sin colocar hasta el primer dibujo.
 pub(crate) struct InstallerEntryLayers {
+    frame: ContainerVisual,
     fondo: SpriteVisual,
     izquierda: SpriteVisual,
     derecha: SpriteVisual,
     blur_left: CompositionEffectBrush,
     blur_right: CompositionEffectBrush,
-    home_x: f32,
-    home_y: f32,
     placed: bool,
 }
 
@@ -64,16 +64,26 @@ impl InstallerEntryLayers {
         let fondo_brush = compositor.CreateSurfaceBrushWithSurface(
             &painter.paint(&IconImage::Pixels(Arc::new(fondo_bitmap)), width)?,
         )?;
-        let fondo = compositor.CreateSpriteVisual()?;
-        still_visual(
+        // Fondo y montañas en coordenadas del marco; el marco va donde la foto.
+        let frame = entry_frame(
             compositor,
-            &fondo,
-            &fondo_brush,
             &EntryRect {
                 width,
                 height,
                 x: margin,
                 y: margin,
+                radius,
+            },
+        )?;
+        let fondo = compositor.CreateSpriteVisual()?;
+        still_visual(
+            &fondo,
+            &fondo_brush,
+            &EntryRect {
+                width,
+                height,
+                x: 0.0,
+                y: 0.0,
                 radius,
             },
         )?;
@@ -85,8 +95,8 @@ impl InstallerEntryLayers {
             &EntryRect {
                 width,
                 height,
-                x: margin - data.travel,
-                y: margin,
+                x: -data.travel,
+                y: 0.0,
                 radius,
             },
         )?;
@@ -98,33 +108,33 @@ impl InstallerEntryLayers {
             &EntryRect {
                 width,
                 height,
-                x: margin + data.travel,
-                y: margin,
+                x: data.travel,
+                y: 0.0,
                 radius,
             },
         )?;
         Ok(Some(Self {
+            frame,
             fondo,
             izquierda,
             derecha,
             blur_left,
             blur_right,
-            home_x: margin,
-            home_y: margin,
             placed: false,
         }))
     }
 
-    /// Cuelga fondo y montañas bajo la foto (cada `InsertAtBottom` queda
-    /// debajo): fondo, izquierda, derecha y encima la foto.
+    /// Cuelga el marco bajo la foto y dentro, de abajo arriba: fondo,
+    /// izquierda y derecha.
     pub(crate) fn place(&mut self, parent: &ContainerVisual) -> Result<()> {
         if self.placed {
             return Ok(());
         }
-        let children = parent.Children()?;
-        children.InsertAtBottom(&self.derecha)?;
-        children.InsertAtBottom(&self.izquierda)?;
-        children.InsertAtBottom(&self.fondo)?;
+        let children = self.frame.Children()?;
+        children.InsertAtTop(&self.fondo)?;
+        children.InsertAtTop(&self.izquierda)?;
+        children.InsertAtTop(&self.derecha)?;
+        parent.Children()?.InsertAtBottom(&self.frame)?;
         self.placed = true;
         Ok(())
     }
@@ -142,16 +152,16 @@ impl InstallerEntryLayers {
         start_travel(
             compositor,
             &self.izquierda,
-            (self.home_x - timing.travel, self.home_y),
-            (self.home_x, self.home_y),
+            (-timing.travel, 0.0),
+            (0.0, 0.0),
             timing.mountains_seconds,
             &ease,
         )?;
         start_travel(
             compositor,
             &self.derecha,
-            (self.home_x + timing.travel, self.home_y),
-            (self.home_x, self.home_y),
+            (timing.travel, 0.0),
+            (0.0, 0.0),
             timing.mountains_seconds,
             &ease,
         )?;
@@ -226,13 +236,8 @@ impl InstallerEntryLayers {
         photo.StopAnimation(&HSTRING::from("Opacity"))?;
         content.StopAnimation(&HSTRING::from("Opacity"))?;
         content.StopAnimation(&HSTRING::from("Offset"))?;
-        self.fondo.SetIsVisible(false)?;
-        self.izquierda.SetIsVisible(false)?;
-        self.derecha.SetIsVisible(false)?;
-        let children = parent.Children()?;
-        children.Remove(&self.fondo)?;
-        children.Remove(&self.izquierda)?;
-        children.Remove(&self.derecha)?;
+        self.frame.SetIsVisible(false)?;
+        parent.Children()?.Remove(&self.frame)?;
         photo.SetOpacity(1.0)?;
         content.SetOpacity(1.0)?;
         content.SetOffset(Vector3 {
