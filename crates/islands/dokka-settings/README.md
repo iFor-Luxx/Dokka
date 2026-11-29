@@ -52,9 +52,11 @@ atenuada con "Solo disponible en la versión instalada". "Almacenamiento" trae e
 la lista con tamaños ("Calculando…" mientras el hilo calcula) y los botones
 de vaciar la papelera (`EmptyTrash`) y ajustes; los demás discos van aparte.
 Barra superior: ocho filas reordenables (Batería, Volumen, Red, Música,
-Idioma, Buscar, Centro de control y Apps en segundo plano) en una sola
-tarjeta, cada una con agarre a la izquierda (seis puntos verticales en color
-secundario), nombre e interruptor; debajo, texto pequeño secundario que
+Idioma, Buscar, Centro de control y Apps en segundo plano) en una tarjeta,
+cada una con agarre a la izquierda (seis puntos verticales en color
+secundario), nombre e interruptor; debajo, el grupo "Batería" con dos
+segmentados ("Solo icono" o "Con porcentaje" y "Anillos" o "Lista") y el
+interruptor "Leer accesorios con receptor USB"; debajo, texto pequeño secundario que
 explica el arrastre. Arrastrar desde cualquier punto de la fila salvo el
 interruptor cambia el orden: tras unos 4 px la fila sigue al cursor en
 vertical, resaltada en plano, sin salirse de la tarjeta y dejando el hueco
@@ -92,7 +94,7 @@ solo se mueven, sin reconstruir. La lógica vive dividida (`content.rs` geometr�
 `general.rs` lista y ficha, `datetime.rs` y `language.rs` fecha e idioma,
 `storage.rs` y `update.rs` sus apartados, `uninstall.rs` su botón,
 `list_counts.rs` cuentas variables,
-`menubar_order.rs` orden y huecos, `slider_map.rs` conversión 0-1, `dock_position.rs` índice de posición,
+`menubar_order.rs` orden, huecos y batería, `slider_map.rs` conversión 0-1, `dock_position.rs` índice de posición,
 `content_hit.rs` golpe, `menubar_drag.rs` arrastre, `reorder_pointer.rs` gesto y
 `slider_pointer.rs` pista); la vista vive dividida (`content.rs` ayudantes,
 `general_content.rs` y `general_rows.rs` lista, `about_content.rs`, `about_cards.rs`,

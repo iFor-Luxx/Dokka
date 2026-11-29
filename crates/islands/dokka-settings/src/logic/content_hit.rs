@@ -167,11 +167,47 @@ pub(crate) fn storage_button_at(
     super::storage::storage_button_at(width, scroll, disks, x, y)
 }
 
+/// Segmento de batería bajo el punto: fila 0 barra o 1 panel, con su índice.
+pub(crate) fn battery_segment_at(
+    section: usize,
+    width: f32,
+    x: f32,
+    y: f32,
+) -> Option<(usize, usize)> {
+    if section != SECTION_MENUBAR {
+        return None;
+    }
+    let tops = card_tops(section);
+    let top = tops.get(1)?;
+    let heights = super::content::card_heights(section, 1);
+    for row in 0..2 {
+        let touch = content_segmented(*top, &heights, row, width);
+        if let Some(index) = dokka_components::segmented_control::segmented_at(touch, 2, x, y) {
+            return Some((row, index));
+        }
+    }
+    None
+}
+
+/// Interruptor de receptores USB bajo el punto, si cae en él.
+pub(crate) fn battery_switch_at(section: usize, width: f32, x: f32, y: f32) -> Option<()> {
+    if section != SECTION_MENUBAR {
+        return None;
+    }
+    let tops = card_tops(section);
+    let top = tops.get(1)?;
+    let heights = super::content::card_heights(section, 1);
+    let touch = content_switch(*top, &heights, 2, width);
+    in_touch(&touch, x, y).then_some(())
+}
+
 /// `true` si el punto cae en algún control del contenido (para no arrastrar
 /// la ventana desde ahí).
 pub(crate) fn content_control_at(section: usize, width: f32, x: f32, y: f32) -> bool {
     dock_switch_at(section, width, x, y).is_some()
         || menubar_switch_at(section, width, x, y).is_some()
+        || battery_segment_at(section, width, x, y).is_some()
+        || battery_switch_at(section, width, x, y).is_some()
         || taskbar_switch_at(section, width, x, y).is_some()
         || dock_slider_at(section, width, x, y).is_some()
         || dock_segment_at(section, width, x, y).is_some()

@@ -92,13 +92,25 @@ fn run(inbox: &Receiver<Order>, shared: &Shared) {
             Err(RecvTimeoutError::Timeout) => None,
             Err(RecvTimeoutError::Disconnected) => return,
         };
-        // Las órdenes acumuladas se atienden con una sola lectura.
+        // Las órdenes acumuladas se atienden con una sola lectura. Repetir un
+        // interruptor sin cambiarlo no vuelve a consultar a los aparatos: las
+        // preferencias se reaplican con cada ajuste, aunque no sea de batería.
+        let mut read_now = first.is_none();
         for order in first.into_iter().chain(inbox.try_iter()) {
             match order {
-                Order::Refresh => {}
-                Order::Enabled(value) => enabled = value,
-                Order::Receivers(value) => usb = value,
+                Order::Refresh => read_now = true,
+                Order::Enabled(value) => {
+                    read_now |= value != enabled;
+                    enabled = value;
+                }
+                Order::Receivers(value) => {
+                    read_now |= value != usb;
+                    usb = value;
+                }
             }
+        }
+        if !read_now {
+            continue;
         }
         let list = if enabled {
             let mut readings = standard::read();

@@ -21,8 +21,9 @@ pub(crate) use content::{
     content_slider_track, has_content, section_cards,
 };
 pub(crate) use content_hit::{
-    DockSwitch, SliderTarget, about_button_at, dock_segment_at, dock_slider_at, dock_switch_at,
-    general_row_at, menubar_switch_at, storage_button_at, taskbar_switch_at,
+    DockSwitch, SliderTarget, about_button_at, battery_segment_at, battery_switch_at,
+    dock_segment_at, dock_slider_at, dock_switch_at, general_row_at, menubar_switch_at,
+    storage_button_at, taskbar_switch_at,
 };
 pub(crate) use datetime::{datetime_button_at, datetime_switch_at};
 pub(crate) use datetime_edit::{edit_button_top, edit_card_tops, edit_row, stepper_rects};
@@ -43,6 +44,8 @@ pub(crate) use language::{
 };
 pub use list_counts::ListCounts;
 pub(crate) use menubar_order::{
+    battery_bar_from_index, battery_bar_options, battery_bar_to_index, battery_bottom,
+    battery_panel_from_index, battery_panel_options, battery_panel_to_index, battery_top,
     float_top, menubar_bottom, menubar_label, menubar_on, menubar_row_at, menubar_top,
     reorder_target, reordered, toggle_menubar,
 };

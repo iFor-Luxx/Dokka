@@ -39,7 +39,11 @@ pub(crate) fn card_heights(section: usize, card: usize) -> Vec<f32> {
             ],
         }
     } else if section == SECTION_MENUBAR {
-        vec![measures::CONTENT_ROW_HEIGHT; 8]
+        match card {
+            0 => vec![measures::CONTENT_ROW_HEIGHT; 8],
+            1 => vec![measures::CONTENT_ROW_HEIGHT; 3],
+            _ => Vec::new(),
+        }
     } else if section == SECTION_TASKBAR {
         vec![measures::CONTENT_ROW_HEIGHT]
     } else {
@@ -72,16 +76,23 @@ pub(crate) fn section_cards(section: usize) -> Vec<Vec<&'static str>> {
             ],
         ]
     } else if section == SECTION_MENUBAR {
-        vec![vec![
-            "Batería",
-            "Volumen",
-            "Red",
-            "Música",
-            "Idioma",
-            "Buscar",
-            "Centro de control",
-            "Apps en segundo plano",
-        ]]
+        vec![
+            vec![
+                "Batería",
+                "Volumen",
+                "Red",
+                "Música",
+                "Idioma",
+                "Buscar",
+                "Centro de control",
+                "Apps en segundo plano",
+            ],
+            vec![
+                "Mostrar en la barra",
+                "Mostrar el panel",
+                "Leer accesorios con receptor USB",
+            ],
+        ]
     } else if section == SECTION_TASKBAR {
         vec![vec!["Ocultar automáticamente la barra de Windows"]]
     } else {

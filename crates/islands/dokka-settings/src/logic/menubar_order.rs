@@ -3,7 +3,7 @@
 //! La fila de arriba es el icono de más a la izquierda. El golpe, el dibujo y
 //! el arrastre usan los mismos huecos para caer donde se ve cada fila.
 
-use dokka_model::{MenubarItem, MenubarPreferences};
+use dokka_model::{BatteryBarStyle, BatteryPanelStyle, MenubarItem, MenubarPreferences};
 use dokka_theme::settings as measures;
 
 use super::content::card_heights;
@@ -60,6 +60,58 @@ pub(crate) fn menubar_top() -> Option<f32> {
     super::content::card_tops(SECTION_MENUBAR)
         .into_iter()
         .next()
+}
+
+/// Borde superior de la tarjeta de batería, si se ve.
+pub(crate) fn battery_top() -> Option<f32> {
+    super::content::card_tops(SECTION_MENUBAR).get(1).copied()
+}
+
+/// Altura total de la tarjeta de batería con sus tres filas.
+pub(crate) fn battery_bottom(top: f32) -> f32 {
+    top + card_heights(SECTION_MENUBAR, 1).iter().sum::<f32>()
+}
+
+/// Textos del segmentado de la batería en la barra, en su orden.
+pub(crate) fn battery_bar_options() -> Vec<String> {
+    vec!["Solo icono".to_owned(), "Con porcentaje".to_owned()]
+}
+
+/// Textos del segmentado del panel de batería, en su orden.
+pub(crate) fn battery_panel_options() -> Vec<String> {
+    vec!["Anillos".to_owned(), "Lista".to_owned()]
+}
+
+/// Índice del segmentado para este estilo de la barra; fuera de rango, solo icono.
+pub(crate) fn battery_bar_to_index(style: BatteryBarStyle) -> usize {
+    match style {
+        BatteryBarStyle::Icon => 0,
+        BatteryBarStyle::IconAndPercent => 1,
+    }
+}
+
+/// Índice del segmentado para este estilo del panel; fuera de rango, anillos.
+pub(crate) fn battery_panel_to_index(style: BatteryPanelStyle) -> usize {
+    match style {
+        BatteryPanelStyle::Rings => 0,
+        BatteryPanelStyle::List => 1,
+    }
+}
+
+/// Estilo de la barra para este índice; fuera de rango, el de fábrica.
+pub(crate) fn battery_bar_from_index(index: usize) -> BatteryBarStyle {
+    match index {
+        1 => BatteryBarStyle::IconAndPercent,
+        _ => BatteryBarStyle::Icon,
+    }
+}
+
+/// Estilo del panel para este índice; fuera de rango, el de fábrica.
+pub(crate) fn battery_panel_from_index(index: usize) -> BatteryPanelStyle {
+    match index {
+        1 => BatteryPanelStyle::List,
+        _ => BatteryPanelStyle::Rings,
+    }
 }
 
 /// Altura total de la tarjeta con sus siete filas.

@@ -24,12 +24,12 @@ impl Menubar {
                 .map(|(_, area)| *area)
         };
         let mut icons = Vec::new();
-        let mut place = |kind: TrayKind, drawing: Arc<dokka_scene::Drawing>| {
+        let mut place = |kind: TrayKind, drawing: Arc<dokka_scene::Drawing>, left: Option<f32>| {
             let Some(area) = at(kind) else {
                 return;
             };
             icons.push(Icon {
-                x: area.x + (area.width - measures::ICON_SIDE) / 2.0,
+                x: area.x + left.unwrap_or((area.width - measures::ICON_SIDE) / 2.0),
                 y: (bar_measures::HEIGHT - measures::ICON_SIDE) / 2.0,
                 side: measures::ICON_SIDE,
                 image: Some(IconImage::Drawing(drawing)),
@@ -41,19 +41,20 @@ impl Menubar {
         for kind in self.visible_kinds() {
             match kind {
                 TrayKind::ControlCenter => {
-                    place(kind, Arc::clone(&self.control_icons.bar));
+                    place(kind, Arc::clone(&self.control_icons.bar), None);
                 }
                 TrayKind::Search => {
-                    place(kind, Arc::clone(self.search_icons.bar()));
+                    place(kind, Arc::clone(self.search_icons.bar()), None);
                 }
                 TrayKind::Music => {
-                    place(kind, Arc::clone(&self.tray_icons.music));
+                    place(kind, Arc::clone(&self.tray_icons.music), None);
                 }
                 TrayKind::Network => {
                     place(
                         kind,
                         self.network_icons
                             .for_bar(super::super::logic::network_type(self.network.kind)),
+                        None,
                     );
                 }
                 TrayKind::Volume => {
@@ -63,6 +64,7 @@ impl Menubar {
                             self.volume_icons
                                 .bar(self.volume.level, self.volume.is_muted),
                         ),
+                        None,
                     );
                 }
                 TrayKind::Battery => {
@@ -70,24 +72,13 @@ impl Menubar {
                         continue;
                     };
                     let drawing = self.battery_icons.bar(device.percent, device.charging);
-                    if self.shown.battery_bar == BatteryBarStyle::IconAndPercent {
-                        let Some(area) = at(kind) else {
-                            continue;
-                        };
-                        icons.push(Icon {
-                            x: area.x + measures::BATTERY_ICON_INSET,
-                            y: (bar_measures::HEIGHT - measures::ICON_SIDE) / 2.0,
-                            side: measures::ICON_SIDE,
-                            image: Some(IconImage::Drawing(drawing)),
-                            placeholder: self.theme.menubar.background,
-                            placeholder_radius: 0.0,
-                        });
-                    } else {
-                        place(kind, drawing);
-                    }
+                    // Con porcentaje, el icono va a la izquierda y el texto a su lado.
+                    let left = (self.shown.battery_bar == BatteryBarStyle::IconAndPercent)
+                        .then_some(measures::BATTERY_ICON_INSET);
+                    place(kind, drawing, left);
                 }
                 TrayKind::Background => {
-                    place(kind, Arc::clone(&self.tray_icons.background));
+                    place(kind, Arc::clone(&self.tray_icons.background), None);
                 }
                 TrayKind::Language => {}
             }

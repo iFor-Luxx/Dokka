@@ -1,20 +1,23 @@
-//! Contenido de la barra superior: filas reordenables con agarre.
+//! Contenido de la barra superior: filas reordenables con agarre y batería.
 //!
 //! Cada fila trae un agarre a la izquierda (seis puntos verticales en color
 //! secundario), su nombre y su interruptor. La fila arrastrada sigue al
 //! cursor en vertical, resaltada en plano; las demás se apartan dejando el
-//! hueco donde caerá, sin salirse de la tarjeta. Debajo queda el texto
-//! pequeño que explica el arrastre. Los planos van antes que iconos y textos
-//! para que el resaltado nunca tape el texto de las demás filas.
+//! hueco donde caerá, sin salirse de la tarjeta. Debajo queda el grupo de
+//! batería con dos segmentados y un interruptor, y al final el texto pequeño
+//! que explica el arrastre. Los planos van antes que iconos y textos para que
+//! el resaltado nunca tape el texto de las demás filas.
 //!
-//! La cantidad y el estilo no cambian mientras se arrastra: tarjeta, un
+//! La cantidad y el estilo no cambian mientras se arrastra: tarjetas, un
 //! resaltado siempre presente (de tamaño cero en reposo), dos planos por
-//! interruptor, siete líneas, ocho agarres, ocho nombres y el texto de ayuda.
+//! interruptor, siete líneas, ocho agarres, ocho nombres, la tarjeta de
+//! batería con sus dos segmentados y su interruptor, y el texto de ayuda.
 //! El orden de la lista es fijo (el base al pulsar): solo se mueven los
 //! huecos, así `SceneLayers` no reconstruye.
 
 use std::sync::Arc;
 
+use dokka_components::segmented_control::{SegmentedProps, segmented_panels, segmented_texts};
 use dokka_components::settings_group::{SettingsGroupProps, group_dividers, group_panel};
 use dokka_components::switch::{SwitchProps, switch_panels, switch_touch};
 use dokka_model::MenubarItem;
@@ -22,17 +25,18 @@ use dokka_scene::{Drawing, Icon, Panel, Rect, Text, TextAlign};
 use dokka_theme::{Theme, settings as measures};
 
 use super::super::logic::{
-    SECTION_MENUBAR, card_heights, float_top, menubar_bottom, menubar_label, menubar_on,
-    menubar_top,
+    SECTION_MENUBAR, battery_bar_options, battery_bar_to_index, battery_bottom,
+    battery_panel_options, battery_panel_to_index, battery_top, card_heights, content_segmented,
+    float_top, menubar_bottom, menubar_label, menubar_on, menubar_top, section_cards,
 };
 use super::super::reorder_pointer::display_order;
 use super::super::state::Settings;
-use super::content::{ContentScene, coming_soon};
+use super::content::{ContentScene, coming_soon, group_pieces, switch_pieces};
 
-/// Texto bajo la tarjeta que explica el arrastre.
+/// Texto bajo las tarjetas que explica el arrastre.
 const HINT: &str = "Arrastra para cambiar el orden. La fila de arriba queda a la izquierda.";
 
-/// Contenido de la barra superior: tarjeta reordenable y su ayuda.
+/// Contenido de la barra superior: tarjeta reordenable, batería y su ayuda.
 pub(crate) fn menubar_content(
     theme: &Theme,
     settings: &Settings,
@@ -43,7 +47,7 @@ pub(crate) fn menubar_content(
     let Some(top) = menubar_top() else {
         return coming_soon(theme, width);
     };
-    let bottom = menubar_bottom(top);
+    let first_bottom = menubar_bottom(top);
     let shown = super::super::pointer::display_preferences(values);
     let base = values.preferences.menubar.order;
     let display = display_order(values);
@@ -66,7 +70,7 @@ pub(crate) fn menubar_content(
         width,
     };
     let card = group_panel(theme, &props);
-    let dividers = group_dividers(theme, &props);
+    let mut dividers = group_dividers(theme, &props);
 
     // Resaltado de la fila arrastrada: siempre existe para no reconstruir;
     // en reposo es de tamaño cero con el mismo estilo.
@@ -99,7 +103,7 @@ pub(crate) fn menubar_content(
     };
 
     let mut flats = vec![card, highlight];
-    let mut texts = Vec::with_capacity(9);
+    let mut texts = Vec::with_capacity(13);
     let mut icons = Vec::with_capacity(8);
     // Orden fijo (el de fábrica) para que el estilo de cada plano no cambie al
     // mover ni al soltar: solo se mueven los huecos.
@@ -147,6 +151,15 @@ pub(crate) fn menubar_content(
         );
         flats.extend(panels);
     }
+    let bottom = battery_pieces(
+        theme,
+        width,
+        &shown.menubar,
+        &mut flats,
+        &mut dividers,
+        &mut texts,
+    )
+    .unwrap_or(first_bottom);
     texts.push(Text {
         x: measures::CONTENT_LEFT + measures::CONTENT_PADDING,
         center_y: bottom + measures::REORDER_HINT_GAP + measures::REORDER_HINT_SIZE / 2.0,
@@ -163,4 +176,47 @@ pub(crate) fn menubar_content(
         icons,
         texts,
     }
+}
+
+/// Tarjeta de batería con sus dos segmentados y su interruptor.
+/// Devuelve su borde inferior para colocar la ayuda debajo.
+fn battery_pieces(
+    theme: &Theme,
+    width: f32,
+    menubar: &dokka_model::MenubarPreferences,
+    flats: &mut Vec<Panel>,
+    dividers: &mut Vec<dokka_scene::Divider>,
+    texts: &mut Vec<Text>,
+) -> Option<f32> {
+    let top = battery_top()?;
+    let heights = card_heights(SECTION_MENUBAR, 1);
+    let labels = section_cards(SECTION_MENUBAR).get(1).cloned()?;
+    let (panel_card, mut card_dividers, mut card_texts) =
+        group_pieces(theme, top, &labels, &heights, &[false; 3], width);
+    flats.push(panel_card);
+    dividers.append(&mut card_dividers);
+    texts.append(&mut card_texts);
+    let bar_touch = content_segmented(top, &heights, 0, width);
+    let bar_props = SegmentedProps {
+        options: battery_bar_options(),
+        selected: battery_bar_to_index(menubar.battery_bar),
+    };
+    flats.extend(segmented_panels(theme, bar_touch, &bar_props));
+    texts.extend(segmented_texts(theme, bar_touch, &bar_props));
+    let panel_touch = content_segmented(top, &heights, 1, width);
+    let panel_props = SegmentedProps {
+        options: battery_panel_options(),
+        selected: battery_panel_to_index(menubar.battery_panel),
+    };
+    flats.extend(segmented_panels(theme, panel_touch, &panel_props));
+    texts.extend(segmented_texts(theme, panel_touch, &panel_props));
+    flats.append(&mut switch_pieces(
+        theme,
+        top,
+        &heights,
+        2,
+        menubar.battery_receivers,
+        width,
+    ));
+    Some(battery_bottom(top))
 }

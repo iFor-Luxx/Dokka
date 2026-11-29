@@ -6,7 +6,8 @@ use dokka_components::nav_pill::NavHalf;
 use super::datetime_click::datetime_edit_action;
 use super::general::{AboutButton, GeneralPage};
 use super::logic::{
-    DockSwitch, SliderTarget, about_button_at, datetime_button_at, dock_segment_at, dock_slider_at,
+    DockSwitch, SliderTarget, about_button_at, battery_bar_from_index, battery_panel_from_index,
+    battery_segment_at, battery_switch_at, datetime_button_at, dock_segment_at, dock_slider_at,
     dock_switch_at, general_row_at, icon_scale_from, language_button_at, language_segment_at,
     magnification_from, menubar_switch_at, position_from_index, storage_button_at,
     taskbar_switch_at, toggle_menubar, uninstall_button_at,
@@ -77,6 +78,24 @@ impl Settings {
             };
             let mut preferences = self.values().preferences;
             toggle_menubar(&mut preferences.menubar, item);
+            self.values_mut().preferences = preferences;
+            return SettingsAction::Changed(preferences);
+        }
+        // Segmentados de batería: fila 0 en la barra, fila 1 el panel.
+        if let Some((row, index)) = battery_segment_at(selected, width, x, y) {
+            let mut preferences = self.values().preferences;
+            if row == 0 {
+                preferences.menubar.battery_bar = battery_bar_from_index(index);
+            } else {
+                preferences.menubar.battery_panel = battery_panel_from_index(index);
+            }
+            self.values_mut().preferences = preferences;
+            return SettingsAction::Changed(preferences);
+        }
+        // Interruptor de receptores USB de la batería.
+        if battery_switch_at(selected, width, x, y).is_some() {
+            let mut preferences = self.values().preferences;
+            preferences.menubar.battery_receivers = !preferences.menubar.battery_receivers;
             self.values_mut().preferences = preferences;
             return SettingsAction::Changed(preferences);
         }
