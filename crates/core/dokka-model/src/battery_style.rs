@@ -11,7 +11,7 @@ pub enum BatteryBarStyle {
 /// El contenido del panel.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum BatteryPanelStyle {
-    #[default]
     Rings,
+    #[default]
     List,
 }
