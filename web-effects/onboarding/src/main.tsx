@@ -1,4 +1,4 @@
-import '@fontsource/pacifico/400.css';
+import '@fontsource/borel/400.css';
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
