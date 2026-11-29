@@ -5,6 +5,14 @@
   --color-veil: rgb(24 34 52 / 0.34);
   --color-window-bar: #e6e6e8;
   --color-replay: rgb(0 0 0 / 0.35);
+  --color-ink: #1d1d1f;
+  --color-ink-soft: #6e6e73;
+  --color-accent: #0071e3;
+  --color-group: #f2f2f7;
+  --color-line: rgb(0 0 0 / 0.08);
+  --color-dot: #c7c7cc;
+  --shadow-card: 0 30px 80px rgb(0 0 0 / 0.3);
+  --shadow-chip: 0 1px 4px rgb(0 0 0 / 0.14);
   --color-sheen: oklch(1 0 0 / 0.4);
   --shadow-window: 0 24px 60px rgb(0 0 0 / 0.28);
   --animate-sheen: opaline-sheen 5s ease-in-out infinite;
