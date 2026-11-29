@@ -1,6 +1,6 @@
 # Código y recursos de terceros
 
-- `src/components/opaline/`: Opaline (opaline.buildlab.in), GlassText con CSS normal en vez de Tailwind.
+- `src/components/opaline/`: Opaline (opaline.buildlab.in), GlassText, con sus clases de Tailwind.
   Licencia por confirmar antes de publicar.
 - `src/hola/FlipText.tsx`: efecto basado en ContainerTextFlip de Aceternity UI, sin su caja.
 - `@fontsource/pacifico`: fuente Pacifico (SIL Open Font License).

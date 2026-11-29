@@ -98,5 +98,5 @@ export function FlipText({ text, upcoming, onDone }: Props) {
     return () => clearTimeout(wait);
   }, [upcoming]);
 
-  return <canvas ref={ref} className="greeting__flip" aria-hidden="true" />;
+  return <canvas ref={ref} className="pointer-events-none absolute inset-0 size-full" aria-hidden="true" />;
 }

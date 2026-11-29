@@ -27,9 +27,9 @@ export function Hello() {
   const blurred = { filter: `blur(${BLUR_PIXELS}px)`, scale: 1.08 };
 
   return (
-    <main className="hello">
+    <main className="relative grid h-full place-items-center text-white">
       <motion.img
-        className="hello__desktop"
+        className="absolute inset-0 size-full object-cover"
         src="/escritorio.jpg"
         alt=""
         initial={still ? blurred : { filter: 'blur(0px)', scale: 1 }}
@@ -37,7 +37,7 @@ export function Hello() {
         transition={{ delay: BLUR_DELAY, duration: BLUR_SECONDS, ease: 'easeInOut' }}
       />
       <motion.div
-        className="hello__veil"
+        className="absolute inset-0 bg-veil"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: still ? 0 : BLUR_DELAY, duration: still ? 0 : BLUR_SECONDS }}
@@ -45,10 +45,10 @@ export function Hello() {
 
       {/* Ventanas de muestra: en la app real serán las del usuario al retirarse. */}
       {!still &&
-        ['hello__window--left', 'hello__window--right'].map((side) => (
+        ['top-[14%] left-[10%]', 'top-[32%] right-[9%]'].map((side) => (
           <motion.div
             key={side}
-            className={`hello__window ${side}`}
+            className={`absolute h-[46%] w-[38%] rounded-[14px] bg-[linear-gradient(var(--color-window-bar)_0_38px,var(--color-white)_38px)] shadow-window ${side}`}
             initial={{ opacity: 1, scale: 1, y: 0 }}
             animate={{ opacity: 0, scale: 0.7, y: 220 }}
             transition={{ delay: 0.25, duration: WINDOWS_LEAVE, ease: [0.4, 0, 0.2, 1] }}
