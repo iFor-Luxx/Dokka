@@ -33,6 +33,9 @@ pub struct NetworkState {
     /// Nombre de la red; vacío si no hay conexión.
     pub name: String,
     pub has_internet: bool,
+    /// Nombre del perfil VPN activo, si lo hay. La red real sigue en
+    /// `kind`/`name`: la VPN no cambia el tipo ni el icono.
+    pub vpn: Option<String>,
 }
 
 /// Idioma de teclado instalado.

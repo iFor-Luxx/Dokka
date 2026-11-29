@@ -7,9 +7,10 @@ mod hit;
 mod icons;
 mod layout;
 mod props;
+mod texts;
 mod view;
 
 pub use hit::network_hit;
 pub use icons::NetworkIcons;
-pub use props::{NetworkHit, NetworkType};
+pub use props::{NetworkHit, NetworkPanelData, NetworkType};
 pub use view::{network_panel, network_size};

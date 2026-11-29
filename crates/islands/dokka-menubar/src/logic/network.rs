@@ -1,7 +1,7 @@
 //! Panel de red: datos reales, apertura, dibujo y clic.
 
 use dokka_components::network_panel::{
-    NetworkHit, NetworkType, network_hit, network_panel, network_size,
+    NetworkHit, NetworkPanelData, NetworkType, network_hit, network_panel, network_size,
 };
 use dokka_model::{NetworkKind, NetworkState};
 use dokka_scene::Overlay;
@@ -21,8 +21,30 @@ pub(crate) fn network_type(kind: NetworkKind) -> NetworkType {
 
 impl Menubar {
     /// Conexión en uso (el shell la lee cada pocos `Tick` y al abrir).
+    /// Si el panel está abierto, recoloca su alto para que quepa la
+    /// línea de VPN.
     pub fn set_network(&mut self, network: NetworkState) {
         self.network = network;
+        if self.tray_kind() == Some(super::TrayKind::Network) {
+            let size = network_size(self.has_vpn());
+            self.tray = self.tray.map(|open| super::OpenTray {
+                panel: dokka_scene::Rect {
+                    x: open.panel.x,
+                    y: open.panel.y,
+                    width: size.width,
+                    height: size.height,
+                },
+                ..open
+            });
+        }
+    }
+
+    /// `true` si hay línea de VPN que dibujar (nombre no vacío).
+    pub(crate) fn has_vpn(&self) -> bool {
+        self.network
+            .vpn
+            .as_ref()
+            .is_some_and(|name| !name.trim().is_empty())
     }
 
     /// Mide con su tamaño real y lo coloca bajo su icono.
@@ -32,37 +54,40 @@ impl Menubar {
         };
         self.show_tray(
             super::TrayKind::Network,
-            tray_place(anchor, network_size(), bar_width),
+            tray_place(anchor, network_size(self.has_vpn()), bar_width),
         );
         self.network_hovered = None;
     }
 
     pub(crate) fn network_overlay(&self) -> Overlay {
+        let has_vpn = self.has_vpn();
         let bounds = self.tray_bounds().unwrap_or(dokka_scene::Rect {
             x: 0.0,
             y: dokka_theme::menubar::HEIGHT,
-            width: network_size().width,
-            height: network_size().height,
+            width: network_size(has_vpn).width,
+            height: network_size(has_vpn).height,
         });
-        network_panel(
-            &self.theme,
-            &self.network_icons,
-            bounds,
-            &self.network.name,
-            network_type(self.network.kind),
-            self.network.has_internet,
-            self.network_hovered,
-        )
+        let data = NetworkPanelData {
+            name: &self.network.name,
+            kind: network_type(self.network.kind),
+            has_internet: self.network.has_internet,
+            vpn: self.network.vpn.as_deref(),
+            highlighted: self.network_hovered,
+        };
+        network_panel(&self.theme, &self.network_icons, bounds, &data)
     }
 
     pub(crate) fn network_click(&mut self, x: f32, y: f32) -> Option<MenubarAction> {
         let bounds = self.tray_bounds()?;
-        network_hit(bounds, x, y).map(|NetworkHit::Settings| MenubarAction::OpenNetworkSettings)
+        let has_vpn = self.has_vpn();
+        network_hit(bounds, x, y, has_vpn)
+            .map(|NetworkHit::Settings| MenubarAction::OpenNetworkSettings)
     }
 
     pub(crate) fn network_hover(&mut self, x: f32, y: f32) {
+        let has_vpn = self.has_vpn();
         self.network_hovered = self
             .tray_bounds()
-            .and_then(|bounds| network_hit(bounds, x, y));
+            .and_then(|bounds| network_hit(bounds, x, y, has_vpn));
     }
 }

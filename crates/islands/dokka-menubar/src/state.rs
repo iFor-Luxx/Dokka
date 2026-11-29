@@ -154,6 +154,7 @@ impl Menubar {
                 kind: NetworkKind::Offline,
                 name: String::new(),
                 has_internet: false,
+                vpn: None,
             },
             network_hovered: None,
             languages: Vec::new(),
