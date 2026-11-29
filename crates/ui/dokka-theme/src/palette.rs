@@ -12,14 +12,15 @@ pub(crate) const CHARCOAL: Color = Color::rgba(40, 40, 44, 255);
 pub(crate) const MIST: Color = Color::rgba(236, 240, 236, 170);
 pub(crate) const MIST_STRONG: Color = Color::rgba(240, 244, 240, 105);
 /// Tinte de las piezas separadas (buscador y Centro de control): mismo tono
-/// neutro claro que `MIST`, mucho más transparente para el Liquid Glass.
+/// neutro claro que `MIST`. Punto medio: deja ver el fondo y mantiene el
+/// texto `INK` legible (cerca de 4,5:1) incluso sobre negro.
 /// Separado de `MIST` para no aclarar el calendario, las vistas previas
 /// ni los menús de un solo cristal, que comparten ese velo.
-pub(crate) const TRAY_TILE: Color = Color::rgba(236, 240, 236, 70);
-/// Tinte casi sin velo de las piezas del Centro de control: mismo tono
-/// que `MIST_STRONG`, más transparente. Separado para no tocar los
-/// controles multimedia que usan ese velo.
-pub(crate) const TRAY_TILE_TRANSLUCENT: Color = Color::rgba(240, 244, 240, 45);
+pub(crate) const TRAY_TILE: Color = Color::rgba(236, 240, 236, 145);
+/// Tinte de las piezas del Centro de control: mismo tono que `MIST_STRONG`,
+/// apenas más translúcido.
+/// Separado para no tocar los controles multimedia que usan ese velo.
+pub(crate) const TRAY_TILE_TRANSLUCENT: Color = Color::rgba(240, 244, 240, 140);
 /// Tinte neutro translúcido de la etiqueta flotante, como el resto de Dokka.
 pub(crate) const TOOLTIP_TINT: Color = Color::rgba(232, 238, 232, 175);
 /// Borde luminoso de la etiqueta flotante.
@@ -143,7 +144,9 @@ pub(crate) const MENUBAR_VEIL: Color = Color::rgba(0, 0, 0, 55);
 
 /// Paneles de la barra superior: piezas sobre el mismo cristal claro del dock.
 pub(crate) const TRAY_CLEAR: Color = Color::rgba(0, 0, 0, 0);
-pub(crate) const TRAY_SECONDARY: Color = Color::rgba(30, 32, 36, 150);
+/// Texto atenuado sobre el cristal: mismo tono que `INK`, casi pleno para
+/// que se lea sobre fondos oscuros.
+pub(crate) const TRAY_SECONDARY: Color = Color::rgba(30, 32, 36, 220);
 pub(crate) const TRAY_TRACK: Color = Color::rgba(0, 0, 0, 40);
 pub(crate) const TRAY_CIRCLE: Color = Color::rgba(0, 0, 0, 22);
 /// Línea fina entre secciones de un menú.

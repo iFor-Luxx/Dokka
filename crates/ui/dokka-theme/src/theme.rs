@@ -115,7 +115,7 @@ pub struct TrayColors {
     pub tile_border: Color,
     /// Sombra negra suave bajo las piezas del buscador.
     pub shadow: Color,
-    /// Tinte propio del Centro de control, mucho más claro que `tile`.
+    /// Tinte propio del Centro de control, apenas más translúcido que `tile`.
     pub tile_translucent: Color,
     pub text: Color,
     pub secondary: Color,
