@@ -3,6 +3,7 @@
 mod app_id;
 mod app_info;
 mod app_window;
+mod battery_style;
 mod control_item;
 mod device_battery;
 mod dock_app;
@@ -16,6 +17,7 @@ mod window_id;
 pub use app_id::AppId;
 pub use app_info::AppInfo;
 pub use app_window::AppWindow;
+pub use battery_style::{BatteryBarStyle, BatteryPanelStyle};
 pub use control_item::{ControlItem, HiddenControls};
 pub use device_battery::{BatteryKind, DeviceBattery};
 pub use dock_app::DockApp;
