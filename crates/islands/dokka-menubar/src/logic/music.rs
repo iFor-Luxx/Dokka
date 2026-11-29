@@ -20,6 +20,7 @@ impl Menubar {
         current: Option<NowPlayingInfo>,
         artwork: Option<Arc<Bitmap>>,
     ) {
+        let had_track = self.track.is_some();
         self.track = current
             .filter(|info| !info.title.trim().is_empty())
             .map(|info| MusicTrack {
@@ -40,6 +41,16 @@ impl Menubar {
             },
         );
         self.artwork = self.track.as_ref().and(artwork);
+        // El icono solo se ve con canción: al aparecer o desaparecer, la
+        // fila se recoloca y el panel abierto quedaría colgando del icono
+        // viejo. Se cierra, como al cambiar el orden en `set_shown`; el
+        // buscador va centrado, sin ancla en la fila, y se queda abierto.
+        // Ni cada `Tick` ni un cambio de canción cierran nada.
+        if had_track != self.track.is_some()
+            && !matches!(self.tray_kind(), None | Some(super::TrayKind::Search))
+        {
+            self.close_tray();
+        }
     }
 
     /// Carátula actual, para reutilizarla en otros paneles.
