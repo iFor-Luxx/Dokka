@@ -35,6 +35,7 @@ dokka-state = { path = "crates/core/dokka-state" }
 dokka-theme = { path = "crates/ui/dokka-theme" }
 dokka-win-apps = { path = "crates/platform/dokka-win-apps" }
 dokka-win-audio-output = { path = "crates/platform/dokka-win-audio-output" }
+dokka-win-battery = { path = "crates/platform/dokka-win-battery" }
 dokka-win-composition = { path = "crates/platform/dokka-win-composition" }
 dokka-win-control = { path = "crates/platform/dokka-win-control" }
 dokka-win-install = { path = "crates/platform/dokka-win-install" }
