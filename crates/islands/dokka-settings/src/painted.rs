@@ -10,6 +10,10 @@ pub enum PaintedControl {
     DockSwitch(usize),
     /// Interruptor de la barra superior (fila 0-6).
     MenubarSwitch(usize),
+    /// Segmentado de batería (fila 0 barra, 1 panel).
+    BatterySegment(usize),
+    /// Interruptor de receptores USB de la batería.
+    BatteryReceivers,
     /// Interruptor de la barra de tareas.
     TaskbarSwitch,
     /// Deslizador del Dock: 0 tamaño, 1 ampliación.
