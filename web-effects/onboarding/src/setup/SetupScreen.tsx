@@ -1,0 +1,81 @@
+import { motion } from 'motion/react';
+import type { ReactNode } from 'react';
+
+import { BLUR_PIXELS } from '../hola/timeline';
+
+type Props = {
+  /** Paso actual, empezando en 1 (el "hola"). */
+  step: number;
+  title: string;
+  subtitle: string;
+  /** Dibujo de línea de 24 x 24 que encabeza la pantalla. */
+  icon: string;
+  children: ReactNode;
+  /** Contenido ancho (con vista previa) en vez de la columna estrecha. */
+  wide?: boolean;
+  onBack?: () => void;
+  onContinue?: () => void;
+};
+
+const STEPS = [1, 2, 3, 4, 5, 6];
+
+/**
+ * Ventana común de los pasos: escritorio difuminado y tarjeta blanca apaisada
+ * de esquinas 26, con icono y título arriba y los controles en el pie.
+ */
+export function SetupScreen({ step, title, subtitle, icon, children, wide, onBack, onContinue }: Props) {
+  return (
+    <main className="relative grid h-full place-items-center text-[15px] text-ink">
+      <img
+        className="absolute inset-0 size-full scale-[1.08] object-cover"
+        style={{ filter: `blur(${BLUR_PIXELS}px)` }}
+        src="/escritorio.jpg"
+        alt=""
+      />
+      <div className="absolute inset-0 bg-veil" />
+
+      <motion.section
+        className="relative flex min-h-[540px] w-[860px] max-w-[92vw] flex-col items-center justify-between rounded-[26px] bg-white px-6 pt-8 pb-6 shadow-card"
+        initial={{ opacity: 0, y: 18, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
+      >
+        <div className={`flex w-full flex-col gap-4 ${wide ? 'max-w-[760px]' : 'max-w-[460px]'}`}>
+          <header className="flex flex-col items-center pb-2 text-center">
+            <svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true" className="mb-3 text-accent">
+              <path d={icon} fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <h1 className="m-0 text-[28px] leading-9 font-bold tracking-tight">{title}</h1>
+            <p className="mt-1 text-balance text-ink-soft">{subtitle}</p>
+          </header>
+          {children}
+        </div>
+
+        {/* Pie de la ventana: volver, pasos al centro y la acción, cápsulas pequeñas. */}
+        <footer className="grid w-full grid-cols-[1fr_auto_1fr] items-center pt-6">
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              className="col-start-1 row-start-1 h-9 cursor-pointer justify-self-start rounded-full bg-black/6 px-6 text-[14px] font-semibold"
+            >
+              Atrás
+            </button>
+          )}
+          <div className="col-start-2 row-start-1 flex gap-2" role="img" aria-label={`Paso ${step} de ${STEPS.length}`}>
+            {STEPS.map((dot) => (
+              <span key={dot} className={`h-[7px] rounded-full ${dot === step ? 'w-[22px] bg-ink' : 'w-[7px] bg-dot'}`} />
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={onContinue}
+            className="col-start-3 row-start-1 h-9 cursor-pointer justify-self-end rounded-full bg-accent px-6 text-[14px] font-semibold text-white"
+          >
+            Continuar
+          </button>
+        </footer>
+      </motion.section>
+    </main>
+  );
+}

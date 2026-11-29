@@ -11,6 +11,8 @@
   --color-group: #f2f2f7;
   --color-line: rgb(0 0 0 / 0.08);
   --color-dot: #c7c7cc;
+  --color-switch-on: #34c759;
+  --color-switch-off: #d1d1d6;
   --shadow-card: 0 30px 80px rgb(0 0 0 / 0.3);
   --shadow-chip: 0 1px 4px rgb(0 0 0 / 0.14);
   --color-sheen: oklch(1 0 0 / 0.4);
