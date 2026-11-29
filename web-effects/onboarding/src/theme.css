@@ -1,0 +1,28 @@
+@import 'tailwindcss';
+
+/* Único lugar de la bienvenida con valores de color. */
+@theme {
+  --color-veil: rgb(24 34 52 / 0.34);
+  --color-window-bar: #e6e6e8;
+  --color-replay: rgb(0 0 0 / 0.35);
+  --color-sheen: oklch(1 0 0 / 0.4);
+  --shadow-window: 0 24px 60px rgb(0 0 0 / 0.28);
+  --animate-sheen: opaline-sheen 5s ease-in-out infinite;
+
+  @keyframes opaline-sheen {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -150% 0;
+    }
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    @apply m-0 h-full overflow-hidden font-[system-ui,sans-serif] select-none;
+  }
+}

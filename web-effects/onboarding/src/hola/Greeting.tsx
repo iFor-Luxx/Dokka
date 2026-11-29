@@ -18,7 +18,7 @@ export function Greeting() {
   }, [entered, text]);
 
   return (
-    <div className="greeting" role="img" aria-label={text}>
+    <div className="absolute inset-x-0 top-[calc(50%-180px)] h-80" role="img" aria-label={text}>
       <FlipText text={text} upcoming={GREETINGS[(index + 1) % GREETINGS.length]} onDone={onDone} />
     </div>
   );

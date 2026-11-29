@@ -2,7 +2,6 @@
 
 import * as React from "react"
 
-import "./glass-text.css"
 import {
   preloadDisplacementMap,
   supportsLiquidGlass,
@@ -221,7 +220,7 @@ function GlassText({
     }
   }, [children, bevel])
 
-  const layer = "gt-layer"
+  const layer = "pointer-events-none absolute"
   const inset = { inset: -PAD } as const
   const masked: React.CSSProperties | undefined = maps
     ? {
@@ -239,11 +238,11 @@ function GlassText({
     <span
       ref={ref}
       data-slot="glass-text"
-      className={["gt", className].filter(Boolean).join(" ")}
+      className={["relative inline-block whitespace-nowrap", className].filter(Boolean).join(" ")}
       {...props}
     >
       {/* Real text: keeps layout, selection and accessibility. */}
-      <span className={maps ? "gt-text gt-text--hidden" : "gt-text gt-text--loading"}>{children}</span>
+      <span className={maps ? "relative text-transparent" : "relative opacity-40"}>{children}</span>
       <span ref={marker} aria-hidden className="inline-block h-0 w-0 align-baseline" />
       {maps ? (
         <>
@@ -265,12 +264,12 @@ function GlassText({
           {shine ? (
             <span
               aria-hidden
-              className="gt-layer gt-sheen"
+              className="pointer-events-none absolute animate-sheen bg-[linear-gradient(110deg,transparent_42%,var(--color-sheen)_50%,transparent_58%)] bg-size-[260%_100%] motion-reduce:hidden"
               style={masked}
             />
           ) : null}
           {refracts ? (
-            <svg aria-hidden width="0" height="0" className="gt-filter">
+            <svg aria-hidden width="0" height="0" className="absolute size-0">
               <filter
                 id={id}
                 x="0"
