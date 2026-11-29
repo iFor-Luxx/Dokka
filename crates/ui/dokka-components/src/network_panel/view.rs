@@ -1,50 +1,52 @@
 use std::sync::Arc;
 
-use dokka_scene::{Divider, Dot, Icon, IconImage, Overlay, Panel, Rect, Size, Text, TextAlign};
+use dokka_scene::{Divider, Dot, Icon, IconImage, Overlay, Panel, Rect, Size};
 use dokka_theme::{Theme, network_language as measures, tray_glass as glass};
 
-use super::layout::{circle_in, separator_rect, settings_row, status_row, title_row};
-use super::{NetworkHit, NetworkIcons, NetworkType};
+use super::layout::{circle_in, separator_rect, settings_row, status_row, title_row, vpn_row};
+use super::texts::{PanelGeometry, panel_texts};
+use super::{NetworkHit, NetworkIcons, NetworkPanelData, NetworkType};
 
-/// Alto fijo del panel de red.
-pub fn network_size() -> Size {
+/// Alto del panel de red: con VPN cabe una línea más.
+pub fn network_size(has_vpn: bool) -> Size {
     Size {
         width: measures::PANEL_WIDTH,
-        height: measures::network_height(),
+        height: measures::network_height(has_vpn),
     }
 }
 
 /// Un solo cristal oscuro: título, estado con círculo e internet, línea
-/// y ajustes. `tiles` vacío y cantidad constante: sin planos, una línea,
-/// un punto, cuatro textos y dos iconos.
+/// de VPN si la hay y ajustes. Sin VPN como antes: sin planos, una línea,
+/// un punto, cuatro textos y dos iconos; con VPN un texto más.
 pub fn network_panel(
     theme: &Theme,
     icons: &NetworkIcons,
     bounds: Rect,
-    name: &str,
-    kind: NetworkType,
-    has_internet: bool,
-    highlighted: Option<NetworkHit>,
+    data: &NetworkPanelData,
 ) -> Overlay {
-    let title = title_row(bounds);
-    let status = status_row(bounds);
-    let settings = settings_row(bounds);
-    let is_active = kind != NetworkType::Offline;
-    let circle = circle_in(status);
+    let has_vpn = data.has_vpn();
+    let geo = PanelGeometry {
+        title: title_row(bounds),
+        status: status_row(bounds),
+        vpn: has_vpn.then(|| vpn_row(bounds)),
+        settings: settings_row(bounds, has_vpn),
+        circle: circle_in(status_row(bounds)),
+    };
+    let is_active = data.kind != NetworkType::Offline;
     Overlay {
         panel: glass(theme, bounds),
         tiles: Vec::new(),
         panel_shadow: None,
         tile_shadow: None,
         pill: None,
-        highlight: Some(settings_highlight(theme, settings, highlighted)),
+        highlight: Some(settings_highlight(theme, geo.settings, data.highlighted)),
         flat_panels: Vec::new(),
-        dividers: vec![separator(theme, bounds)],
+        dividers: vec![separator(theme, bounds, has_vpn)],
         cursors: Vec::new(),
         dots: vec![Dot {
-            x: circle.x,
-            y: circle.y,
-            diameter: circle.width,
+            x: geo.circle.x,
+            y: geo.circle.y,
+            diameter: geo.circle.width,
             color: if is_active {
                 theme.tray.circle_active
             } else {
@@ -52,56 +54,19 @@ pub fn network_panel(
             },
         }],
         pointer: None,
-        texts: vec![
-            Text {
-                x: title.x + glass::ROW_MARGIN + glass::ROW_INSET,
-                center_y: title.y + title.height / 2.0,
-                content: measures::NETWORK_TITLE.to_owned(),
-                size: measures::TITLE_SIZE,
-                is_bold: true,
-                color: theme.tray.text,
-                align: TextAlign::Left,
-            },
-            Text {
-                x: circle.x + circle.width + measures::ICON_GAP,
-                center_y: status.y + status.height / 2.0 - 11.0,
-                content: kind_label(kind),
-                size: measures::TITLE_SIZE,
-                is_bold: true,
-                color: theme.tray.text,
-                align: TextAlign::Left,
-            },
-            Text {
-                x: circle.x + circle.width + measures::ICON_GAP,
-                center_y: status.y + status.height / 2.0 + 11.0,
-                content: display_name(name, kind, has_internet),
-                size: measures::SUBTITLE_SIZE,
-                is_bold: false,
-                color: theme.tray.secondary,
-                align: TextAlign::Left,
-            },
-            Text {
-                x: settings.x + glass::ROW_INSET,
-                center_y: settings.y + settings.height / 2.0,
-                content: measures::NETWORK_SETTINGS_LABEL.to_owned(),
-                size: measures::TITLE_SIZE,
-                is_bold: false,
-                color: theme.tray.text,
-                align: TextAlign::Left,
-            },
-        ],
+        texts: panel_texts(theme, &geo, data),
         icons: vec![
             Icon {
-                x: circle.x + (circle.width - measures::CIRCLE_ICON) / 2.0,
-                y: circle.y + (circle.height - measures::CIRCLE_ICON) / 2.0,
+                x: geo.circle.x + (geo.circle.width - measures::CIRCLE_ICON) / 2.0,
+                y: geo.circle.y + (geo.circle.height - measures::CIRCLE_ICON) / 2.0,
                 side: measures::CIRCLE_ICON,
-                image: Some(IconImage::Drawing(icons.for_circle(kind, is_active))),
+                image: Some(IconImage::Drawing(icons.for_circle(data.kind, is_active))),
                 placeholder: theme.tray.panel,
                 placeholder_radius: 0.0,
             },
             Icon {
-                x: settings.x + settings.width - glass::ROW_INSET - measures::CHEVRON_SIDE,
-                y: settings.y + (settings.height - measures::CHEVRON_SIDE) / 2.0,
+                x: geo.settings.x + geo.settings.width - glass::ROW_INSET - measures::CHEVRON_SIDE,
+                y: geo.settings.y + (geo.settings.height - measures::CHEVRON_SIDE) / 2.0,
                 side: measures::CHEVRON_SIDE,
                 image: Some(IconImage::Drawing(Arc::clone(icons.chevron()))),
                 placeholder: theme.tray.panel,
@@ -117,9 +82,9 @@ pub fn network_panel(
 }
 
 /// Línea fina entre el estado y los ajustes, con el color del cristal.
-fn separator(theme: &Theme, bounds: Rect) -> Divider {
+fn separator(theme: &Theme, bounds: Rect, has_vpn: bool) -> Divider {
     Divider {
-        bounds: separator_rect(bounds),
+        bounds: separator_rect(bounds, has_vpn),
         color: theme.tray.separator,
     }
 }
@@ -167,37 +132,4 @@ fn settings_highlight(theme: &Theme, row: Rect, highlighted: Option<NetworkHit>)
         tint: theme.tray.hover,
         border: theme.tray.hover,
     }
-}
-
-/// Tipo de conexión como título de la fila (Cable/Wi-Fi).
-fn kind_label(kind: NetworkType) -> String {
-    match kind {
-        NetworkType::Offline => measures::TYPE_OFFLINE.to_owned(),
-        NetworkType::Ethernet => measures::TYPE_ETHERNET.to_owned(),
-        NetworkType::Wifi => measures::TYPE_WIFI.to_owned(),
-        NetworkType::Other => measures::TYPE_OTHER.to_owned(),
-    }
-}
-
-fn display_name(name: &str, kind: NetworkType, has_internet: bool) -> String {
-    if kind == NetworkType::Offline || name.trim().is_empty() {
-        return measures::OFFLINE_NAME.to_owned();
-    }
-    let short = short(name);
-    if has_internet {
-        short
-    } else {
-        format!("{short} · {}", measures::WITHOUT_INTERNET)
-    }
-}
-
-fn short(name: &str) -> String {
-    if name.chars().count() <= measures::MAX_NAME_CHARACTERS {
-        return name.to_owned();
-    }
-    let kept: String = name
-        .chars()
-        .take(measures::MAX_NAME_CHARACTERS - 1)
-        .collect();
-    format!("{}…", kept.trim_end())
 }

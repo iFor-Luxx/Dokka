@@ -54,6 +54,7 @@ pub struct MenubarPainted {
     pub network_kind: NetworkKind,
     pub network_name: String,
     pub network_online: bool,
+    pub network_vpn: Option<String>,
     pub network_hovered: Option<NetworkHit>,
     pub languages: Vec<LanguageEntry>,
     pub language_hovered: Option<LanguageHit>,
@@ -102,6 +103,7 @@ impl PartialEq for MenubarPainted {
             && self.network_kind == other.network_kind
             && self.network_name == other.network_name
             && self.network_online == other.network_online
+            && self.network_vpn == other.network_vpn
             && self.network_hovered == other.network_hovered
             && self.languages == other.languages
             && self.language_hovered == other.language_hovered
@@ -173,6 +175,7 @@ impl crate::Menubar {
             network_kind: self.network.kind,
             network_name: self.network.name.clone(),
             network_online: self.network.has_internet,
+            network_vpn: self.network.vpn.clone(),
             network_hovered: self.network_hovered,
             languages: self.languages.clone(),
             language_hovered: self.language_hovered,

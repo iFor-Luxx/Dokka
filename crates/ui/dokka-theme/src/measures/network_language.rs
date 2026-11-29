@@ -68,14 +68,27 @@ pub const TYPE_WIFI: &str = "Wi-Fi";
 pub const TYPE_ETHERNET: &str = "Cable";
 pub const TYPE_OTHER: &str = "Red";
 pub const TYPE_OFFLINE: &str = "Sin conexión";
+/// Título de la fila cuando solo queda el túnel: no hay red real que mostrar.
+pub const TYPE_VPN: &str = "VPN";
 pub const WITHOUT_INTERNET: &str = "Sin internet";
+/// Cola de la línea de VPN ("VPN · <nombre> · Conectada").
+pub const VPN_CONNECTED: &str = "Conectada";
+/// Alto de la línea de VPN (una sola línea) y hueco sobre ella.
+pub const VPN_ROW_HEIGHT: f32 = 16.0;
+pub const VPN_GAP: f32 = 4.0;
 
-/// Alto del panel de red: título, estado, línea y ajustes.
-pub fn network_height() -> f32 {
+/// Alto del panel de red con o sin línea de VPN: con VPN cabe una línea más.
+pub fn network_height(has_vpn: bool) -> f32 {
+    let vpn = if has_vpn {
+        VPN_GAP + VPN_ROW_HEIGHT
+    } else {
+        0.0
+    };
     PADDING
         + TITLE_HEIGHT
         + TITLE_GAP
         + STATUS_HEIGHT
+        + vpn
         + SECTION_GAP
         + tray_glass::SEPARATOR_HEIGHT
         + ROW_HEIGHT
