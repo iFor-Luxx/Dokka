@@ -32,10 +32,14 @@ pub(super) fn light_icons() -> IconColors {
         trash_waste: palette::BLUE,
         imac_frame: palette::IMAC_FRAME,
         imac_chin: palette::IMAC_CHIN,
-        imac_stand: palette::IMAC_STAND,
+        imac_neck_top: palette::IMAC_NECK_TOP,
+        imac_neck_mid: palette::IMAC_NECK_MID,
+        imac_neck_light: palette::IMAC_NECK_LIGHT,
+        imac_neck_edge: palette::IMAC_NECK_EDGE,
         imac_screen: palette::IMAC_SCREEN,
-        tahoe_deep: palette::TAHOE_DEEP,
-        tahoe_mid: palette::TAHOE_MID,
-        tahoe_light: palette::TAHOE_LIGHT,
+        macbook_body: palette::MACBOOK_BODY,
+        macbook_frame: palette::MACBOOK_FRAME,
+        macbook_screen: palette::MACBOOK_SCREEN,
+        macbook_lip: palette::MACBOOK_LIP,
     }
 }

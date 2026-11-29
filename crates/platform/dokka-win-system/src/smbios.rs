@@ -14,6 +14,8 @@ pub(crate) struct Smbios {
     pub system_manufacturer: Option<String>,
     pub board_product: Option<String>,
     pub board_manufacturer: Option<String>,
+    /// `true` si el chasis (tipo 3) dice portátil.
+    pub is_portable: bool,
 }
 
 /// Lee la tabla SMBIOS completa, o `None` si Windows no la da.
@@ -33,7 +35,8 @@ pub(crate) fn read_smbios() -> Option<Smbios> {
     Some(parse(&buffer))
 }
 
-/// Recorre las estructuras SMBIOS y saca los tipos 1 (sistema) y 2 (placa).
+/// Recorre las estructuras SMBIOS y saca los tipos 1 (sistema), 2 (placa)
+/// y 3 (chasis, para saber si es portátil).
 fn parse(buffer: &[u8]) -> Smbios {
     let table = skip_header(buffer);
     let mut system_serial = None;
@@ -41,6 +44,7 @@ fn parse(buffer: &[u8]) -> Smbios {
     let mut system_manufacturer = None;
     let mut board_product = None;
     let mut board_manufacturer = None;
+    let mut is_portable = false;
     let mut offset = 0_usize;
     while offset + 4 <= table.len() {
         let kind = table[offset];
@@ -64,6 +68,13 @@ fn parse(buffer: &[u8]) -> Smbios {
                     board_product = clean(string_at(&strings, table.get(offset + 5)));
                 }
             }
+            // Chasis (tipo 3): el byte en 05h trae el tipo, sin el bit 7.
+            // 8, 9, 10, 11, 14, 30, 31 y 32 son portátiles.
+            3 if length >= 6 => {
+                is_portable |= table
+                    .get(offset + 5)
+                    .is_some_and(|raw| matches!(raw & 0x7F, 8 | 9 | 10 | 11 | 14 | 30 | 31 | 32));
+            }
             _ => {}
         }
         if step == 0 {
@@ -81,6 +92,7 @@ fn parse(buffer: &[u8]) -> Smbios {
         system_manufacturer,
         board_product,
         board_manufacturer,
+        is_portable,
     }
 }
 

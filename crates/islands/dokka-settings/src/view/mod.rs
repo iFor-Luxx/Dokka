@@ -1,6 +1,8 @@
 mod about_buttons;
 mod about_cards;
 mod about_content;
+mod about_imac;
+mod about_macbook;
 mod about_pc;
 mod content;
 mod datetime_cards;

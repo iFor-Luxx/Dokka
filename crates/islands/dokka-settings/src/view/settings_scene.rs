@@ -53,7 +53,6 @@ pub fn settings_scene(theme: &Theme, settings: &mut Settings) -> Scene {
     let hovered = settings.traffic_hovered();
     let window_width = settings.window_width();
     let window_height = settings.window_height();
-    let header_right = settings.header_right();
     let mut badge_drawings = Vec::with_capacity(order.len());
     let mut glyphs = Vec::with_capacity(order.len());
     for index in &order {
@@ -104,15 +103,6 @@ pub fn settings_scene(theme: &Theme, settings: &mut Settings) -> Scene {
         filtered_hover(theme, selected, settings.hovered(), &order),
     ];
     flats.extend(content.flats);
-    let header_divider = Divider {
-        bounds: dokka_scene::Rect {
-            x: measures::HEADER_DIVIDER_LEFT,
-            y: measures::HEADER_DIVIDER_TOP,
-            width: header_right - measures::HEADER_DIVIDER_LEFT,
-            height: measures::HEADER_DIVIDER_HEIGHT,
-        },
-        color: theme.settings.divider,
-    };
     let cursors = vec![settings_search_cursor(
         theme.settings.search_text,
         search,
@@ -122,14 +112,13 @@ pub fn settings_scene(theme: &Theme, settings: &mut Settings) -> Scene {
     let mut dividers: Vec<Divider> = Vec::new();
     dividers.extend(content.dividers);
     // La cabecera va sobre la franja difuminada: la píldora, su resaltado,
-    // sus líneas, sus iconos y el título quedan nítidos por encima. Sin
+    // su línea vertical, sus iconos y el título quedan nítidos por encima. Sin
     // desplazar la franja es invisible y se ve como hoy.
     let veil = veil_of(
         theme,
         HeaderRequest {
             pill_panel: nav_pill_panel(theme, &pill),
             pill_flat: nav_pill_highlight(theme, &pill),
-            header_divider,
             pill_divider: nav_pill_divider(theme, &pill),
             pill_icons: nav_pill_icons(theme, &nav, &pill),
             title,
@@ -229,8 +218,8 @@ fn shift_scene(scene: &mut Scene, dx: f32, dy: f32) {
         text.center_y += dy;
     }
     if let Some(veil) = &mut scene.header_veil {
-        veil.bounds.x += dx;
-        veil.bounds.y += dy;
+        veil.blur.bounds.x += dx;
+        veil.blur.bounds.y += dy;
         for panel in veil.panels.iter_mut().chain(veil.flats.iter_mut()) {
             panel.bounds.x += dx;
             panel.bounds.y += dy;

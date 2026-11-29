@@ -65,7 +65,11 @@ fn general_scene(theme: &Theme, settings: &mut Settings) -> ContentScene {
             )
         }
         Page::About => {
-            let pc = std::sync::Arc::new(super::about_pc::pc_drawing(theme));
+            let portable = settings
+                .system_summary()
+                .map(|summary| summary.is_portable)
+                .unwrap_or(false);
+            let pc = std::sync::Arc::new(super::about_pc::pc_drawing(theme, portable));
             super::about_content::about_content(theme, settings, &pc)
         }
         Page::DateTime => super::datetime_content::datetime_content(theme, settings),

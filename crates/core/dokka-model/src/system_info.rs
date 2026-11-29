@@ -41,6 +41,8 @@ pub struct SystemSummary {
     pub locale: LocaleSummary,
     /// Desglose por categorías del disco del sistema, si ya se calculó.
     pub storage: Option<StorageBreakdown>,
+    /// `true` si el chasis SMBIOS dice portátil (tipos 8-11, 14, 30-32).
+    pub is_portable: bool,
 }
 
 /// Fecha y hora de Windows: todo opcional, lo que no se lee es `None`.
@@ -222,6 +224,7 @@ impl SystemSummary {
             && self.datetime.is_empty()
             && self.locale.is_empty()
             && self.storage.is_none()
+            && !self.is_portable
     }
 }
 

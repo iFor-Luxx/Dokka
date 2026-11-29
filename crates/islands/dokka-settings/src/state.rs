@@ -119,11 +119,6 @@ impl Settings {
         measures::content_width_for(self.window_width())
     }
 
-    /// Borde derecho de cabecera y contenido para el tamaño actual.
-    pub fn header_right(&self) -> f32 {
-        measures::header_right_for(self.window_width())
-    }
-
     pub fn selected(&self) -> usize {
         self.navigation.selected()
     }

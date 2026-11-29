@@ -9,7 +9,7 @@ use std::sync::Arc;
 use dokka_components::settings_group::{
     SettingsGroupProps, group_dividers, group_labels, group_panel,
 };
-use dokka_scene::{Divider, Drawing, Icon, Panel, Rect, Text, TextAlign};
+use dokka_scene::{Bitmap, Divider, Icon, IconImage, Panel, Rect, Text, TextAlign};
 use dokka_theme::{Theme, branding, settings as measures};
 
 use super::content::group_pieces;
@@ -91,7 +91,7 @@ pub(crate) fn value_card_owned(
     )
 }
 
-/// Tarjeta de macOS: una fila con icono redondo de olas, nombre a su lado y
+/// Tarjeta de macOS: una fila con la imagen entregada, nombre a su lado y
 /// versión a la derecha en gris. Lo escondido queda a tamaño cero para no
 /// reconstruir capas al bajar con la rueda.
 pub(crate) fn macos_card(
@@ -99,7 +99,7 @@ pub(crate) fn macos_card(
     top: f32,
     width: f32,
     window_height: f32,
-    icon: &Arc<Drawing>,
+    image: &Arc<Bitmap>,
 ) -> (Panel, Vec<Icon>, Vec<Text>) {
     let heights = [measures::CONTENT_ROW_HEIGHT];
     let props = SettingsGroupProps {
@@ -129,13 +129,17 @@ pub(crate) fn macos_card(
     let side = measures::BADGE_SIDE;
     let icon_x = measures::CONTENT_LEFT + measures::CONTENT_PADDING;
     let name_x = icon_x + side + measures::BADGE_TEXT_GAP;
+    // El dibujo anterior dejaba 2 de aire en un lienzo de 100: para que el
+    // círculo visible mida lo mismo, la imagen se centra al 96 % del lado.
+    let visible = side * 96.0 / 100.0;
+    let inset = (side - visible) / 2.0;
     let icons = vec![Icon {
-        x: icon_x,
-        y: middle - side / 2.0,
-        side,
-        image: Some(dokka_scene::IconImage::Drawing(Arc::clone(icon))),
+        x: icon_x + inset,
+        y: middle - visible / 2.0,
+        side: visible,
+        image: Some(IconImage::Pixels(Arc::clone(image))),
         placeholder: theme.settings.card_text,
-        placeholder_radius: side / 2.0,
+        placeholder_radius: visible / 2.0,
     }];
     let texts = vec![
         Text {

@@ -1,8 +1,8 @@
-//! Ficha "Acerca de este Mac": héroe con el iMac y tarjetas con datos reales.
+//! Ficha "Acerca de este Mac": héroe con el dibujo del equipo y tarjetas.
 //!
 //! Reutiliza `settings_group` para tarjetas; los botones y sus piezas viven
 //! en `about_buttons`, las tarjetas en `about_cards` y los dibujos en
-//! `about_pc`. Lo que queda fuera de la vista no se pinta: se lleva a tamaño
+//! `about_pc` (`about_imac` y `about_macbook`). Lo que queda fuera de la
 //! cero para no reconstruir capas al bajar con la rueda.
 
 use std::sync::Arc;
@@ -15,7 +15,7 @@ use super::super::logic::{about_main_rows, about_top};
 use super::super::state::Settings;
 use super::about_buttons::{button_hover, button_pieces};
 use super::about_cards::{macos_card, section_header, value_card};
-use super::about_pc::{hidden_icon, macos_drawing};
+use super::about_pc::{hidden_icon, macos_image};
 use super::content::ContentScene;
 
 /// Ficha completa; `pc` es el dibujo propio del equipo.
@@ -30,7 +30,7 @@ pub(crate) fn about_content(theme: &Theme, settings: &Settings, pc: &Arc<Drawing
     let mut icons = Vec::new();
     let mut texts = Vec::new();
 
-    // Héroe: iMac, título de apariencia y resolución real.
+    // Héroe: dibujo del equipo, título de apariencia y resolución real.
     let (hero_dividers, hero_icons, hero_texts) =
         hero_pieces(theme, top, width, window_height, &summary, pc);
     dividers.extend(hero_dividers);
@@ -54,8 +54,8 @@ pub(crate) fn about_content(theme: &Theme, settings: &Settings, pc: &Arc<Drawing
     dividers.append(&mut card_dividers);
     texts.append(&mut card_texts);
 
-    // Sección macOS: cabecera y tarjeta de una fila con su icono.
-    let macos = Arc::new(macos_drawing(theme));
+    // Sección macOS: cabecera y tarjeta de una fila con su imagen.
+    let macos = macos_image();
     let mut cursor = main_top + 5.0 * measures::CONTENT_ROW_HEIGHT + measures::GROUP_GAP;
     let header = section_header(
         theme,
@@ -169,7 +169,7 @@ fn main_values(summary: &SystemSummary) -> Vec<String> {
     ]
 }
 
-/// Héroe: iMac, título de apariencia y resolución real en gris.
+/// Héroe: dibujo del equipo, título de apariencia y resolución real en gris.
 fn hero_pieces(
     theme: &Theme,
     top: f32,
@@ -203,11 +203,16 @@ fn hero_pieces(
         icons.push(hidden_icon(theme));
     }
     let mut texts = Vec::new();
+    let model = if summary.is_portable {
+        branding::ABOUT_MODEL_NAME_PORTABLE
+    } else {
+        branding::ABOUT_MODEL_NAME_DESKTOP
+    };
     if visible(model_y) {
         texts.push(Text {
             x: center,
             center_y: model_y,
-            content: branding::ABOUT_MODEL_NAME.to_owned(),
+            content: model.to_owned(),
             size: measures::ABOUT_MODEL_SIZE,
             is_bold: true,
             color: theme.settings.row_text,

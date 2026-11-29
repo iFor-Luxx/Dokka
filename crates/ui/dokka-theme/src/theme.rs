@@ -210,16 +210,26 @@ pub struct IconColors {
     pub trash_waste: Color,
     /// Marco claro del iMac de la ficha.
     pub imac_frame: Color,
-    /// Mentón de color bajo la pantalla del iMac.
+    /// Mentón gris bajo la pantalla del iMac.
     pub imac_chin: Color,
-    /// Pie en cuña del iMac.
-    pub imac_stand: Color,
+    /// Cuello del pie del iMac: tramo superior oscuro.
+    pub imac_neck_top: Color,
+    /// Cuello del pie del iMac: tramo medio.
+    pub imac_neck_mid: Color,
+    /// Cuello del pie del iMac: filete claro.
+    pub imac_neck_light: Color,
+    /// Cuello del pie del iMac: borde inferior oscuro.
+    pub imac_neck_edge: Color,
     /// Pantalla del iMac.
     pub imac_screen: Color,
-    /// Olas del icono redondo de macOS, de oscura a clara.
-    pub tahoe_deep: Color,
-    pub tahoe_mid: Color,
-    pub tahoe_light: Color,
+    /// Aluminio claro del MacBook de la ficha.
+    pub macbook_body: Color,
+    /// Borde más oscuro del MacBook.
+    pub macbook_frame: Color,
+    /// Pantalla del MacBook.
+    pub macbook_screen: Color,
+    /// Labio bajo la pantalla del MacBook y marcas bajo su base.
+    pub macbook_lip: Color,
 }
 
 /// Colores de la ventana del instalador propio, estilo iPhone.

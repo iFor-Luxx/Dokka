@@ -1,6 +1,7 @@
 # dokka-components
 
-**Hace:** componentes reutilizables de interfaz: etiqueta flotante de cristal (`tooltip`,
+**Hace:** componentes reutilizables de interfaz: desenfoque progresivo estilo macOS (`gradual_blur`:
+dada la zona, el borde donde es fuerte, el color de fondo y la intensidad), etiqueta flotante de cristal (`tooltip`,
 con `tooltip_side` al lado hacia dentro para docks laterales),
 fondo de paneles (`popup_panel`, con `place_after`/`place_before` laterales), calendario con su píldora de navegación (`calendar_panel`:
 mes ya calculado con los días del mes anterior, tamaño fijo de 6 filas,

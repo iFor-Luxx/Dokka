@@ -129,23 +129,20 @@ pub const NAV_TITLE_GAP: f32 = 8.0;
 /// Tamaño del título de la sección elegida.
 pub const TITLE_SIZE: f32 = 20.0;
 
-/// Línea bajo la cabecera: de dónde a dónde y su grosor.
+/// Alineación con la antigua línea de cabecera: de dónde a dónde va el
+/// contenido para que las tarjetas empiecen bajo la píldora.
 pub const HEADER_DIVIDER_LEFT: f32 = 276.0;
 pub const HEADER_DIVIDER_RIGHT: f32 = 744.0;
-pub const HEADER_DIVIDER_TOP: f32 = 64.0;
-pub const HEADER_DIVIDER_HEIGHT: f32 = 1.0;
 
 /// Franja difuminada bajo la cabecera, estilo Tahoe: del borde superior
-/// hasta un poco por debajo del título (cubre la píldora y la línea),
+/// hasta un poco por debajo del título (cubre la píldora),
 /// solo en la zona de contenido (derecha de la barra lateral). El tinte
-/// es el fondo de la ventana en degradado y el desenfoque es sutil.
+/// y el desenfoque son los del componente `gradual_blur`.
 pub const HEADER_VEIL_LEFT: f32 = SIDEBAR_WIDTH;
 pub const HEADER_VEIL_TOP: f32 = 0.0;
-/// Hasta aquí llega la franja: bajo la línea de la cabecera, con aire para
+/// Hasta aquí llega la franja: bajo la cabecera, con aire para
 /// fundir el tinte sin línea dura antes del contenido.
-pub const HEADER_VEIL_BOTTOM: f32 = 96.0;
-/// Desenfoque del contenido que pasa bajo la franja.
-pub const HEADER_VEIL_BLUR_RADIUS: f32 = 24.0;
+pub const HEADER_VEIL_BOTTOM: f32 = 130.0;
 /// Desplazamiento con el que la franja llega a plena intensidad.
 pub const HEADER_VEIL_FULL_SCROLL: f32 = 32.0;
 

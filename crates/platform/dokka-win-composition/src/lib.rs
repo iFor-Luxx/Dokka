@@ -10,6 +10,8 @@ mod divider_layer;
 mod dot_layer;
 mod fill_triangle;
 mod fit_thumbnail;
+mod gradual_blur_effect;
+mod gradual_blur_layer;
 mod graphics_device;
 mod header_veil_layer;
 mod header_veil_paint;

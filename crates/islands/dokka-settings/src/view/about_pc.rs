@@ -1,90 +1,41 @@
-//! Dibujos propios de la ficha: iMac e icono redondo de olas.
+//! Dibujo del equipo de la ficha: MacBook en portátil, iMac si no.
 //!
-//! El iMac es pantalla fina con marco claro, mentón de color y pie en cuña;
-//! el icono de macOS son tres olas azules propias estilo Tahoe. Sin
-//! logotipos de ninguna marca: solo formas con colores del tema.
+//! Elige según el resumen del equipo; la imagen de macOS y el icono oculto
+//! siguen aquí para no reconstruir capas.
 
-use dokka_scene::{Drawing, Icon, Shape};
+use std::sync::{Arc, OnceLock};
+
+use dokka_scene::{Bitmap, Drawing, Icon};
 use dokka_theme::Theme;
 
-/// iMac de pantalla fina: marco claro, pantalla oscura, mentón de color y
-/// pie en cuña con base. Todo queda dentro del lienzo de 100.
-pub(crate) fn pc_drawing(theme: &Theme) -> Drawing {
-    let frame = theme.icons.imac_frame;
-    let screen = theme.icons.imac_screen;
-    let chin = theme.icons.imac_chin;
-    let stand = theme.icons.imac_stand;
-    Drawing {
-        shapes: vec![
-            // Pie en cuña detrás del monitor.
-            Shape::Triangle {
-                points: [(42.0, 84.0), (58.0, 84.0), (50.0, 60.0)],
-                color: stand,
-            },
-            // Monitor: marco claro fino.
-            Shape::RoundedRect {
-                x: 8.0,
-                y: 6.0,
-                width: 84.0,
-                height: 54.0,
-                radius: 8.0,
-                color: frame,
-            },
-            // Pantalla oscura arriba.
-            Shape::RoundedRect {
-                x: 12.0,
-                y: 10.0,
-                width: 76.0,
-                height: 36.0,
-                radius: 4.0,
-                color: screen,
-            },
-            // Mentón de color abajo, con labio de marco.
-            Shape::RoundedRect {
-                x: 12.0,
-                y: 46.0,
-                width: 76.0,
-                height: 10.0,
-                radius: 3.0,
-                color: chin,
-            },
-            // Base del pie.
-            Shape::RoundedRect {
-                x: 30.0,
-                y: 84.0,
-                width: 40.0,
-                height: 6.0,
-                radius: 3.0,
-                color: stand,
-            },
-        ],
+use super::about_imac::imac_drawing;
+use super::about_macbook::macbook_drawing;
+
+/// Dibujo propio del equipo: MacBook si es portátil, iMac si no.
+/// Se crea una vez por dibujado, como hoy, y solo el elegido.
+pub(crate) fn pc_drawing(theme: &Theme, is_portable: bool) -> Drawing {
+    if is_portable {
+        macbook_drawing(theme)
+    } else {
+        imac_drawing(theme)
     }
 }
 
-/// Icono redondo de olas azules: tres capas propias de clara a oscura.
-pub(crate) fn macos_drawing(theme: &Theme) -> Drawing {
-    Drawing {
-        shapes: vec![
-            Shape::Circle {
-                x: 50.0,
-                y: 50.0,
-                radius: 48.0,
-                color: theme.icons.tahoe_light,
-            },
-            Shape::Circle {
-                x: 50.0,
-                y: 62.0,
-                radius: 30.0,
-                color: theme.icons.tahoe_mid,
-            },
-            Shape::Circle {
-                x: 50.0,
-                y: 74.0,
-                radius: 22.0,
-                color: theme.icons.tahoe_deep,
-            },
-        ],
-    }
+/// Icono propio del sistema, creado por el autor de Dokka: 64x64 BGRA
+/// premultiplicado, tal cual la deja `Bitmap`. Se construye una sola vez y
+/// se comparte con `Arc`: cada dibujo solo clona el `Arc`, no los píxeles.
+pub(crate) fn macos_image() -> Arc<Bitmap> {
+    static BYTES: &[u8] = include_bytes!("../../../../../assets/settings/dokka26-64.bgra");
+    static CACHED: OnceLock<Arc<Bitmap>> = OnceLock::new();
+    CACHED
+        .get_or_init(|| {
+            Arc::new(Bitmap {
+                width: 64,
+                height: 64,
+                pixels: BYTES.to_vec(),
+            })
+        })
+        .clone()
 }
 
 /// Icono oculto fuera de la vista, para no reconstruir capas.

@@ -8,13 +8,14 @@ mod themes;
 pub mod typography;
 
 pub use branding::{
-    ABOUT_MODEL_NAME, ABOUT_OS_NAME, ABOUT_OS_SECTION_TITLE, ABOUT_OS_VERSION_LABEL,
+    ABOUT_MODEL_NAME_DESKTOP, ABOUT_MODEL_NAME_PORTABLE, ABOUT_OS_NAME, ABOUT_OS_SECTION_TITLE,
+    ABOUT_OS_VERSION_LABEL,
 };
 
 pub use measures::{
-    background, control_center, control_gallery, dock, installer, launchpad, menu, menubar,
-    menubar_tray, music_panel, nav_pill, network_language, popup, search, settings, tooltip,
-    tray_glass, volume,
+    background, control_center, control_gallery, dock, gradual_blur, installer, launchpad, menu,
+    menubar, menubar_tray, music_panel, nav_pill, network_language, popup, search, settings,
+    tooltip, tray_glass, volume,
 };
 pub use theme::{
     DockColors, IconColors, InstallerColors, LaunchpadColors, MediaColors, MenuColors,

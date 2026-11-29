@@ -25,7 +25,7 @@ pub(crate) fn read_all() -> SystemSummary {
     let display_size = display::resolution();
     let display_name = display::display_name();
     let (drive, free, total) = storage::system_drive();
-    let (model, serial) = model_and_serial();
+    let (model, serial, is_portable) = model_and_serial();
 
     SystemSummary {
         computer_name,
@@ -44,11 +44,12 @@ pub(crate) fn read_all() -> SystemSummary {
         datetime: read_datetime(),
         locale: read_locale(),
         storage: None,
+        is_portable,
     }
 }
 
 /// Modelo visible y número de serie, con el plan B de la placa base.
-fn model_and_serial() -> (Option<String>, Option<String>) {
+fn model_and_serial() -> (Option<String>, Option<String>, bool) {
     let (bios_manufacturer, bios_product) = machine::bios_model();
     let smbios = smbios::read_smbios();
 
@@ -57,6 +58,7 @@ fn model_and_serial() -> (Option<String>, Option<String>) {
     let mut serial = None;
     let mut board_product = None;
     let mut board_manufacturer = None;
+    let mut is_portable = false;
     if let Some(table) = smbios {
         if system_product.is_none() {
             system_product = table.system_product;
@@ -68,6 +70,7 @@ fn model_and_serial() -> (Option<String>, Option<String>) {
         serial = table.system_serial;
         board_product = table.board_product;
         board_manufacturer = table.board_manufacturer;
+        is_portable = table.is_portable;
     }
 
     // Modelo: producto del sistema; si es relleno, el de la placa.
@@ -89,5 +92,5 @@ fn model_and_serial() -> (Option<String>, Option<String>) {
         }
     }
     // El plan B de la placa para la serie no vale: es de otro componente.
-    (model, serial)
+    (model, serial, is_portable)
 }
