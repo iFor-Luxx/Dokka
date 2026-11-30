@@ -2,6 +2,7 @@
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::mpsc::{self, Sender};
 use std::time::Duration;
 
 use dokka_contracts::{ContractError, OnboardingWindow};
@@ -26,6 +27,9 @@ use crate::desktop;
 use crate::host_window::{self, Shared, Slot};
 use crate::paths;
 
+/// Lo que se le entrega a Dokka para seguir: lo elegido, si lo hay.
+pub(crate) type Outcome = Result<Option<String>, ContractError>;
+
 /// Lo que tardan las ventanas en terminar de minimizarse.
 const WINDOWS_LEAVE: Duration = Duration::from_millis(700);
 
@@ -42,16 +46,27 @@ impl OnboardingViewer {
 
 impl OnboardingWindow for OnboardingViewer {
     fn run(&mut self, pages: &Path) -> Result<Option<String>, ContractError> {
-        // En un hilo propio: su cola y su cristal no estorban a los de Dokka,
-        // que se crean después en el hilo principal.
-        std::thread::scope(|scope| scope.spawn(|| show(pages)).join())
+        // En un hilo propio: su cola y su cristal no estorban a los de Dokka, y
+        // la bienvenida sigue abierta mientras Dokka arranca en el principal.
+        let (sender, receiver) = mpsc::channel();
+        let pages = pages.to_path_buf();
+        std::thread::spawn(move || {
+            let outcome = show(&pages, &sender);
+            // Si ya se avisó al llegar a la bienvenida, esto no lo lee nadie.
+            let _ = sender.send(outcome);
+        });
+        receiver
+            .recv()
             .unwrap_or_else(|_| Err(ContractError::Failed("el recorrido se detuvo".to_owned())))
     }
 }
 
 /// Muestra el recorrido en este hilo y espera a que se cierre.
-fn show(pages: &Path) -> Result<Option<String>, ContractError> {
+fn show(pages: &Path, ready: &Sender<Outcome>) -> Outcome {
     let shared: Shared = Rc::new(RefCell::new(Slot::empty()));
+    if let Ok(mut slot) = shared.try_borrow_mut() {
+        slot.ready = Some(ready.clone());
+    }
     if !pages.join("index.html").is_file() {
         return Err(ContractError::NotFound);
     }

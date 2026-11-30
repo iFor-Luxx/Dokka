@@ -1,8 +1,6 @@
 //! Ajustes del visor: host virtual, límites y avisos de cierre.
 use windows::Win32::Foundation::{HWND, RECT};
-use windows::Win32::UI::WindowsAndMessaging::{
-    GetClientRect, SW_SHOW, SetForegroundWindow, ShowWindow,
-};
+use windows::Win32::UI::WindowsAndMessaging::GetClientRect;
 use windows::core::{Interface, PCWSTR, PWSTR, w};
 
 use webview2_com::Microsoft::Web::WebView2::Win32::{
@@ -11,14 +9,12 @@ use webview2_com::Microsoft::Web::WebView2::Win32::{
 };
 use webview2_com::{
     CoTaskMemPWSTR, NavigationStartingEventHandler, NewWindowRequestedEventHandler,
-    WebMessageReceivedEventHandler, WindowCloseRequestedEventHandler,
+    WindowCloseRequestedEventHandler,
 };
 
-use crate::host_window::{self, Shared};
+use crate::host_window::{self, Shared, hwnd_of};
+use crate::messages::watch_messages;
 use crate::paths;
-
-/// Aviso de la página: ya está lista para mostrarse.
-const READY: &str = "listo";
 
 /// Nombre virtual que sirve la carpeta de páginas.
 const HOST_PREFIX: &str = "https://onboarding.dokka";
@@ -69,15 +65,6 @@ fn clear_background(controller: &ICoreWebView2Controller) -> windows::core::Resu
             G: 0,
             B: 0,
         })
-    }
-}
-
-fn blur_screen(shared: &Shared) {
-    if let Ok(slot) = shared.try_borrow()
-        && let Some(backdrop) = slot.backdrop.as_ref()
-        && let Err(error) = backdrop.blur()
-    {
-        eprintln!("Dokka no pudo difuminar la pantalla: {error}");
     }
 }
 
@@ -137,34 +124,6 @@ fn watch_close(shared: &Shared, core: &ICoreWebView2) {
     unsafe {
         let mut token = 0_i64;
         let _ = core.add_WindowCloseRequested(&handler, &mut token);
-    }
-}
-
-/// La página avisa con `listo` al arrancar; el resto es lo elegido.
-/// Solo llega del host propio porque no se navega fuera de él.
-fn watch_messages(shared: &Shared, core: &ICoreWebView2) {
-    let owned = std::rc::Rc::clone(shared);
-    let handler = WebMessageReceivedEventHandler::create(Box::new(move |_, args| {
-        let Some(args) = args else {
-            return Ok(());
-        };
-        let mut raw = PWSTR::null();
-        // SAFETY: `raw` es escribible y Windows reserva la cadena.
-        if unsafe { args.TryGetWebMessageAsString(&mut raw) }.is_ok() {
-            let text = CoTaskMemPWSTR::from(raw).to_string();
-            if text == READY {
-                show_window(&owned);
-                blur_screen(&owned);
-            } else if let Ok(mut slot) = owned.try_borrow_mut() {
-                slot.choices = Some(text);
-            }
-        }
-        Ok(())
-    }));
-    // SAFETY: el visor guarda el aviso mientras vive.
-    unsafe {
-        let mut token = 0_i64;
-        let _ = core.add_WebMessageReceived(&handler, &mut token);
     }
 }
 
@@ -234,28 +193,6 @@ fn resize(controller: &ICoreWebView2Controller, hwnd: HWND) {
         });
         let _ = controller.SetIsVisible(true);
     }
-}
-
-/// Muestra la ventana a pantalla completa, ya sin blanco intermedio.
-fn show_window(shared: &Shared) {
-    let hwnd = hwnd_of(shared);
-    if hwnd.is_invalid() {
-        return;
-    }
-    host_window::place_fullscreen(hwnd);
-    // SAFETY: la ventana es propia y ya tiene el visor listo.
-    unsafe {
-        let _ = ShowWindow(hwnd, SW_SHOW);
-        let _ = SetForegroundWindow(hwnd);
-    }
-}
-
-/// Ventana actual o inválida si ya se cerró.
-fn hwnd_of(shared: &Shared) -> HWND {
-    shared
-        .try_borrow()
-        .map(|slot| slot.hwnd)
-        .unwrap_or_default()
 }
 
 /// Avisa en español y no deja ventana en blanco.

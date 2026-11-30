@@ -4,7 +4,6 @@ import { AccessibilityScreen } from './accessibility/AccessibilityScreen';
 import { AssistantScreen } from './assistant/AssistantScreen';
 import { DesktopScreen } from './desktop/DesktopScreen';
 import { DockScreen } from './dock/DockScreen';
-import { IN_DOKKA } from './background';
 import { Hello } from './hola/Hello';
 import { LanguageScreen } from './language/LanguageScreen';
 import { MenubarScreen } from './menubar/MenubarScreen';
@@ -34,8 +33,7 @@ export function App() {
     setStep(next);
   }, []);
   const showLanguage = useCallback(() => jump(1), [jump]);
-  // Dentro de Dokka no hay escritorio de muestra: el real aparece al cerrar.
-  const showDesktop = useCallback(() => jump(IN_DOKKA ? 10 : 9), [jump]);
+  const showDesktop = useCallback(() => jump(9), [jump]);
   const showWelcome = useCallback(() => jump(10), [jump]);
   return (
     <>

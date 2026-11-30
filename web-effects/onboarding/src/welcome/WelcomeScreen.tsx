@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { IN_DOKKA } from '../background';
+import { IN_DOKKA, tellDokka } from '../background';
 import { Desktop } from '../desktop/Desktop';
 
 const TIPS = [
@@ -28,6 +28,8 @@ const TIPS = [
  */
 export function WelcomeScreen() {
   const [open, setOpen] = useState(true);
+  // Dokka encoge la ventana a este cuadro y arranca debajo con su animación.
+  useEffect(() => tellDokka('bienvenida'), []);
   // Dentro de Dokka esto cierra la ventana; en el navegador solo se va el cuadro.
   const finish = () => {
     setOpen(false);
@@ -38,7 +40,7 @@ export function WelcomeScreen() {
     <main className="relative grid h-full place-items-center overflow-hidden text-ink">
       {!IN_DOKKA && (
         <div className="absolute inset-0">
-          <Desktop assemble={false} />
+          <Desktop />
         </div>
       )}
 

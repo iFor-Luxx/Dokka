@@ -5,6 +5,7 @@ mod backdrop;
 mod configure;
 mod desktop;
 mod host_window;
+mod messages;
 mod paths;
 mod viewer;
 

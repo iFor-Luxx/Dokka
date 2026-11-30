@@ -54,6 +54,12 @@ impl Backdrop {
         })
     }
 
+    /// Deja la pantalla nítida al instante.
+    pub(crate) fn clear(&self) -> Result<()> {
+        self.glass.StopAnimation(&HSTRING::from("Opacity"))?;
+        self.glass.SetOpacity(0.0)
+    }
+
     /// Difumina la pantalla poco a poco.
     pub(crate) fn blur(&self) -> Result<()> {
         let total = DELAY_SECONDS + BLUR_SECONDS;

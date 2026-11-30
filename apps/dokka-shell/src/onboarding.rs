@@ -33,8 +33,8 @@ fn debug_pages_dir() -> Option<PathBuf> {
     None
 }
 
-/// Muestra el recorrido y espera a que se cierre; lo elegido queda guardado
-/// para que el arranque normal lo lea. Un fallo se avisa y Dokka sigue.
+/// Muestra el recorrido y espera hasta la bienvenida; lo elegido queda guardado
+/// para que el arranque normal lo lea mientras ella sigue en pantalla. Un fallo se avisa y Dokka sigue.
 pub(crate) fn run_onboarding() {
     let Some(pages) = pages_dir() else {
         eprintln!("Dokka no pudo mostrar el recorrido: no se encontró la carpeta onboarding");

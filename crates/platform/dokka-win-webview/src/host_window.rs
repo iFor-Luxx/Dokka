@@ -1,6 +1,7 @@
 //! Ventana a pantalla completa del recorrido, sin cerrar Dokka.
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::sync::mpsc::Sender;
 
 use webview2_com::Microsoft::Web::WebView2::Win32::{ICoreWebView2, ICoreWebView2Controller};
 use windows::Win32::Foundation::{
@@ -21,6 +22,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::{BOOL, Error, w};
 
 use crate::backdrop::Backdrop;
+use crate::viewer::Outcome;
 
 const SHOW_LIMIT_TIMER: usize = 1;
 const SHOW_LIMIT_MILLISECONDS: u32 = 10_000;
@@ -34,6 +36,8 @@ pub(crate) struct Slot {
     pub backdrop: Option<Backdrop>,
     /// Lo elegido en el recorrido, aún sin recoger.
     pub choices: Option<String>,
+    /// Aviso a Dokka de que ya puede arrancar; se usa una sola vez.
+    pub ready: Option<Sender<Outcome>>,
 }
 
 impl Slot {
@@ -44,6 +48,7 @@ impl Slot {
             core: None,
             backdrop: None,
             choices: None,
+            ready: None,
         }
     }
 }
@@ -110,6 +115,14 @@ pub(crate) fn create_window(shared: &Shared) -> Result<(), Error> {
         );
         Ok(())
     }
+}
+
+/// Ventana actual o inválida si ya se cerró.
+pub(crate) fn hwnd_of(shared: &Shared) -> HWND {
+    shared
+        .try_borrow()
+        .map(|slot| slot.hwnd)
+        .unwrap_or_default()
 }
 
 /// Destruye la ventana si sigue abierta; el resto se recoge en `WM_DESTROY`.
