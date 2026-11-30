@@ -3,10 +3,12 @@ import { useEffect, useState } from 'react';
 
 import { Greeting } from './Greeting';
 import { BLUR_DELAY, BLUR_PIXELS, BLUR_SECONDS, FONT_FAMILY, GREETINGS, WINDOWS_LEAVE } from './timeline';
+import { BACKGROUND, IN_DOKKA, tellDokka } from '../background';
 
 /**
  * Primera pantalla: las ventanas se retiran, el escritorio se difumina poco a
- * poco y, ya difuminado, aparecen los saludos. Solo muestra; no toca Windows.
+ * poco y, ya difuminado, aparecen los saludos. Dentro de Dokka las ventanas de
+ * verdad ya se minimizaron y el fondo es la pantalla del usuario.
  */
 export function Hello({ onContinue }: { onContinue: () => void }) {
   const still = useReducedMotion() ?? false;
@@ -45,7 +47,9 @@ export function Hello({ onContinue }: { onContinue: () => void }) {
     <main className="relative grid h-full place-items-center text-white">
       <motion.img
         className="absolute inset-0 size-full object-cover"
-        src="/escritorio.jpg"
+        src={BACKGROUND}
+        // Con el fondo ya cargado, Dokka muestra la ventana sin parpadeo.
+        onLoad={() => tellDokka('listo')}
         alt=""
         initial={still ? blurred : { filter: 'blur(0px)', scale: 1 }}
         animate={blurred}
@@ -58,8 +62,9 @@ export function Hello({ onContinue }: { onContinue: () => void }) {
         transition={{ delay: still ? 0 : BLUR_DELAY, duration: still ? 0 : BLUR_SECONDS }}
       />
 
-      {/* Ventanas de muestra: en la app real serán las del usuario al retirarse. */}
+      {/* Ventanas de muestra, solo en el navegador. */}
       {!still &&
+        !IN_DOKKA &&
         ['top-[14%] left-[10%]', 'top-[32%] right-[9%]'].map((side) => (
           <motion.div
             key={side}

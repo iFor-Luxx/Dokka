@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { BLUR_PIXELS } from '../hola/timeline';
 import { Desktop } from './Desktop';
 import { type Effect, EFFECTS, Reveal } from './Reveal';
+import { BACKGROUND } from '../background';
 
 /** Lo que dura la aparición, más un respiro antes de la bienvenida. */
 const STAY_MS = 3800;
@@ -26,7 +27,7 @@ export function DesktopScreen({ onDone }: { onDone: () => void }) {
       <img
         className="absolute inset-0 size-full scale-[1.08] object-cover"
         style={{ filter: `blur(${BLUR_PIXELS}px)` }}
-        src="/escritorio.jpg"
+        src={BACKGROUND}
         alt=""
       />
       <div className="absolute inset-0 bg-veil" />

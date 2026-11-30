@@ -1,7 +1,9 @@
 //! Ajustes del visor: host virtual, límites y avisos de cierre.
 use windows::Win32::Foundation::{HWND, RECT};
-use windows::Win32::UI::WindowsAndMessaging::{GetClientRect, SW_SHOW, ShowWindow};
-use windows::core::{Interface, PWSTR, w};
+use windows::Win32::UI::WindowsAndMessaging::{
+    GetClientRect, SW_SHOW, SetForegroundWindow, ShowWindow,
+};
+use windows::core::{Interface, PCWSTR, PWSTR, w};
 
 use webview2_com::Microsoft::Web::WebView2::Win32::{
     COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_ALLOW, ICoreWebView2, ICoreWebView2_3,
@@ -13,6 +15,10 @@ use webview2_com::{
 };
 
 use crate::host_window::{self, Shared};
+use crate::paths;
+
+/// Aviso de la página: el fondo ya está pintado.
+const READY: &str = "listo";
 
 /// Nombre virtual que sirve la carpeta de páginas.
 const HOST_PREFIX: &str = "https://onboarding.dokka";
@@ -25,20 +31,27 @@ pub(crate) fn show(
     pages: &str,
 ) {
     limit_settings(core);
-    if map_host(core, pages).is_err() {
+    if map_host(core, w!("onboarding.dokka"), pages).is_err() {
         fail(shared, "no se pudo servir la carpeta del recorrido");
         return;
     }
     watch_close(shared, core);
     watch_messages(shared, core);
+    let captures = paths::user_data_dir().map(|dir| dir.join("captura"));
+    let captured = captures
+        .is_some_and(|dir| map_host(core, w!("captura.dokka"), &dir.to_string_lossy()).is_ok());
+    if !captured {
+        fail(shared, "no se pudo servir el fondo del recorrido");
+        return;
+    }
     cancel_popups(core);
     keep_inside_host(core);
     if navigate(core).is_err() {
         fail(shared, "no se pudo abrir la página del recorrido");
         return;
     }
+    // La ventana se muestra cuando la página avisa de que ya pintó el fondo.
     resize(controller, hwnd_of(shared));
-    show_window(shared);
 }
 
 /// Sin menú contextual, sin zoom, sin barra de estado y sin herramientas
@@ -59,14 +72,18 @@ fn limit_settings(core: &ICoreWebView2) {
     }
 }
 
-/// Sirve la carpeta de páginas como `https://onboarding.dokka`.
-fn map_host(core: &ICoreWebView2, pages: &str) -> Result<(), windows::core::Error> {
+/// Sirve una carpeta como un host virtual.
+fn map_host(
+    core: &ICoreWebView2,
+    host: PCWSTR,
+    folder_path: &str,
+) -> Result<(), windows::core::Error> {
     // SAFETY: `core` sigue viva; la carpeta existe porque se comprobó al abrir.
     unsafe {
         let core3: ICoreWebView2_3 = core.cast()?;
-        let folder = CoTaskMemPWSTR::from(pages);
+        let folder = CoTaskMemPWSTR::from(folder_path);
         core3.SetVirtualHostNameToFolderMapping(
-            w!("onboarding.dokka"),
+            host,
             *folder.as_ref().as_pcwstr(),
             COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_ALLOW,
         )
@@ -96,8 +113,8 @@ fn watch_close(shared: &Shared, core: &ICoreWebView2) {
     }
 }
 
-/// Guarda el texto que envía la página; solo llega del host propio porque no
-/// se navega fuera de él.
+/// La página avisa con `listo` al pintar el fondo; el resto es lo elegido.
+/// Solo llega del host propio porque no se navega fuera de él.
 fn watch_messages(shared: &Shared, core: &ICoreWebView2) {
     let owned = std::rc::Rc::clone(shared);
     let handler = WebMessageReceivedEventHandler::create(Box::new(move |_, args| {
@@ -108,8 +125,10 @@ fn watch_messages(shared: &Shared, core: &ICoreWebView2) {
         // SAFETY: `raw` es escribible y Windows reserva la cadena.
         if unsafe { args.TryGetWebMessageAsString(&mut raw) }.is_ok() {
             let text = CoTaskMemPWSTR::from(raw).to_string();
-            if let Ok(mut slot) = owned.try_borrow_mut() {
-                slot.message = Some(text);
+            if text == READY {
+                show_window(&owned);
+            } else if let Ok(mut slot) = owned.try_borrow_mut() {
+                slot.choices = Some(text);
             }
         }
         Ok(())
@@ -199,6 +218,7 @@ fn show_window(shared: &Shared) {
     // SAFETY: la ventana es propia y ya tiene el visor listo.
     unsafe {
         let _ = ShowWindow(hwnd, SW_SHOW);
+        let _ = SetForegroundWindow(hwnd);
     }
 }
 

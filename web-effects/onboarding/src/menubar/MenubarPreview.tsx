@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
+import { BACKGROUND } from '../background';
 
 /** Iconos que se pueden quitar, en el orden de la barra de Dokka. */
 export const BAR_ITEMS = [
@@ -13,7 +14,7 @@ export function MenubarPreview({ shown }: { shown: string[] }) {
   return (
     <div className="relative h-[220px] overflow-hidden rounded-[16px]">
       {/* Anclada arriba y a la derecha: es donde viven los iconos. */}
-      <img className="absolute inset-0 size-full object-cover object-top" src="/escritorio.jpg" alt="" />
+      <img className="absolute inset-0 size-full object-cover object-top" src={BACKGROUND} alt="" />
       <div className="absolute inset-x-0 top-0 flex h-8 items-center justify-between bg-white/55 px-3 text-[13px] font-medium backdrop-blur-xl">
         <span className="font-bold">Explorador</span>
         <div className="flex items-center gap-3">

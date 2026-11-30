@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 
 import { BLUR_PIXELS } from '../hola/timeline';
+import { BACKGROUND } from '../background';
 
 type Props = {
   /** Paso actual, empezando en 1 (el "hola"). */
@@ -38,7 +39,7 @@ export function SetupScreen({ step, title, subtitle, icon, art, children, wide, 
       <img
         className="absolute inset-0 size-full scale-[1.08] object-cover"
         style={{ filter: `blur(${BLUR_PIXELS}px)` }}
-        src="/escritorio.jpg"
+        src={BACKGROUND}
         alt=""
       />
       <div className="absolute inset-0 bg-veil" />

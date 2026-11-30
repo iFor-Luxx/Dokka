@@ -56,6 +56,11 @@ use crate::taskbar_mode::load_taskbar_mode;
 fn main() -> Result<(), Box<dyn Error>> {
     // Recupera la barra si un cierre anterior la dejó oculta.
     set_taskbar_visible(true);
+    // El recorrido va antes de crear nada: así Dokka no sale en su fondo y al
+    // cerrarlo arranca con su entrada y lo elegido.
+    if std::env::args().any(|arg| arg == "--onboarding") {
+        crate::onboarding::run_onboarding();
+    }
     // La ventana se crea primero: declara el modo de DPI de todo el proceso.
     let mut surface = Surface::create(SurfaceOptions {
         width: 0.0,
@@ -117,20 +122,9 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
 
     println!("Dokka en marcha. Para cerrarlo: Ctrl+C en esta terminal.");
-    // Con `--onboarding` se suma la ventana del recorrido; sin él no se crea nada.
-    // Vive hasta después del bucle para que los avisos la encuentren.
-    let mut onboarding = if std::env::args().any(|arg| arg == "--onboarding") {
-        crate::onboarding::open_onboarding()
-    } else {
-        None
-    };
     let result = surface.run(WINDOWS_CHANGED_MESSAGE, |surface, event| {
         if let Err(error) = handle_event(&mut session, surface, event) {
             eprintln!("Dokka no pudo atender un evento: {error}");
-        }
-        // Llega como mucho una vez; el Tick de cada segundo asegura que se vea.
-        if let Some(viewer) = onboarding.as_mut() {
-            crate::onboarding::apply_choices(viewer, &mut session, surface);
         }
         session.is_animating()
     });

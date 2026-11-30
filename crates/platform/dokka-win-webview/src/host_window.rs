@@ -12,19 +12,23 @@ use windows::Win32::Graphics::Gdi::{
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_USERDATA, GetClientRect, GetSystemMetrics,
-    GetWindowLongPtrW, HWND_TOPMOST, IDC_ARROW, LoadCursorW, RegisterClassExW, SM_CXSCREEN,
-    SM_CYSCREEN, SWP_NOACTIVATE, SetWindowLongPtrW, SetWindowPos, WM_CLOSE, WM_DESTROY,
-    WM_NCDESTROY, WM_SIZE, WNDCLASSEXW, WS_EX_TOPMOST, WS_POPUP, WS_SYSMENU,
+    GetWindowLongPtrW, HWND_TOPMOST, IDC_ARROW, IsWindowVisible, KillTimer, LoadCursorW,
+    RegisterClassExW, SM_CXSCREEN, SM_CYSCREEN, SWP_NOACTIVATE, SetTimer, SetWindowLongPtrW,
+    SetWindowPos, WM_CLOSE, WM_DESTROY, WM_NCDESTROY, WM_SIZE, WM_TIMER, WNDCLASSEXW,
+    WS_EX_TOPMOST, WS_POPUP, WS_SYSMENU,
 };
 use windows::core::{Error, w};
+
+const SHOW_LIMIT_TIMER: usize = 1;
+const SHOW_LIMIT_MILLISECONDS: u32 = 10_000;
 
 /// Estado compartido entre la ventana y los avisos de WebView2.
 pub(crate) struct Slot {
     pub hwnd: HWND,
     pub controller: Option<ICoreWebView2Controller>,
     pub core: Option<ICoreWebView2>,
-    /// Último mensaje de la página aún sin recoger.
-    pub message: Option<String>,
+    /// Lo elegido en el recorrido, aún sin recoger.
+    pub choices: Option<String>,
 }
 
 impl Slot {
@@ -33,7 +37,7 @@ impl Slot {
             hwnd: HWND::default(),
             controller: None,
             core: None,
-            message: None,
+            choices: None,
         }
     }
 }
@@ -78,6 +82,13 @@ pub(crate) fn create_window(shared: &Shared) -> Result<(), Error> {
         if let Ok(mut slot) = shared.try_borrow_mut() {
             slot.hwnd = window;
         }
+        // Si la página nunca llega a pintar, no se espera para siempre.
+        SetTimer(
+            Some(window),
+            SHOW_LIMIT_TIMER,
+            SHOW_LIMIT_MILLISECONDS,
+            None,
+        );
         Ok(())
     }
 }
@@ -164,6 +175,18 @@ unsafe extern "system" fn wndproc(
                         });
                     }
                 }
+            }
+            LRESULT(0)
+        }
+        WM_TIMER if wparam.0 == SHOW_LIMIT_TIMER => {
+            // SAFETY: temporizador propio de esta ventana.
+            let visible = unsafe {
+                let _ = KillTimer(Some(window), SHOW_LIMIT_TIMER);
+                IsWindowVisible(window).as_bool()
+            };
+            if !visible && let Some(shared) = shared_from(window) {
+                eprintln!("Dokka no pudo mostrar el recorrido: la página no respondió");
+                destroy(&shared);
             }
             LRESULT(0)
         }

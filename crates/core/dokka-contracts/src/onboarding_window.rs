@@ -2,13 +2,10 @@ use std::path::Path;
 
 use crate::ContractError;
 
-/// Muestra el recorrido inicial de Dokka a pantalla completa.
+/// Muestra el recorrido inicial de Dokka sobre la pantalla del usuario.
 pub trait OnboardingWindow {
-    /// Abre el recorrido servido desde `pages` y vuelve sin esperar.
-    /// La ventana se cierra sola; cerrarla no cierra Dokka.
-    fn open(&mut self, pages: &Path) -> Result<(), ContractError>;
-
-    /// Lo elegido en el recorrido, una sola vez: líneas `clave=valor` como
-    /// las del archivo de preferencias. `None` si no ha llegado nada nuevo.
-    fn take_choices(&mut self) -> Option<String>;
+    /// Retira las ventanas abiertas, muestra el recorrido servido desde
+    /// `pages` y espera a que se cierre. Devuelve lo elegido como líneas
+    /// `clave=valor` del archivo de preferencias; `None` si no se llegó a elegir.
+    fn run(&mut self, pages: &Path) -> Result<Option<String>, ContractError>;
 }

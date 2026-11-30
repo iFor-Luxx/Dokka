@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BACKGROUND } from '../background';
 
 export type DockPosition = 'left' | 'bottom' | 'right';
 
@@ -35,7 +36,7 @@ export function DockPreview({ position, size, magnify }: Props) {
 
   return (
     <div className="relative h-[250px] overflow-hidden rounded-[16px]">
-      <img className="absolute inset-0 size-full object-cover" src="/escritorio.jpg" alt="" />
+      <img className="absolute inset-0 size-full object-cover" src={BACKGROUND} alt="" />
       <div className={`absolute flex ${PLACE[position]}`}>
         {/* Concéntrico: iconos con radio 28 % y 7 de aire alrededor. */}
         <div

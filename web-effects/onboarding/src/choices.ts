@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { tellDokka } from './background';
 import { BAR_ITEMS } from './menubar/MenubarPreview';
 
 /**
@@ -40,8 +41,6 @@ const DOCK_POSITIONS = ['left', 'bottom', 'right'];
 /** Tamaño del control que corresponde al Dock de fábrica. */
 const DOCK_NORMAL_SIZE = 36;
 
-type Dokka = { chrome?: { webview?: { postMessage: (message: string) => void } } };
-
 /**
  * Entrega a Dokka lo que ya sabe aplicar, con las mismas claves de su archivo
  * de preferencias. En el navegador no hace nada.
@@ -55,5 +54,5 @@ export function sendToDokka() {
     `dock.magnification=${kept.dockMagnify}`,
     ...BAR_ITEMS.map((item) => `menubar.${item.id}=${kept.barShown.includes(item.id)}`),
   ];
-  (window as Dokka).chrome?.webview?.postMessage(lines.join('\n'));
+  tellDokka(lines.join('\n'));
 }

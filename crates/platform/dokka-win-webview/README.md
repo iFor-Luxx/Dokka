@@ -1,11 +1,11 @@
 # dokka-win-webview
 
-**Hace:** muestra el recorrido inicial a pantalla completa con WebView2
-(`OnboardingWindow`): sirve la carpeta de páginas como host virtual
-`https://onboarding.dokka`, sin menú contextual, sin zoom, sin barra de
-estado y sin herramientas en la versión publicada. Solo navega dentro del
-host; las ventanas nuevas se cancelan. Se cierra con `window.close()` y con
-Alt+F4; cerrarla no cierra Dokka.
+**Hace:** muestra el recorrido inicial sobre la pantalla del usuario con
+WebView2 (`OnboardingWindow`): minimiza las ventanas abiertas, fotografía lo que
+queda y lo usa de fondo. Sirve la carpeta de páginas como
+`https://onboarding.dokka` y la foto como `https://captura.dokka`; la borra al
+cerrar. Sin menú contextual, sin zoom y sin herramientas en la versión
+publicada. Se cierra con `window.close()` y con Alt+F4.
 
-**No hace:** no guarda ni aplica lo elegido; no toca islas ni servicios.
-Sin WebView2 o sin carpeta, avisa por `eprintln!` y no deja ventana en blanco.
+**No hace:** no guarda ni aplica lo elegido (lo devuelve); no envía la foto a
+ningún sitio. Si falla, avisa por `eprintln!` y no deja ventana en blanco.

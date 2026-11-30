@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 
 import { APPS } from '../dock/DockPreview';
 import { BAR_ITEMS } from '../menubar/MenubarPreview';
+import { BACKGROUND } from '../background';
 
 const ENTER = { type: 'spring', bounce: 0.25, duration: 0.8 } as const;
 
@@ -14,7 +15,7 @@ export function Desktop({ assemble }: { assemble: boolean }) {
     <div className="relative size-full text-ink">
       <motion.img
         className="absolute inset-0 size-full object-cover"
-        src="/escritorio.jpg"
+        src={BACKGROUND}
         alt="Tu escritorio con Dokka"
         initial={assemble ? { opacity: 0 } : false}
         animate={{ opacity: 1 }}

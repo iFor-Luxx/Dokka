@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
+import { BACKGROUND } from '../background';
 
 export type Option = 'blur' | 'motion' | 'contrast' | 'text';
 
@@ -63,7 +64,7 @@ export function AccessibilityPreview({ active, settings }: { active: Option; set
   const scene = active === 'blur' ? 'blur' : active === 'motion' ? 'motion' : 'panel';
   return (
     <div className="relative h-[250px] overflow-hidden rounded-[16px]">
-      <img className="absolute inset-0 size-full object-cover object-bottom" src="/escritorio.jpg" alt="" />
+      <img className="absolute inset-0 size-full object-cover object-bottom" src={BACKGROUND} alt="" />
       <AnimatePresence initial={false}>
         <motion.div key={scene} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           {scene === 'blur' && <Glass blur={settings.blur} />}

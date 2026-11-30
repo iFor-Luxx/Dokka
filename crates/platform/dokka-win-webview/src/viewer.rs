@@ -2,6 +2,7 @@
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::time::Duration;
 
 use dokka_contracts::{ContractError, OnboardingWindow};
 use webview2_com::Microsoft::Web::WebView2::Win32::{
@@ -12,19 +13,29 @@ use webview2_com::{
     CreateCoreWebView2EnvironmentCompletedHandler,
 };
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
+use windows::Win32::UI::HiDpi::{
+    DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, SetProcessDpiAwarenessContext,
+};
+use windows::Win32::UI::WindowsAndMessaging::{
+    DispatchMessageW, GetMessageW, MSG, TranslateMessage,
+};
 use windows::core::PCWSTR;
 
 use crate::configure;
+use crate::desktop;
 use crate::host_window::{self, Shared, Slot};
 use crate::paths;
 
-/// Recorrido inicial a pantalla completa; vive mientras corre el bucle.
+/// Lo que tardan las ventanas en terminar de minimizarse.
+const WINDOWS_LEAVE: Duration = Duration::from_millis(700);
+
+/// Recorrido inicial a pantalla completa.
 pub struct OnboardingViewer {
     shared: Shared,
 }
 
 impl OnboardingViewer {
-    /// Visor aún sin ventana; `open` la crea.
+    /// Visor aún sin ventana; `run` la crea.
     pub fn new() -> Self {
         Self {
             shared: Rc::new(RefCell::new(Slot::empty())),
@@ -45,11 +56,7 @@ impl Drop for OnboardingViewer {
 }
 
 impl OnboardingWindow for OnboardingViewer {
-    fn take_choices(&mut self) -> Option<String> {
-        self.shared.try_borrow_mut().ok()?.message.take()
-    }
-
-    fn open(&mut self, pages: &Path) -> Result<(), ContractError> {
+    fn run(&mut self, pages: &Path) -> Result<Option<String>, ContractError> {
         if !pages.join("index.html").is_file() {
             return Err(ContractError::NotFound);
         }
@@ -58,21 +65,54 @@ impl OnboardingWindow for OnboardingViewer {
                 "no se encontró la carpeta local de datos".to_owned(),
             ));
         };
-        if std::fs::create_dir_all(&data_dir).is_err() {
-            return Err(ContractError::Failed(
-                "no se pudo preparar la carpeta local de datos".to_owned(),
-            ));
-        }
-        // El hilo ya es STA; si otro lo inició antes, se ignora el aviso.
-        // SAFETY: solo declara el modelo de hilos, sin desiniciar después.
+        let capture_dir = data_dir.join("captura");
+        std::fs::create_dir_all(&capture_dir).map_err(|_| {
+            ContractError::Failed("no se pudo preparar la carpeta local de datos".to_owned())
+        })?;
+        // SAFETY: solo declara el DPI y el modelo de hilos del proceso; si ya
+        // estaban declarados, el aviso se ignora.
         unsafe {
+            let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
         }
-        host_window::create_window(&self.shared).map_err(|error| {
+        // Aún no hay nada de Dokka en marcha: esperar aquí no congela nada.
+        desktop::minimize_open_windows();
+        std::thread::sleep(WINDOWS_LEAVE);
+        let capture = capture_dir.join("pantalla.bmp");
+        desktop::capture_screen(&capture).map_err(ContractError::Failed)?;
+        let opened = host_window::create_window(&self.shared).map_err(|error| {
             ContractError::Failed(format!("no se pudo abrir la ventana: {error}"))
-        })?;
-        start_environment(&self.shared, pages.to_path_buf(), data_dir);
-        Ok(())
+        });
+        if opened.is_ok() {
+            start_environment(&self.shared, pages.to_path_buf(), data_dir);
+            wait_until_closed(&self.shared);
+        }
+        // La foto de la pantalla no se queda guardada.
+        let _ = std::fs::remove_file(&capture);
+        opened?;
+        Ok(self
+            .shared
+            .try_borrow_mut()
+            .ok()
+            .and_then(|mut slot| slot.choices.take()))
+    }
+}
+
+/// Atiende los mensajes hasta que la ventana desaparezca.
+fn wait_until_closed(shared: &Shared) {
+    let mut message = MSG::default();
+    while shared
+        .try_borrow()
+        .is_ok_and(|slot| !slot.hwnd.is_invalid())
+    {
+        // SAFETY: `message` es escribible y se despacha recién rellenado.
+        unsafe {
+            if GetMessageW(&mut message, None, 0, 0).0 <= 0 {
+                return;
+            }
+            let _ = TranslateMessage(&message);
+            DispatchMessageW(&message);
+        }
     }
 }
 
