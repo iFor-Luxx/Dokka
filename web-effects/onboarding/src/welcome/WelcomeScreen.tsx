@@ -27,6 +27,11 @@ const TIPS = [
  */
 export function WelcomeScreen() {
   const [open, setOpen] = useState(true);
+  // Dentro de Dokka esto cierra la ventana; en el navegador solo se va el cuadro.
+  const finish = () => {
+    setOpen(false);
+    window.close();
+  };
 
   return (
     <main className="relative grid h-full place-items-center overflow-hidden text-ink">
@@ -48,7 +53,7 @@ export function WelcomeScreen() {
             {/* Botón de cerrar de ventana de Mac. */}
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={finish}
               aria-label="Cerrar"
               className="size-3 cursor-pointer rounded-full bg-window-close"
             />
@@ -71,7 +76,7 @@ export function WelcomeScreen() {
 
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={finish}
               className="h-9 cursor-pointer self-center rounded-full bg-accent px-10 text-[14px] font-semibold text-white"
             >
               Empezar

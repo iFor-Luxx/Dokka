@@ -1,16 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { BLUR_PIXELS } from '../hola/timeline';
 import { Desktop } from './Desktop';
 import { type Effect, EFFECTS, Reveal } from './Reveal';
 
+/** Lo que dura la aparición, más un respiro antes de la bienvenida. */
+const STAY_MS = 3800;
+
 /**
  * Último paso: la tarjeta desaparece y aparece el escritorio, partiendo del
  * mismo fondo difuminado de las pantallas anteriores.
  */
-export function DesktopScreen() {
+export function DesktopScreen({ onDone }: { onDone: () => void }) {
   const [effect, setEffect] = useState<Effect>('focus');
   const [play, setPlay] = useState(0);
+
+  // Al probar otro efecto la espera vuelve a empezar.
+  useEffect(() => {
+    const timer = setTimeout(onDone, STAY_MS);
+    return () => clearTimeout(timer);
+  }, [play, onDone]);
 
   return (
     <main className="relative h-full overflow-hidden">

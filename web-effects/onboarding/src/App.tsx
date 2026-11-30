@@ -27,14 +27,17 @@ export function App() {
     setStep(next);
     setRun((current) => current + 1);
   };
-  // Estable para no reiniciar la espera de la pantalla 9.
-  const showDesktop = useCallback(() => {
-    history.replaceState(null, '', SCREENS[9]);
-    setStep(9);
+  // Estables para no reiniciar las esperas de las pantallas que avanzan solas.
+  const jump = useCallback((next: number) => {
+    history.replaceState(null, '', SCREENS[next]);
+    setStep(next);
   }, []);
+  const showLanguage = useCallback(() => jump(1), [jump]);
+  const showDesktop = useCallback(() => jump(9), [jump]);
+  const showWelcome = useCallback(() => jump(10), [jump]);
   return (
     <>
-      {step === 0 && <Hello key={run} />}
+      {step === 0 && <Hello key={run} onContinue={showLanguage} />}
       {step === 1 && <LanguageScreen key={run} onContinue={() => show(2)} />}
       {step === 2 && <PermissionScreen key={run} onBack={() => show(1)} onContinue={() => show(3)} />}
       {step === 3 && <DockScreen key={run} onBack={() => show(2)} onContinue={() => show(4)} />}
@@ -43,9 +46,9 @@ export function App() {
       {step === 6 && <AssistantScreen key={run} onBack={() => show(5)} onContinue={() => show(7)} />}
       {step === 7 && <PrivacyScreen key={run} onBack={() => show(6)} onContinue={() => show(8)} />}
       {step === 8 && <SettingUpScreen key={run} onDone={showDesktop} />}
-      {step === 9 && <DesktopScreen key={run} />}
+      {step === 9 && <DesktopScreen key={run} onDone={showWelcome} />}
       {step === 10 && <WelcomeScreen key={run} />}
-      {/* Controles solo de desarrollo: aún no está decidido cómo se avanza. */}
+      {/* Atajos solo de desarrollo para saltar a cualquier pantalla. */}
       {import.meta.env.DEV && (
         <div className="fixed right-4 bottom-4 flex gap-2">
           {NAMES.map((name, index) => (

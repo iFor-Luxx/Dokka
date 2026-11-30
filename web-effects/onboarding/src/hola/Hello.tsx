@@ -8,7 +8,7 @@ import { BLUR_DELAY, BLUR_PIXELS, BLUR_SECONDS, FONT_FAMILY, GREETINGS, WINDOWS_
  * Primera pantalla: las ventanas se retiran, el escritorio se difumina poco a
  * poco y, ya difuminado, aparecen los saludos. Solo muestra; no toca Windows.
  */
-export function Hello() {
+export function Hello({ onContinue }: { onContinue: () => void }) {
   const still = useReducedMotion() ?? false;
   const [ready, setReady] = useState(false);
 
@@ -23,6 +23,21 @@ export function Hello() {
       alive = false;
     };
   }, [still]);
+
+  // Con los saludos ya en pantalla, un clic o cualquier tecla pasa al siguiente.
+  useEffect(() => {
+    if (!ready) return;
+    // Los botones de prueba no cuentan como clic para avanzar.
+    const next = (event: Event) => {
+      if (!(event.target as Element).closest('button')) onContinue();
+    };
+    window.addEventListener('click', next);
+    window.addEventListener('keydown', next);
+    return () => {
+      window.removeEventListener('click', next);
+      window.removeEventListener('keydown', next);
+    };
+  }, [ready, onContinue]);
 
   const blurred = { filter: `blur(${BLUR_PIXELS}px)`, scale: 1.08 };
 
