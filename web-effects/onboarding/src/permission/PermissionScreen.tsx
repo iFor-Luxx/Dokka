@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { SetupScreen } from '../setup/SetupScreen';
+import { Switch } from '../setup/Switch';
 
 const SHIELD = 'M12 3l7 2.8v5.4c0 4.6-2.8 7.9-7 9.8-4.2-1.9-7-5.2-7-9.8V5.8L12 3ZM8.8 12.2l2.3 2.3 4.3-4.6';
 
@@ -22,18 +23,9 @@ export function PermissionScreen({ onBack, onContinue }: Props) {
       onBack={onBack}
       onContinue={onContinue}
     >
-      <button
-        type="button"
-        role="switch"
-        aria-checked={admin}
-        onClick={() => setAdmin(!admin)}
-        className="group flex h-14 cursor-pointer items-center justify-between rounded-[16px] bg-group px-4"
-      >
-        Abrir Dokka como administrador
-        <span className="flex h-6 w-11 rounded-full bg-switch-off p-0.5 transition-colors group-aria-checked:bg-switch-on">
-          <span className="size-5 rounded-full bg-white shadow-chip transition-transform group-aria-checked:translate-x-5" />
-        </span>
-      </button>
+      <div className="rounded-[16px] bg-group px-1.5">
+        <Switch label="Abrir Dokka como administrador" on={admin} onToggle={() => setAdmin(!admin)} />
+      </div>
       <p className="px-4 text-[13px] leading-5 text-ink-soft">
         Las apps que abras desde Dokka no reciben este permiso. Puedes quitarlo cuando quieras.
       </p>

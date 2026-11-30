@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { SetupScreen } from '../setup/SetupScreen';
-import { Segmented } from './Segmented';
+import { Segmented } from '../setup/Segmented';
 
 const LANGUAGES = ['Español', 'English', 'Português'];
 const GLOBE =

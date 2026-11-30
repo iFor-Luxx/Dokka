@@ -2,14 +2,15 @@ import '@fontsource/borel/400.css';
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import { DockScreen } from './dock/DockScreen';
 import { Hello } from './hola/Hello';
 import { LanguageScreen } from './language/LanguageScreen';
 import { PermissionScreen } from './permission/PermissionScreen';
 import './theme.css';
 
-// En el orden del recorrido; la dirección (#idioma, #permiso) recuerda cuál se ve.
-const SCREENS = ['', '#idioma', '#permiso'];
-const NAMES = ['1 · Hola', '2 · Idioma', '3 · Permiso'];
+// En el orden del recorrido; la dirección (#idioma, #permiso, #dock) recuerda cuál se ve.
+const SCREENS = ['', '#idioma', '#permiso', '#dock'];
+const NAMES = ['1 · Hola', '2 · Idioma', '3 · Permiso', '4 · Dock'];
 
 const CHIP = 'cursor-pointer rounded-full bg-replay px-3.5 py-2 text-[13px] text-white';
 
@@ -26,7 +27,8 @@ function App() {
     <>
       {step === 0 && <Hello key={run} />}
       {step === 1 && <LanguageScreen key={run} onContinue={() => show(2)} />}
-      {step === 2 && <PermissionScreen key={run} onBack={() => show(1)} onContinue={() => {}} />}
+      {step === 2 && <PermissionScreen key={run} onBack={() => show(1)} onContinue={() => show(3)} />}
+      {step === 3 && <DockScreen key={run} onBack={() => show(2)} onContinue={() => {}} />}
       {/* Controles solo de desarrollo: aún no está decidido cómo se avanza. */}
       {import.meta.env.DEV && (
         <div className="fixed right-4 bottom-4 flex gap-2">
