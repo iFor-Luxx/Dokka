@@ -25,6 +25,7 @@ mod menubar_network;
 mod menubar_search;
 mod menubar_volume;
 mod onboarding;
+mod onboarding_pages;
 mod perform_click;
 mod pinned_apps;
 mod preview_actions;
@@ -58,9 +59,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     set_taskbar_visible(true);
     // El recorrido va antes de crear nada: así Dokka no sale en su fondo y al
     // cerrarlo arranca con su entrada y lo elegido.
-    if std::env::args().any(|arg| arg == "--onboarding") {
-        crate::onboarding::run_onboarding();
-    }
+    crate::onboarding::run_onboarding_if_needed();
     // La ventana se crea primero: declara el modo de DPI de todo el proceso.
     let mut surface = Surface::create(SurfaceOptions {
         width: 0.0,

@@ -1,13 +1,17 @@
-//! Recorrido inicial con `--onboarding`, antes de que Dokka dibuje nada.
+//! Recorrido inicial (la primera vez, o con `--onboarding`), antes de que
+//! Dokka dibuje nada.
 use std::path::PathBuf;
 
-use dokka_config::{PreferencesFile, apply_preference_lines};
+use dokka_config::{OnboardingMarker, PreferencesFile, apply_preference_lines};
 use dokka_contracts::{ContractError, OnboardingWindow, PreferencesStore};
 use dokka_win_control::set_taskbar_visible;
 use dokka_win_webview::OnboardingViewer;
 
-/// Carpeta con las páginas: `onboarding` junto al ejecutable.
+/// Carpeta con las páginas: las que lleva el ejecutable o `onboarding` a su lado.
 fn pages_dir() -> Option<PathBuf> {
+    if let Some(folder) = crate::onboarding_pages::extract_pages() {
+        return Some(folder);
+    }
     if let Ok(exe) = std::env::current_exe()
         && let Some(dir) = exe.parent()
     {
@@ -33,9 +37,18 @@ fn debug_pages_dir() -> Option<PathBuf> {
     None
 }
 
+/// Muestra el recorrido si es la primera vez o se pide con `--onboarding`.
+pub(crate) fn run_onboarding_if_needed() {
+    let marker = OnboardingMarker::in_user_folder().ok();
+    let asked = std::env::args().any(|arg| arg == "--onboarding");
+    if asked || marker.as_ref().is_some_and(OnboardingMarker::is_first_run) {
+        run_onboarding(marker.as_ref());
+    }
+}
+
 /// Muestra el recorrido y espera hasta la bienvenida; lo elegido queda guardado
 /// para que el arranque normal lo lea mientras ella sigue en pantalla. Un fallo se avisa y Dokka sigue.
-pub(crate) fn run_onboarding() {
+fn run_onboarding(marker: Option<&OnboardingMarker>) {
     let Some(pages) = pages_dir() else {
         eprintln!("Dokka no pudo mostrar el recorrido: no se encontró la carpeta onboarding");
         return;
@@ -45,6 +58,13 @@ pub(crate) fn run_onboarding() {
     set_taskbar_visible(false);
     let shown = OnboardingViewer::new().run(&pages);
     set_taskbar_visible(true);
+    // Si no se pudo mostrar, queda pendiente para el próximo arranque.
+    if shown.is_ok()
+        && let Some(marker) = marker
+        && let Err(error) = marker.mark_shown()
+    {
+        eprintln!("Dokka no pudo recordar que ya mostró el recorrido: {error}");
+    }
     match shown {
         Ok(Some(choices)) => {
             if let Err(error) = save(&choices) {

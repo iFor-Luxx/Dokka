@@ -10,6 +10,18 @@ function Fail($message) {
     exit 1
 }
 
+# Las páginas del recorrido se compilan y viajan dentro de dokka-shell.
+$web = Join-Path $root 'web-effects\onboarding'
+Push-Location $web
+bun install --frozen-lockfile
+if ($LASTEXITCODE -eq 0) { bun run build }
+$webResult = $LASTEXITCODE
+Pop-Location
+if ($webResult -ne 0) {
+    Fail "No se pudo compilar el recorrido."
+}
+$env:DOKKA_ONBOARDING = Join-Path $web 'dist'
+
 try {
     cargo build --release -p dokka-shell
 } catch {
