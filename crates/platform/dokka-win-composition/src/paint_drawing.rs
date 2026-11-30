@@ -14,7 +14,9 @@ use crate::paint_surface::paint_surface;
 
 /// Píxeles mínimos del mapa de un dibujo: los iconos grandes del dock,
 /// que la lupa escala por GPU sin repintar, nunca bajan de aquí.
-pub(crate) const MIN_DRAWING_PIXELS: u32 = 128;
+/// También cubre la entrada (capas nacidas diminutas que crecen al
+/// tamaño completo) y la lupa a 200 % de DPI sin perder nitidez.
+pub(crate) const MIN_DRAWING_PIXELS: u32 = 256;
 
 /// Sobremuestreo sobre el tamaño en pantalla, como los textos.
 pub(crate) const DRAWING_OVERSAMPLE: f32 = 2.0;

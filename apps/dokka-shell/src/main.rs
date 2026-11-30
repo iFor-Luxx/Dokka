@@ -105,6 +105,15 @@ fn main() -> Result<(), Box<dyn Error>> {
     crate::menubar::refresh_clock(&mut session);
     session.resize(&mut surface)?;
     crate::session_render::render(&mut session, &mut surface)?;
+    // La barra baja desde fuera del borde con Composition; si falla,
+    // aparece directamente en su sitio y el resto sigue.
+    if let Err(error) = session.renderer.start_menubar_entrance(
+        dokka_theme::menubar::HEIGHT,
+        dokka_theme::entrance::MENUBAR_DELAY_SECONDS,
+        dokka_theme::entrance::MENUBAR_DURATION_SECONDS,
+    ) {
+        eprintln!("Dokka no pudo animar la entrada de la barra: {error}");
+    }
 
     println!("Dokka en marcha. Para cerrarlo: Ctrl+C en esta terminal.");
     let result = surface.run(WINDOWS_CHANGED_MESSAGE, |surface, event| {

@@ -144,6 +144,26 @@ impl SceneRenderer {
         Ok(())
     }
 
+    /// Baja la barra desde fuera del borde superior con una animación de
+    /// Composition sobre el `Offset` de su raíz. No repinta por fotograma;
+    /// si falla, la barra aparece directamente en su sitio.
+    /// `travel` va en unidades lógicas (se pasa a píxeles con la escala).
+    pub fn start_menubar_entrance(
+        &self,
+        travel: f32,
+        delay_seconds: f32,
+        duration_seconds: f32,
+    ) -> std::result::Result<(), CompositionError> {
+        let scale = self.painter.scale();
+        Ok(crate::menubar_entrance::start(
+            &self.compositor,
+            &self.menubar.root,
+            travel.max(0.0) * scale.max(1.0),
+            delay_seconds,
+            duration_seconds,
+        )?)
+    }
+
     /// Lanza la salida del centro por piezas sobre sus capas actuales.
     /// Falla si no hay panel: el shell cierra sin animación.
     pub fn start_control_dismiss(

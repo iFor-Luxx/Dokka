@@ -35,6 +35,15 @@ impl Dock {
     /// Con una app ocupando, la zona visible se alarga hasta el borde para
     /// que el cursor suba desde la línea sin salirse.
     pub fn active_area(&self, apps: &[DockApp]) -> Rect {
+        // En la entrada el dock aún no se ve ni recibe el ratón.
+        if self.entrance.is_animating() {
+            return Rect {
+                x: 0.0,
+                y: 0.0,
+                width: 0.0,
+                height: 0.0,
+            };
+        }
         if self.hide.is_hidden() {
             let size = self.surface_size(apps);
             return home_touch(size, position_or_bottom(self));
