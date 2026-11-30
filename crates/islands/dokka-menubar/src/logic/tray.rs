@@ -57,8 +57,10 @@ impl TrayKind {
         match self {
             Self::Language => measures::LANG_WIDTH,
             Self::ControlCenter => measures::CONTROL_CELL,
-            // Con porcentaje se reserva el ancho de un código de idioma.
-            Self::Battery if bar_style == BatteryBarStyle::IconAndPercent => measures::LANG_WIDTH,
+            // Con porcentaje se reserva su celda ancha; solo icono usa la normal.
+            Self::Battery if bar_style == BatteryBarStyle::IconAndPercent => {
+                measures::BATTERY_PERCENT_CELL
+            }
             _ => measures::CELL,
         }
     }
@@ -168,6 +170,15 @@ impl crate::Menubar {
                 height: 0.0,
             };
         };
+        // La batería abarca casi toda su celda en los dos estilos.
+        if kind == TrayKind::Battery {
+            return Rect {
+                x: area.x + measures::BATTERY_HOVER_MARGIN,
+                y: (menubar::HEIGHT - measures::ICON_SIDE) / 2.0 - measures::HOVER_PADDING,
+                width: area.width - measures::BATTERY_HOVER_MARGIN * 2.0,
+                height: measures::ICON_SIDE + measures::HOVER_PADDING * 2.0,
+            };
+        }
         Rect {
             x: area.x + (area.width - measures::ICON_SIDE) / 2.0 - measures::HOVER_PADDING,
             y: (menubar::HEIGHT - measures::ICON_SIDE) / 2.0 - measures::HOVER_PADDING,

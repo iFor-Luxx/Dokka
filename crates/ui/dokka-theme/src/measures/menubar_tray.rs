@@ -27,9 +27,14 @@ pub const LANG_BOX_HEIGHT: f32 = 17.0;
 pub const LANG_BOX_RADIUS: f32 = 4.0;
 pub const LANG_TEXT_SIZE: f32 = 11.0;
 /// Batería con porcentaje: aire a la izquierda del icono y entre el icono
-/// y el texto "NN %", dentro del ancho de idioma.
+/// y el texto "NN %", dentro de su celda ancha.
 pub const BATTERY_ICON_INSET: f32 = 4.0;
-pub const BATTERY_PERCENT_GAP: f32 = 4.0;
+pub const BATTERY_PERCENT_GAP: f32 = 2.0;
+/// Lado del icono de batería de la barra, mayor y más nítido que el resto.
+/// Celda ancha con porcentaje y margen lateral del resaltado en cápsula.
+pub const BATTERY_ICON_SIDE: f32 = 26.0;
+pub const BATTERY_PERCENT_CELL: f32 = 68.0;
+pub const BATTERY_HOVER_MARGIN: f32 = 1.0;
 /// Interruptores apilados del centro de control: tamaño y centro de cada uno
 /// en el lienzo de 100.
 pub const TOGGLE_GLYPH_SIZE: f32 = 82.0;
