@@ -45,6 +45,7 @@ dokka-win-system = { path = "crates/platform/dokka-win-system" }
 dokka-win-text = { path = "crates/platform/dokka-win-text" }
 dokka-win-tracking = { path = "crates/platform/dokka-win-tracking" }
 dokka-win-tray = { path = "crates/platform/dokka-win-tray" }
+dokka-win-webview = { path = "crates/platform/dokka-win-webview" }
 lucide-icons = { version = "1.81", default-features = false }
 windows = "0.62"
 windows-collections = "0.3"

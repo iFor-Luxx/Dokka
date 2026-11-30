@@ -24,6 +24,7 @@ mod menubar_music;
 mod menubar_network;
 mod menubar_search;
 mod menubar_volume;
+mod onboarding;
 mod perform_click;
 mod pinned_apps;
 mod preview_actions;
@@ -116,6 +117,13 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
 
     println!("Dokka en marcha. Para cerrarlo: Ctrl+C en esta terminal.");
+    // Con `--onboarding` se suma la ventana del recorrido; sin él no se crea nada.
+    // Vive hasta después del bucle para que los avisos la encuentren.
+    let _onboarding = if std::env::args().any(|arg| arg == "--onboarding") {
+        crate::onboarding::open_onboarding()
+    } else {
+        None
+    };
     let result = surface.run(WINDOWS_CHANGED_MESSAGE, |surface, event| {
         if let Err(error) = handle_event(&mut session, surface, event) {
             eprintln!("Dokka no pudo atender un evento: {error}");
