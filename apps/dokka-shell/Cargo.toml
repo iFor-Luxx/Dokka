@@ -30,6 +30,7 @@ dokka-win-surface.workspace = true
 dokka-win-system.workspace = true
 dokka-win-tracking.workspace = true
 dokka-win-tray.workspace = true
+dokka-win-webview.workspace = true
 
 [lints]
 workspace = true

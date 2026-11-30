@@ -41,3 +41,8 @@ acceso denegado u otro motivo). Lo cumple `dokka-win-install`.
 (`can_uninstall` dice si está instalado; `open_uninstaller` abre
 `Desinstalar.exe --uninstall` en su hilo, sin cerrar Dokka). Lo cumple
 `InstalledDokka` en `dokka-win-install`.
+
+`OnboardingWindow` muestra el recorrido inicial a pantalla completa
+(`open` sirve la carpeta de páginas y vuelve sin esperar; la ventana se
+cierra sola y no cierra Dokka). Lo cumple `OnboardingViewer` en
+`dokka-win-webview`.
