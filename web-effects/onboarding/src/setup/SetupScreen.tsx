@@ -17,6 +17,9 @@ type Props = {
   wide?: boolean;
   onBack?: () => void;
   onContinue?: () => void;
+  continueLabel?: string;
+  /** Falso mientras falte algo por rellenar. */
+  canContinue?: boolean;
 };
 
 const STEPS = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -25,7 +28,7 @@ const STEPS = [1, 2, 3, 4, 5, 6, 7, 8];
  * Ventana común de los pasos: escritorio difuminado y tarjeta blanca apaisada
  * de esquinas 26, con icono y título arriba y los controles en el pie.
  */
-export function SetupScreen({ step, title, subtitle, icon, art, children, wide, onBack, onContinue }: Props) {
+export function SetupScreen({ step, title, subtitle, icon, art, children, wide, onBack, onContinue, continueLabel = 'Continuar', canContinue = true }: Props) {
   return (
     <main className="relative grid h-full place-items-center text-[15px] text-ink">
       <img
@@ -76,9 +79,10 @@ export function SetupScreen({ step, title, subtitle, icon, art, children, wide, 
           <button
             type="button"
             onClick={onContinue}
-            className="col-start-3 row-start-1 h-9 cursor-pointer justify-self-end rounded-full bg-accent px-6 text-[14px] font-semibold text-white"
+            disabled={!canContinue}
+            className="col-start-3 row-start-1 h-9 cursor-pointer justify-self-end rounded-full bg-accent px-6 text-[14px] font-semibold text-white disabled:cursor-default disabled:opacity-40"
           >
-            Continuar
+            {continueLabel}
           </button>
         </footer>
       </motion.section>

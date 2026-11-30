@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 import { SetupScreen } from '../setup/SetupScreen';
 import { Switch } from '../setup/Switch';
+import { ConfigureScreen } from './ConfigureScreen';
 import { Orb } from './Orb';
 
 const REQUESTS = ['Abre Música', 'Pon el volumen al 40 %', '¿Cuánta batería le queda a mi mouse?', 'Muestra el calendario'];
@@ -16,12 +17,18 @@ type Props = { onBack: () => void; onContinue: () => void };
 export function AssistantScreen({ onBack, onContinue }: Props) {
   const [enabled, setEnabled] = useState(true);
   const [request, setRequest] = useState(0);
+  const [configuring, setConfiguring] = useState(false);
 
   useEffect(() => {
     if (!enabled) return;
     const timer = setInterval(() => setRequest((current) => (current + 1) % REQUESTS.length), 2600);
     return () => clearInterval(timer);
   }, [enabled]);
+
+  // Pantalla propia dentro de este paso; al volver, el interruptor sigue como estaba.
+  if (configuring) {
+    return <ConfigureScreen onBack={() => setConfiguring(false)} onSave={() => setConfiguring(false)} />;
+  }
 
   return (
     <SetupScreen
@@ -55,7 +62,7 @@ export function AssistantScreen({ onBack, onContinue }: Props) {
       <p className="m-0 mt-5 text-center text-[11px] leading-4 text-balance text-ink-soft">
         Dokka no guarda ni recibe tus conversaciones, tu voz ni tus datos. La inteligencia artificial es la tuya: lo que
         le pidas se envía únicamente al servicio que tú configures y se rige por sus condiciones de privacidad.{' '}
-        <button type="button" className="cursor-pointer text-link hover:underline">
+        <button type="button" onClick={() => setConfiguring(true)} className="cursor-pointer text-link hover:underline">
           Configurar IA…
         </button>
       </p>
