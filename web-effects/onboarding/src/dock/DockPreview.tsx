@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 export type DockPosition = 'left' | 'bottom' | 'right';
 
-const APPS = [
+export const APPS = [
   { name: 'Archivos', color: 'bg-tile-files', path: 'M3 7h6l2 2h10v10H3z' },
   { name: 'Navegador', color: 'bg-tile-web', path: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18' },
   { name: 'Correo', color: 'bg-tile-mail', path: 'M3 6h18v12H3zM3 7l9 7 9-7' },

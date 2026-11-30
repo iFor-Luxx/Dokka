@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 
 import { AccessibilityScreen } from './accessibility/AccessibilityScreen';
 import { AssistantScreen } from './assistant/AssistantScreen';
+import { DesktopScreen } from './desktop/DesktopScreen';
 import { DockScreen } from './dock/DockScreen';
 import { Hello } from './hola/Hello';
 import { LanguageScreen } from './language/LanguageScreen';
@@ -10,15 +11,13 @@ import { PermissionScreen } from './permission/PermissionScreen';
 import { PrivacyScreen } from './privacy/PrivacyScreen';
 import { SettingUpScreen } from './setting-up/SettingUpScreen';
 
-// En el orden del recorrido; la dirección (#idioma, #permiso, #dock, #barra, #accesibilidad, #dokka, #privacidad, #configurando) recuerda cuál se ve.
-const SCREENS = ['', '#idioma', '#permiso', '#dock', '#barra', '#accesibilidad', '#dokka', '#privacidad', '#configurando'];
-const NAMES = ['1 · Hola', '2 · Idioma', '3 · Permiso', '4 · Dock', '5 · Barra', '6 · Accesibilidad', '7 · Dokka', '8 · Privacidad', '9 · Configurando'];
+// En el orden del recorrido; la dirección (#idioma, #permiso, #dock, #barra, #accesibilidad, #dokka, #privacidad, #configurando, #escritorio) recuerda cuál se ve.
+const SCREENS = ['', '#idioma', '#permiso', '#dock', '#barra', '#accesibilidad', '#dokka', '#privacidad', '#configurando', '#escritorio'];
+const NAMES = ['1 · Hola', '2 · Idioma', '3 · Permiso', '4 · Dock', '5 · Barra', '6 · Accesibilidad', '7 · Dokka', '8 · Privacidad', '9 · Configurando', '10 · Escritorio'];
 
 const CHIP = 'cursor-pointer rounded-full bg-replay px-3.5 py-2 text-[13px] text-white';
 
 export function App() {
-  // La pantalla 10 aún no existe; debe ser estable para no reiniciar la espera.
-  const noNextYet = useCallback(() => {}, []);
   // Cambiar la clave vuelve a empezar la secuencia desde el principio.
   const [run, setRun] = useState(0);
   const [step, setStep] = useState(() => Math.max(0, SCREENS.indexOf(location.hash)));
@@ -27,6 +26,11 @@ export function App() {
     setStep(next);
     setRun((current) => current + 1);
   };
+  // Estable para no reiniciar la espera de la pantalla 9.
+  const showDesktop = useCallback(() => {
+    history.replaceState(null, '', SCREENS[9]);
+    setStep(9);
+  }, []);
   return (
     <>
       {step === 0 && <Hello key={run} />}
@@ -37,7 +41,8 @@ export function App() {
       {step === 5 && <AccessibilityScreen key={run} onBack={() => show(4)} onContinue={() => show(6)} />}
       {step === 6 && <AssistantScreen key={run} onBack={() => show(5)} onContinue={() => show(7)} />}
       {step === 7 && <PrivacyScreen key={run} onBack={() => show(6)} onContinue={() => show(8)} />}
-      {step === 8 && <SettingUpScreen key={run} onDone={noNextYet} />}
+      {step === 8 && <SettingUpScreen key={run} onDone={showDesktop} />}
+      {step === 9 && <DesktopScreen key={run} />}
       {/* Controles solo de desarrollo: aún no está decidido cómo se avanza. */}
       {import.meta.env.DEV && (
         <div className="fixed right-4 bottom-4 flex gap-2">
