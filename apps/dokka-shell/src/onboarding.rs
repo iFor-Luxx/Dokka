@@ -3,6 +3,7 @@ use std::path::PathBuf;
 
 use dokka_config::{PreferencesFile, apply_preference_lines};
 use dokka_contracts::{ContractError, OnboardingWindow, PreferencesStore};
+use dokka_win_control::set_taskbar_visible;
 use dokka_win_webview::OnboardingViewer;
 
 /// Carpeta con las páginas: `onboarding` junto al ejecutable.
@@ -39,7 +40,12 @@ pub(crate) fn run_onboarding() {
         eprintln!("Dokka no pudo mostrar el recorrido: no se encontró la carpeta onboarding");
         return;
     };
-    match OnboardingViewer::new().run(&pages) {
+    // La barra de Windows se aparta mientras dura el recorrido y vuelve siempre;
+    // después el arranque normal aplica el modo guardado.
+    set_taskbar_visible(false);
+    let shown = OnboardingViewer::new().run(&pages);
+    set_taskbar_visible(true);
+    match shown {
         Ok(Some(choices)) => {
             if let Err(error) = save(&choices) {
                 eprintln!("Dokka no pudo guardar lo elegido: {error}");
