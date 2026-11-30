@@ -49,19 +49,33 @@ pub(crate) fn enumerate() -> Vec<Device> {
         _ => return out,
     };
     let mut index = 0u32;
+    let mut interfaces = 0u32;
+    let mut with_path = 0u32;
     loop {
-        if push_next(set, &guid, index, &mut out) {
+        if push_next(set, &guid, index, &mut out, &mut interfaces, &mut with_path) {
             break;
         }
         index = index.wrapping_add(1);
     }
     // SAFETY: la lista la creó este hilo y ya no se usa.
     let _ = unsafe { SetupDiDestroyDeviceInfoList(set) };
+    if interfaces > 0 && with_path == 0 {
+        eprintln!(
+            "dokka-win-battery: hay {interfaces} interfaces HID pero no se leyó ninguna ruta"
+        );
+    }
     out
 }
 
 /// Lee la interfaz `index`; `true` cuando ya no hay más.
-fn push_next(set: HDEVINFO, guid: &GUID, index: u32, out: &mut Vec<Device>) -> bool {
+fn push_next(
+    set: HDEVINFO,
+    guid: &GUID,
+    index: u32,
+    out: &mut Vec<Device>,
+    interfaces: &mut u32,
+    with_path: &mut u32,
+) -> bool {
     let mut data = SP_DEVICE_INTERFACE_DATA {
         cbSize: size_of::<SP_DEVICE_INTERFACE_DATA>() as u32,
         ..Default::default()
@@ -71,7 +85,12 @@ fn push_next(set: HDEVINFO, guid: &GUID, index: u32, out: &mut Vec<Device>) -> b
     if next.is_err() {
         return true;
     }
-    if let Some(device) = detail(set, &data).and_then(|path| describe(&path)) {
+    *interfaces = interfaces.saturating_add(1);
+    let Some(path) = detail(set, &data) else {
+        return false;
+    };
+    *with_path = with_path.saturating_add(1);
+    if let Some(device) = describe(&path) {
         out.push(device);
     }
     false
@@ -89,8 +108,14 @@ fn detail(set: HDEVINFO, data: &SP_DEVICE_INTERFACE_DATA) -> Option<String> {
     let offset = std::mem::offset_of!(SP_DEVICE_INTERFACE_DETAIL_DATA_W, DevicePath);
     let mut raw = vec![0u32; needed.div_ceil(4) as usize];
     let detail = raw.as_mut_ptr().cast::<SP_DEVICE_INTERFACE_DETAIL_DATA_W>();
-    // SAFETY: `raw` tiene `needed` bytes alineados a 4; solo se escribe `cbSize`.
-    unsafe { std::ptr::addr_of_mut!((*detail).cbSize).write(offset as u32) };
+    // Windows en 64 bits exige en `cbSize` el tamaño de la parte fija (8),
+    // no el desplazamiento de la ruta (4); si no, falla con error 1784.
+    // SAFETY: `raw` tiene `needed` bytes alineados a 4; solo se escribe
+    // `cbSize` con el tamaño fijo que exige Windows.
+    unsafe {
+        std::ptr::addr_of_mut!((*detail).cbSize)
+            .write(size_of::<SP_DEVICE_INTERFACE_DETAIL_DATA_W>() as u32)
+    };
     // SAFETY: el buffer mide `needed` bytes como pide la llamada anterior.
     let got =
         unsafe { SetupDiGetDeviceInterfaceDetailW(set, data, Some(detail), needed, None, None) };
