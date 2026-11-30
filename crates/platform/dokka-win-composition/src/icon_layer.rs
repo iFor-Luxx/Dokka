@@ -22,9 +22,14 @@ impl IconLayer {
         parent: &ContainerVisual,
         icon: &Icon,
     ) -> Result<Self> {
+        // La base nunca baja de 1: un icono de la entrada nace diminuto
+        // (o de tamaño 0) y debe pintarse a tamaño completo para no salir
+        // borroso al crecer ni dividir por cero. El tamaño del visual es
+        // la base, así lo mostrado (base × escala) coincide con el hueco.
+        let base_side = icon.side.max(1.0);
         let size = Vector2 {
-            X: icon.side,
-            Y: icon.side,
+            X: base_side,
+            Y: base_side,
         };
         let (visual, sprite): (Visual, _) = match &icon.image {
             Some(image) => {
@@ -41,7 +46,7 @@ impl IconLayer {
             visual,
             sprite,
             image: icon.image.clone(),
-            base_side: icon.side,
+            base_side,
         })
     }
 

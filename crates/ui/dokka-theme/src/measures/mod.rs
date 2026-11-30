@@ -5,6 +5,7 @@ pub mod battery_panel;
 pub mod control_center;
 pub mod control_gallery;
 pub mod dock;
+pub mod entrance;
 pub mod gradual_blur;
 pub mod installer;
 pub mod launchpad;

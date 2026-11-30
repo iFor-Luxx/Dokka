@@ -8,11 +8,14 @@ use dokka_scene::{Bitmap, Divider, Dot, Icon, IconImage, Panel, Rect, Scene};
 use super::dock_style as style;
 use super::minimized_window::minimized_window;
 use crate::Dock;
-use crate::logic::{Entry, home_line, hovered_label, place_dock};
+use crate::logic::{Entry, home_line, hovered_label, is_vertical, place_dock};
 
 impl Dock {
     /// Escena actual. Una app sin imagen muestra un cuadro neutro.
     /// Escondido con línea solo dibuja la cápsula al borde.
+    /// Al arrancar, el fondo crece desde una pieza corta y cada icono
+    /// crece desde su centro en su posición final; lo que aún queda
+    /// fuera del fondo (separador y puntos) no se dibuja.
     pub fn scene(
         &self,
         apps: &[DockApp],
@@ -23,31 +26,43 @@ impl Dock {
             return self.line_scene(apps);
         }
         let placement = place_dock(self, apps);
-        let mut icons = Vec::with_capacity(placement.slots.len());
+        let count = placement.slots.len();
+        // Fondo actual de la entrada: pieza corta que se extiende.
+        let bar = self.entrance_bar(placement.bar);
+        let mut icons = Vec::with_capacity(count);
         let mut thumbnails = Vec::new();
-        for &(entry, slot) in &placement.slots {
+        for (index, &(entry, slot)) in placement.slots.iter().enumerate() {
+            let scale = self.entrance.icon_scale(index, count);
+            let shrunk = shrink_centered(slot, scale);
             let bounds = match entry {
                 // La miniatura ocupa el hueco y el icono pasa a ser su insignia.
+                // Sin icono crecido aún, la miniatura espera con él.
                 Entry::Minimized(_, window) => {
-                    let (thumbnail, badge) = minimized_window(window, slot);
-                    thumbnails.push(thumbnail);
+                    let (thumbnail, badge) = minimized_window(window, shrunk);
+                    if scale > 0.5 {
+                        thumbnails.push(thumbnail);
+                    }
                     badge
                 }
-                _ => slot,
+                _ => shrunk,
             };
             icons.push(self.icon(entry, bounds, images));
         }
 
         // Sin indicadores la lista se encoge; `SceneLayers` la reutiliza sin problema.
+        // En la entrada el punto espera a su icono y a estar dentro del fondo.
         let dots: Vec<Dot> = if self.preferences.show_indicators {
             placement
                 .slots
                 .iter()
-                .filter(|(entry, _)| match entry {
-                    Entry::App(app) | Entry::Explorer(app) => app.is_running(),
-                    _ => false,
+                .enumerate()
+                .filter(|(index, (entry, _))| {
+                    matches!(
+                        entry,
+                        Entry::App(app) | Entry::Explorer(app) if app.is_running()
+                    ) && self.entrance.icon_scale(*index, count) > 0.5
                 })
-                .map(|(_, bounds)| {
+                .map(|(_, (_, bounds))| {
                     let diameter = style::dot_diameter(self);
                     match self.preferences.position {
                         DockPosition::Left => Dot {
@@ -71,6 +86,7 @@ impl Dock {
                         },
                     }
                 })
+                .filter(|dot| inside(bar, dot.x + dot.diameter / 2.0, dot.y + dot.diameter / 2.0))
                 .collect()
         } else {
             Vec::new()
@@ -99,7 +115,7 @@ impl Dock {
 
         Scene {
             panel: Panel {
-                bounds: placement.bar,
+                bounds: bar,
                 corner_radius: style::corner_radius(self),
                 border_width: dokka_theme::dock::BORDER_WIDTH,
                 tint: self.theme.dock.background,
@@ -109,10 +125,13 @@ impl Dock {
             flat_panels: Vec::new(),
             icons,
             dots,
-            dividers: vec![Divider {
-                bounds: placement.divider,
-                color: self.theme.dock.divider,
-            }],
+            dividers: divider_inside(placement.divider, bar)
+                .map(|bounds| Divider {
+                    bounds,
+                    color: self.theme.dock.divider,
+                })
+                .into_iter()
+                .collect(),
             cursors: Vec::new(),
             thumbnails,
             texts: Vec::new(),
@@ -133,7 +152,7 @@ impl Dock {
         Icon {
             x: bounds.x,
             y: bounds.y,
-            side: bounds.width,
+            side: bounds.width.max(0.01),
             image: self.image_for(entry, images),
             placeholder: self.theme.dock.placeholder,
             placeholder_radius: style::placeholder_radius(self),
@@ -159,6 +178,43 @@ impl Dock {
             }
         };
         Some(IconImage::Drawing(Arc::clone(drawing)))
+    }
+
+    /// Fondo actual de la entrada: antes del inicio no se ve (tamaño cero);
+    /// luego una pieza corta centrada que se extiende al largo normal.
+    /// Se cambian los límites, sin escalar: la forma redondeada se mantiene.
+    fn entrance_bar(&self, full: Rect) -> Rect {
+        if !self.entrance.panel_visible() {
+            let center_x = full.x + full.width / 2.0;
+            let center_y = full.y + full.height / 2.0;
+            return Rect {
+                x: center_x,
+                y: center_y,
+                width: 0.0,
+                height: 0.0,
+            };
+        }
+        let eased = self.entrance.panel_eased().max(0.0);
+        let thick = style::height(self);
+        if is_vertical(self) {
+            let full_length = full.height;
+            let length = thick + (full_length - thick) * eased;
+            Rect {
+                x: full.x,
+                y: full.y + (full_length - length) / 2.0,
+                width: full.width,
+                height: length.max(0.0),
+            }
+        } else {
+            let full_length = full.width;
+            let length = thick + (full_length - thick) * eased;
+            Rect {
+                x: full.x + (full_length - length) / 2.0,
+                y: full.y,
+                width: length.max(0.0),
+                height: full.height,
+            }
+        }
     }
 
     /// Solo la línea al borde, con su cristal y sin iconos: la ventana recorta
@@ -192,5 +248,35 @@ impl Dock {
             blur: 0.0,
             header_veil: None,
         }
+    }
+}
+
+/// Hueco encogido alrededor de su centro según la escala de entrada.
+/// Con escala 0 queda un punto mínimo (nunca cero, que rompería la capa).
+fn shrink_centered(slot: Rect, scale: f32) -> Rect {
+    let side = (slot.width.min(slot.height) * scale.max(0.0)).max(0.01);
+    Rect {
+        x: slot.x + (slot.width - side) / 2.0,
+        y: slot.y + (slot.height - side) / 2.0,
+        width: side,
+        height: side,
+    }
+}
+
+/// `true` si el punto cae dentro del fondo actual.
+fn inside(bar: Rect, x: f32, y: f32) -> bool {
+    x >= bar.x && x <= bar.x + bar.width && y >= bar.y && y <= bar.y + bar.height
+}
+
+/// El separador solo se dibuja cuando ya queda dentro del fondo.
+fn divider_inside(divider: Rect, bar: Rect) -> Option<Rect> {
+    if inside(
+        bar,
+        divider.x + divider.width / 2.0,
+        divider.y + divider.height / 2.0,
+    ) {
+        Some(divider)
+    } else {
+        None
     }
 }

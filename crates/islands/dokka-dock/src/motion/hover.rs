@@ -73,11 +73,15 @@ impl Dock {
         self.hover.advance(seconds);
         self.bounces.retain(|_, bounce| bounce.advance(seconds));
         self.hide.advance(seconds);
+        self.entrance.advance(seconds);
         self.is_animating()
     }
 
     pub fn is_animating(&self) -> bool {
-        !self.hover.is_settled() || !self.bounces.is_empty() || self.hide.is_animating()
+        !self.hover.is_settled()
+            || !self.bounces.is_empty()
+            || self.hide.is_animating()
+            || self.entrance.is_animating()
     }
 
     /// Los iconos sobresalen de la barra mientras hay lupa o saltos.

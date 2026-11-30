@@ -25,6 +25,7 @@ mod label_layer;
 mod label_pointer;
 mod large_preview;
 mod layer_sync;
+mod menubar_entrance;
 mod overlay_dismiss;
 mod overlay_layer_update;
 mod overlay_layers;

@@ -52,6 +52,11 @@ impl Painter {
         self.text.measure(&label.text, label.font_size, false)
     }
 
+    /// Píxeles por unidad lógica de la pantalla.
+    pub(crate) fn scale(&self) -> f32 {
+        self.scale
+    }
+
     /// Ancho que ocupa el texto del cursor en una línea, con la misma fuente,
     /// tamaño y peso con que se pinta (incluye los espacios finales).
     pub(crate) fn measure_cursor(&self, cursor: &TextCursor) -> Result<f32> {

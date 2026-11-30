@@ -52,7 +52,9 @@ impl Surface {
             // SAFETY: la ventana es propia y de este hilo.
             let _ = unsafe { ShowWindow(self.menubar, SW_SHOWNOACTIVATE) };
         }
-        let mut is_animating = false;
+        let mut is_animating = true;
+        // La entrada corre desde el arranque: el primer fotograma debe
+        // pedirse solo, sin esperar al ratón ni al Tick de un segundo.
 
         loop {
             if is_animating {

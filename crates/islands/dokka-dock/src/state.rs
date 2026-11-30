@@ -7,7 +7,7 @@ use dokka_model::{AppId, DockPreferences};
 use dokka_theme::Theme;
 
 use crate::logic::OpenMenu;
-use crate::motion::{Hide, LaunchBounce};
+use crate::motion::{Entrance, Hide, LaunchBounce};
 use crate::view::system_icons::SystemIcons;
 
 const HOVER_STIFFNESS: f32 = 28.0;
@@ -29,6 +29,8 @@ pub struct Dock {
     pub(crate) cursor_y: f32,
     pub(crate) cursor_inside: bool,
     pub(crate) hide: Hide,
+    /// Entrada al arrancar: solo corre una vez.
+    pub(crate) entrance: Entrance,
     /// Encogido para caber en vertical con muchas apps (1.0 sin encoger).
     pub(crate) fit: f32,
     pub(crate) bounces: HashMap<AppId, LaunchBounce>,
@@ -52,6 +54,7 @@ impl Dock {
             cursor_y: 0.0,
             cursor_inside: false,
             hide: Hide::new(),
+            entrance: Entrance::new(),
             fit: 1.0,
             bounces: HashMap::new(),
             menu: None,
