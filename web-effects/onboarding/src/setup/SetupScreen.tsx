@@ -22,7 +22,7 @@ type Props = {
   canContinue?: boolean;
 };
 
-const STEPS = [1, 2, 3, 4, 5, 6, 7, 8];
+const STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 /**
  * Ventana común de los pasos: escritorio difuminado y tarjeta blanca apaisada
