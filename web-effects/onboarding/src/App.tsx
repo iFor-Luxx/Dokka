@@ -10,10 +10,11 @@ import { MenubarScreen } from './menubar/MenubarScreen';
 import { PermissionScreen } from './permission/PermissionScreen';
 import { PrivacyScreen } from './privacy/PrivacyScreen';
 import { SettingUpScreen } from './setting-up/SettingUpScreen';
+import { WelcomeScreen } from './welcome/WelcomeScreen';
 
-// En el orden del recorrido; la dirección (#idioma, #permiso, #dock, #barra, #accesibilidad, #dokka, #privacidad, #configurando, #escritorio) recuerda cuál se ve.
-const SCREENS = ['', '#idioma', '#permiso', '#dock', '#barra', '#accesibilidad', '#dokka', '#privacidad', '#configurando', '#escritorio'];
-const NAMES = ['1 · Hola', '2 · Idioma', '3 · Permiso', '4 · Dock', '5 · Barra', '6 · Accesibilidad', '7 · Dokka', '8 · Privacidad', '9 · Configurando', '10 · Escritorio'];
+// En el orden del recorrido; la dirección (#idioma, #permiso, #dock, #barra, #accesibilidad, #dokka, #privacidad, #configurando, #escritorio, #bienvenido) recuerda cuál se ve.
+const SCREENS = ['', '#idioma', '#permiso', '#dock', '#barra', '#accesibilidad', '#dokka', '#privacidad', '#configurando', '#escritorio', '#bienvenido'];
+const NAMES = ['1 · Hola', '2 · Idioma', '3 · Permiso', '4 · Dock', '5 · Barra', '6 · Accesibilidad', '7 · Dokka', '8 · Privacidad', '9 · Configurando', '10 · Escritorio', '11 · Bienvenido'];
 
 const CHIP = 'cursor-pointer rounded-full bg-replay px-3.5 py-2 text-[13px] text-white';
 
@@ -43,6 +44,7 @@ export function App() {
       {step === 7 && <PrivacyScreen key={run} onBack={() => show(6)} onContinue={() => show(8)} />}
       {step === 8 && <SettingUpScreen key={run} onDone={showDesktop} />}
       {step === 9 && <DesktopScreen key={run} />}
+      {step === 10 && <WelcomeScreen key={run} />}
       {/* Controles solo de desarrollo: aún no está decidido cómo se avanza. */}
       {import.meta.env.DEV && (
         <div className="fixed right-4 bottom-4 flex gap-2">
