@@ -5,6 +5,9 @@ import { Greeting } from './Greeting';
 import { BLUR_DELAY, BLUR_PIXELS, BLUR_SECONDS, FONT_FAMILY, GREETINGS, WINDOWS_LEAVE } from './timeline';
 import { BACKGROUND, IN_DOKKA, tellDokka } from '../background';
 
+/** Cuánto se espera con los saludos antes de explicar cómo seguir. */
+const HINT_AFTER_MS = 10_000;
+
 /**
  * Primera pantalla: las ventanas se retiran, el escritorio se difumina poco a
  * poco y, ya difuminado, aparecen los saludos. Dentro de Dokka las ventanas de
@@ -13,6 +16,13 @@ import { BACKGROUND, IN_DOKKA, tellDokka } from '../background';
 export function Hello({ onContinue }: { onContinue: () => void }) {
   const still = useReducedMotion() ?? false;
   const [ready, setReady] = useState(false);
+  const [hint, setHint] = useState(false);
+
+  useEffect(() => {
+    if (!ready) return;
+    const timer = setTimeout(() => setHint(true), HINT_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [ready]);
 
   useEffect(() => {
     // Se espera a la fuente y al final del difuminado: nada aparece antes.
@@ -79,6 +89,19 @@ export function Hello({ onContinue }: { onContinue: () => void }) {
         ))}
 
       {ready && <Greeting />}
+
+      {hint && (
+        <motion.p
+          // Por encima de los atajos de prueba y del borde de la pantalla.
+          className="absolute inset-x-0 bottom-16 m-0 text-center text-[15px] text-white/80"
+          role="status"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: still ? 0 : 0.8 }}
+        >
+          Haz clic o pulsa una tecla para continuar
+        </motion.p>
+      )}
     </main>
   );
 }
