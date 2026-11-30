@@ -3,8 +3,8 @@
 //! Solo lee; nunca cambia nada del aparato.
 
 use windows::Win32::Devices::HumanInterfaceDevice::{
-    HIDP_VALUE_CAPS, HidD_FreePreparsedData, HidD_GetPreparsedData, HidP_Feature,
-    HidP_GetSpecificValueCaps, HidP_GetUsageValue, HidP_Input, PHIDP_PREPARSED_DATA,
+    HIDP_STATUS_SUCCESS, HIDP_VALUE_CAPS, HidD_FreePreparsedData, HidD_GetPreparsedData,
+    HidP_Feature, HidP_GetSpecificValueCaps, HidP_GetUsageValue, HidP_Input, PHIDP_PREPARSED_DATA,
 };
 
 use super::handle::Handle;
@@ -60,7 +60,7 @@ fn read_with(
             &report,
         )
     };
-    if status.0 != 0 {
+    if status != HIDP_STATUS_SUCCESS {
         return None;
     }
     scale(value, min, max)
@@ -83,7 +83,7 @@ fn value_caps(preparsed: PHIDP_PREPARSED_DATA, feature: bool) -> Option<(u8, u16
             preparsed,
         )
     };
-    if status.0 != 0 || room == 0 {
+    if status != HIDP_STATUS_SUCCESS || room == 0 {
         return None;
     }
     let cap = caps.first().copied()?;
