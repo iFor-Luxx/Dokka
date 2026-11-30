@@ -45,6 +45,10 @@ impl Drop for OnboardingViewer {
 }
 
 impl OnboardingWindow for OnboardingViewer {
+    fn take_choices(&mut self) -> Option<String> {
+        self.shared.try_borrow_mut().ok()?.message.take()
+    }
+
     fn open(&mut self, pages: &Path) -> Result<(), ContractError> {
         if !pages.join("index.html").is_file() {
             return Err(ContractError::NotFound);

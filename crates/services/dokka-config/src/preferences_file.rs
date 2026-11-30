@@ -58,13 +58,19 @@ impl PreferencesStore for PreferencesFile {
 /// Lee las claves conocidas; lo demás se ignora y queda de fábrica.
 fn parse(text: &str) -> Preferences {
     let mut preferences = Preferences::default();
+    apply_preference_lines(&mut preferences, text);
+    preferences
+}
+
+/// Aplica líneas `clave=valor` sobre unas preferencias: solo cambia lo que
+/// nombran y está bien escrito.
+pub fn apply_preference_lines(preferences: &mut Preferences, text: &str) {
     for line in text.lines() {
         let Some((key, value)) = line.split_once('=') else {
             continue;
         };
-        apply(&mut preferences, key.trim(), value.trim());
+        apply(preferences, key.trim(), value.trim());
     }
-    preferences
 }
 
 fn apply(preferences: &mut Preferences, key: &str, value: &str) {

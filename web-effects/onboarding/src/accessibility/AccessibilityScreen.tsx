@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from 'react';
 
+import { useChoice } from '../choices';
 import { SetupScreen } from '../setup/SetupScreen';
 import { Switch } from '../setup/Switch';
 import { AccessibilityPreview, type Option, type Settings } from './AccessibilityPreview';
@@ -14,10 +15,10 @@ type Props = { onBack: () => void; onContinue: () => void };
  */
 export function AccessibilityScreen({ onBack, onContinue }: Props) {
   const [active, setActive] = useState<Option>('blur');
-  const [settings, setSettings] = useState<Settings>({ blur: 18, stillness: false, contrast: false, largeText: false });
+  const [settings, setSettings] = useChoice('accessibility');
   const change = (option: Option, next: Partial<Settings>) => {
     setActive(option);
-    setSettings((current) => ({ ...current, ...next }));
+    setSettings({ ...settings, ...next });
   };
   // Pasar por una fila (o enfocarla con el teclado) ya enseña su miniatura.
   const row = (option: Option, children: ReactNode) => (

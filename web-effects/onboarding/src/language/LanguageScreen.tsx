@@ -1,5 +1,4 @@
-import { useState } from 'react';
-
+import { useChoice } from '../choices';
 import { SetupScreen } from '../setup/SetupScreen';
 import { Segmented } from '../setup/Segmented';
 
@@ -8,13 +7,13 @@ const GLOBE =
   'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c2.5 2.5 3.6 5.5 3.6 9s-1.1 6.5-3.6 9c-2.5-2.5-3.6-5.5-3.6-9s1.1-6.5 3.6-9Z';
 
 /**
- * Segundo paso: idioma y región. Solo muestra: lo elegido no se guarda ni
- * cambia Windows.
+ * Segundo paso: idioma y región. La hora y la semana se aplican a Dokka; el
+ * idioma todavía no. Nada cambia Windows.
  */
 export function LanguageScreen({ onContinue }: { onContinue: () => void }) {
-  const [language, setLanguage] = useState(0);
-  const [clock, setClock] = useState(0);
-  const [week, setWeek] = useState(0);
+  const [language, setLanguage] = useChoice('language');
+  const [clock, setClock] = useChoice('clock');
+  const [week, setWeek] = useChoice('week');
 
   return (
     <SetupScreen

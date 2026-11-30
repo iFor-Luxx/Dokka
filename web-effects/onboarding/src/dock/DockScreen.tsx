@@ -1,5 +1,4 @@
-import { useState } from 'react';
-
+import { useChoice } from '../choices';
 import { Segmented } from '../setup/Segmented';
 import { SetupScreen } from '../setup/SetupScreen';
 import { Switch } from '../setup/Switch';
@@ -11,13 +10,13 @@ const POSITIONS: DockPosition[] = ['left', 'bottom', 'right'];
 type Props = { onBack: () => void; onContinue: () => void };
 
 /**
- * Cuarto paso: el Dock, probándolo a la vista. Solo muestra: todavía no se
- * guarda ni cambia el Dock de Windows.
+ * Cuarto paso: el Dock, probándolo a la vista. Lo elegido se aplica al Dock de
+ * Dokka al terminar.
  */
 export function DockScreen({ onBack, onContinue }: Props) {
-  const [position, setPosition] = useState(1);
-  const [size, setSize] = useState(36);
-  const [magnify, setMagnify] = useState(true);
+  const [position, setPosition] = useChoice('dockPosition');
+  const [size, setSize] = useChoice('dockSize');
+  const [magnify, setMagnify] = useChoice('dockMagnify');
 
   return (
     <SetupScreen

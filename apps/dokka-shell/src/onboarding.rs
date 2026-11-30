@@ -1,8 +1,12 @@
 //! Recorrido inicial con `--onboarding`: ventana a pantalla completa.
 use std::path::PathBuf;
 
+use dokka_config::apply_preference_lines;
 use dokka_contracts::OnboardingWindow;
+use dokka_win_surface::Surface;
 use dokka_win_webview::OnboardingViewer;
+
+use crate::dock_session::DockSession;
 
 /// Carpeta con las páginas: `onboarding` junto al ejecutable.
 fn pages_dir() -> Option<PathBuf> {
@@ -29,6 +33,28 @@ fn debug_pages_dir() -> Option<PathBuf> {
 #[cfg(not(debug_assertions))]
 fn debug_pages_dir() -> Option<PathBuf> {
     None
+}
+
+/// Si el recorrido ya entregó lo elegido, lo guarda y aplica en el acto.
+pub(crate) fn apply_choices(
+    viewer: &mut OnboardingViewer,
+    session: &mut DockSession,
+    surface: &mut Surface,
+) {
+    let Some(choices) = viewer.take_choices() else {
+        return;
+    };
+    let mut preferences = session.preferences;
+    apply_preference_lines(&mut preferences, &choices);
+    crate::apply_preferences::apply_preferences(session, surface, preferences);
+    // Preferencias guarda su copia: sin esto un cambio allí desharía lo elegido.
+    session
+        .settings
+        .set_values(preferences, session.taskbar_auto());
+    crate::menubar::refresh_clock(session);
+    if let Err(error) = crate::session_render::render(session, surface) {
+        eprintln!("Dokka no pudo redibujar tras el recorrido: {error}");
+    }
 }
 
 /// Abre el recorrido si están las páginas; `None` si no (ya avisado).

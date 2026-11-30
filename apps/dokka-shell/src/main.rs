@@ -119,7 +119,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("Dokka en marcha. Para cerrarlo: Ctrl+C en esta terminal.");
     // Con `--onboarding` se suma la ventana del recorrido; sin él no se crea nada.
     // Vive hasta después del bucle para que los avisos la encuentren.
-    let _onboarding = if std::env::args().any(|arg| arg == "--onboarding") {
+    let mut onboarding = if std::env::args().any(|arg| arg == "--onboarding") {
         crate::onboarding::open_onboarding()
     } else {
         None
@@ -127,6 +127,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     let result = surface.run(WINDOWS_CHANGED_MESSAGE, |surface, event| {
         if let Err(error) = handle_event(&mut session, surface, event) {
             eprintln!("Dokka no pudo atender un evento: {error}");
+        }
+        // Llega como mucho una vez; el Tick de cada segundo asegura que se vea.
+        if let Some(viewer) = onboarding.as_mut() {
+            crate::onboarding::apply_choices(viewer, &mut session, surface);
         }
         session.is_animating()
     });

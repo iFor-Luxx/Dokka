@@ -23,6 +23,8 @@ pub(crate) struct Slot {
     pub hwnd: HWND,
     pub controller: Option<ICoreWebView2Controller>,
     pub core: Option<ICoreWebView2>,
+    /// Último mensaje de la página aún sin recoger.
+    pub message: Option<String>,
 }
 
 impl Slot {
@@ -31,6 +33,7 @@ impl Slot {
             hwnd: HWND::default(),
             controller: None,
             core: None,
+            message: None,
         }
     }
 }

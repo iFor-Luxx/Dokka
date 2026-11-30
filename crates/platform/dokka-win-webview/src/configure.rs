@@ -9,7 +9,7 @@ use webview2_com::Microsoft::Web::WebView2::Win32::{
 };
 use webview2_com::{
     CoTaskMemPWSTR, NavigationStartingEventHandler, NewWindowRequestedEventHandler,
-    WindowCloseRequestedEventHandler,
+    WebMessageReceivedEventHandler, WindowCloseRequestedEventHandler,
 };
 
 use crate::host_window::{self, Shared};
@@ -30,6 +30,7 @@ pub(crate) fn show(
         return;
     }
     watch_close(shared, core);
+    watch_messages(shared, core);
     cancel_popups(core);
     keep_inside_host(core);
     if navigate(core).is_err() {
@@ -92,6 +93,31 @@ fn watch_close(shared: &Shared, core: &ICoreWebView2) {
     unsafe {
         let mut token = 0_i64;
         let _ = core.add_WindowCloseRequested(&handler, &mut token);
+    }
+}
+
+/// Guarda el texto que envía la página; solo llega del host propio porque no
+/// se navega fuera de él.
+fn watch_messages(shared: &Shared, core: &ICoreWebView2) {
+    let owned = std::rc::Rc::clone(shared);
+    let handler = WebMessageReceivedEventHandler::create(Box::new(move |_, args| {
+        let Some(args) = args else {
+            return Ok(());
+        };
+        let mut raw = PWSTR::null();
+        // SAFETY: `raw` es escribible y Windows reserva la cadena.
+        if unsafe { args.TryGetWebMessageAsString(&mut raw) }.is_ok() {
+            let text = CoTaskMemPWSTR::from(raw).to_string();
+            if let Ok(mut slot) = owned.try_borrow_mut() {
+                slot.message = Some(text);
+            }
+        }
+        Ok(())
+    }));
+    // SAFETY: el visor guarda el aviso mientras vive.
+    unsafe {
+        let mut token = 0_i64;
+        let _ = core.add_WebMessageReceived(&handler, &mut token);
     }
 }
 

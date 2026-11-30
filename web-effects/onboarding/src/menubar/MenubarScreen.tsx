@@ -1,5 +1,4 @@
-import { useState } from 'react';
-
+import { useChoice } from '../choices';
 import { SetupScreen } from '../setup/SetupScreen';
 import { Switch } from '../setup/Switch';
 import { BAR_ITEMS, MenubarPreview } from './MenubarPreview';
@@ -9,13 +8,13 @@ const ICON = 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1
 type Props = { onBack: () => void; onContinue: () => void };
 
 /**
- * Quinto paso: qué iconos lleva la barra de arriba. Solo muestra: todavía no
- * se guarda ni cambia la barra de Dokka.
+ * Quinto paso: qué iconos lleva la barra de arriba. Se aplica a la barra de
+ * Dokka al terminar.
  */
 export function MenubarScreen({ onBack, onContinue }: Props) {
-  const [shown, setShown] = useState<string[]>(BAR_ITEMS.map((item) => item.id));
+  const [shown, setShown] = useChoice('barShown');
   const toggle = (id: string) =>
-    setShown((current) => (current.includes(id) ? current.filter((other) => other !== id) : [...current, id]));
+    setShown(shown.includes(id) ? shown.filter((other) => other !== id) : [...shown, id]);
 
   return (
     <SetupScreen

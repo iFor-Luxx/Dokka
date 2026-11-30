@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 
+import { useChoice } from '../choices';
 import { SetupScreen } from '../setup/SetupScreen';
 import { Switch } from '../setup/Switch';
 import { ConfigureScreen } from './ConfigureScreen';
@@ -15,7 +16,7 @@ type Props = { onBack: () => void; onContinue: () => void };
  * todavía no existe.
  */
 export function AssistantScreen({ onBack, onContinue }: Props) {
-  const [enabled, setEnabled] = useState(true);
+  const [enabled, setEnabled] = useChoice('assistant');
   const [request, setRequest] = useState(0);
   const [configuring, setConfiguring] = useState(false);
 

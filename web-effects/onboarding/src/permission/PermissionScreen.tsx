@@ -1,5 +1,4 @@
-import { useState } from 'react';
-
+import { useChoice } from '../choices';
 import { SetupScreen } from '../setup/SetupScreen';
 import { Switch } from '../setup/Switch';
 
@@ -12,7 +11,7 @@ type Props = { onBack: () => void; onContinue: () => void };
  * muestra: todavía no cambia nada en Windows.
  */
 export function PermissionScreen({ onBack, onContinue }: Props) {
-  const [admin, setAdmin] = useState(false);
+  const [admin, setAdmin] = useChoice('admin');
 
   return (
     <SetupScreen

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { useChoice } from '../choices';
 import { Segmented } from '../setup/Segmented';
 import { SetupScreen } from '../setup/SetupScreen';
 import { LOCAL_ADDRESS, SERVICES } from './services';
@@ -15,7 +16,7 @@ type Props = { onBack: () => void; onSave: () => void };
  * asistente. Solo muestra: lo escrito no se guarda ni se envía a ningún sitio.
  */
 export function ConfigureScreen({ onBack, onSave }: Props) {
-  const [selected, setSelected] = useState(0);
+  const [selected, setSelected] = useChoice('service');
   const [key, setKey] = useState('');
   const [address, setAddress] = useState(LOCAL_ADDRESS);
   const service = SERVICES[selected];

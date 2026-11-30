@@ -8,5 +8,5 @@ mod preferences_menubar;
 mod taskbar_mode;
 
 pub use pinned_apps_file::PinnedAppsFile;
-pub use preferences_file::PreferencesFile;
+pub use preferences_file::{PreferencesFile, apply_preference_lines};
 pub use taskbar_mode::{TaskbarMode, TaskbarModeFile};

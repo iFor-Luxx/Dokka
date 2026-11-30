@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 
+import { sendToDokka } from '../choices';
 import AeroShards from '../components/react-bits/AeroShards';
 import { SetupScreen } from '../setup/SetupScreen';
 import { Spinner } from './Spinner';
@@ -13,11 +14,13 @@ const SHARD_COLOR = '#0071e3';
 const SHARD_ACCENT = '#e3f1ff';
 
 /**
- * Noveno paso: la espera mientras se aplica lo elegido. Solo muestra: el avance
- * es de muestra, aquí no se configura nada.
+ * Noveno paso: entrega a Dokka lo elegido y muestra la espera. El avance es de
+ * muestra: Dokka lo aplica al momento.
  */
 export function SettingUpScreen({ onDone }: { onDone: () => void }) {
   const [done, setDone] = useState(0);
+
+  useEffect(sendToDokka, []);
 
   useEffect(() => {
     const last = done >= TASKS.length;
