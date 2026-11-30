@@ -8,8 +8,9 @@ use windows::Win32::Devices::DeviceAndDriverInstallation::{
     SetupDiGetClassDevsW, SetupDiGetDeviceInterfaceDetailW,
 };
 use windows::Win32::Devices::HumanInterfaceDevice::{
-    HIDD_ATTRIBUTES, HIDP_CAPS, HidD_FreePreparsedData, HidD_GetAttributes, HidD_GetHidGuid,
-    HidD_GetPreparsedData, HidD_GetProductString, HidP_GetCaps, PHIDP_PREPARSED_DATA,
+    HIDD_ATTRIBUTES, HIDP_CAPS, HIDP_STATUS_SUCCESS, HidD_FreePreparsedData, HidD_GetAttributes,
+    HidD_GetHidGuid, HidD_GetPreparsedData, HidD_GetProductString, HidP_GetCaps,
+    PHIDP_PREPARSED_DATA,
 };
 use windows::core::{GUID, PCWSTR};
 
@@ -178,7 +179,7 @@ fn caps_of(handle: &Handle) -> Option<HIDP_CAPS> {
     let status = unsafe { HidP_GetCaps(preparsed, &mut caps) };
     // SAFETY: `preparsed` vino de `HidD_GetPreparsedData` y sigue sin liberar.
     unsafe { HidD_FreePreparsedData(preparsed) };
-    if status.0 != 0 {
+    if status != HIDP_STATUS_SUCCESS {
         return None;
     }
     Some(caps)
