@@ -9,7 +9,9 @@ type Props = {
   title: string;
   subtitle: string;
   /** Dibujo de línea de 24 x 24 que encabeza la pantalla. */
-  icon: string;
+  icon?: string;
+  /** Dibujo propio que ocupa el sitio del icono. */
+  art?: ReactNode;
   children: ReactNode;
   /** Contenido ancho (con vista previa) en vez de la columna estrecha. */
   wide?: boolean;
@@ -17,13 +19,13 @@ type Props = {
   onContinue?: () => void;
 };
 
-const STEPS = [1, 2, 3, 4, 5, 6, 7];
+const STEPS = [1, 2, 3, 4, 5, 6, 7, 8];
 
 /**
  * Ventana común de los pasos: escritorio difuminado y tarjeta blanca apaisada
  * de esquinas 26, con icono y título arriba y los controles en el pie.
  */
-export function SetupScreen({ step, title, subtitle, icon, children, wide, onBack, onContinue }: Props) {
+export function SetupScreen({ step, title, subtitle, icon, art, children, wide, onBack, onContinue }: Props) {
   return (
     <main className="relative grid h-full place-items-center text-[15px] text-ink">
       <img
@@ -42,9 +44,13 @@ export function SetupScreen({ step, title, subtitle, icon, children, wide, onBac
       >
         <div className={`flex w-full flex-col gap-4 ${wide ? 'max-w-[760px]' : 'max-w-[460px]'}`}>
           <header className="flex flex-col items-center pb-2 text-center">
-            <svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true" className="mb-3 text-accent">
-              <path d={icon} fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            {art ? (
+              <div className="mb-4">{art}</div>
+            ) : (
+              <svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true" className="mb-3 text-accent">
+                <path d={icon} fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
             <h1 className="m-0 text-[28px] leading-9 font-bold tracking-tight">{title}</h1>
             <p className="mt-1 text-balance text-ink-soft">{subtitle}</p>
           </header>

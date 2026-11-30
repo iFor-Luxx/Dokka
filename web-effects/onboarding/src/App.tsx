@@ -1,15 +1,16 @@
 import { useState } from 'react';
 
 import { AccessibilityScreen } from './accessibility/AccessibilityScreen';
+import { AssistantScreen } from './assistant/AssistantScreen';
 import { DockScreen } from './dock/DockScreen';
 import { Hello } from './hola/Hello';
 import { LanguageScreen } from './language/LanguageScreen';
 import { MenubarScreen } from './menubar/MenubarScreen';
 import { PermissionScreen } from './permission/PermissionScreen';
 
-// En el orden del recorrido; la dirección (#idioma, #permiso, #dock, #barra, #accesibilidad) recuerda cuál se ve.
-const SCREENS = ['', '#idioma', '#permiso', '#dock', '#barra', '#accesibilidad'];
-const NAMES = ['1 · Hola', '2 · Idioma', '3 · Permiso', '4 · Dock', '5 · Barra', '6 · Accesibilidad'];
+// En el orden del recorrido; la dirección (#idioma, #permiso, #dock, #barra, #accesibilidad, #dokka) recuerda cuál se ve.
+const SCREENS = ['', '#idioma', '#permiso', '#dock', '#barra', '#accesibilidad', '#dokka'];
+const NAMES = ['1 · Hola', '2 · Idioma', '3 · Permiso', '4 · Dock', '5 · Barra', '6 · Accesibilidad', '7 · Dokka'];
 
 const CHIP = 'cursor-pointer rounded-full bg-replay px-3.5 py-2 text-[13px] text-white';
 
@@ -29,7 +30,8 @@ export function App() {
       {step === 2 && <PermissionScreen key={run} onBack={() => show(1)} onContinue={() => show(3)} />}
       {step === 3 && <DockScreen key={run} onBack={() => show(2)} onContinue={() => show(4)} />}
       {step === 4 && <MenubarScreen key={run} onBack={() => show(3)} onContinue={() => show(5)} />}
-      {step === 5 && <AccessibilityScreen key={run} onBack={() => show(4)} onContinue={() => {}} />}
+      {step === 5 && <AccessibilityScreen key={run} onBack={() => show(4)} onContinue={() => show(6)} />}
+      {step === 6 && <AssistantScreen key={run} onBack={() => show(5)} onContinue={() => {}} />}
       {/* Controles solo de desarrollo: aún no está decidido cómo se avanza. */}
       {import.meta.env.DEV && (
         <div className="fixed right-4 bottom-4 flex gap-2">

@@ -8,6 +8,7 @@
   --color-ink: #1d1d1f;
   --color-ink-soft: #6e6e73;
   --color-accent: #0071e3;
+  --color-link: #0a84ff;
   --color-group: #f2f2f7;
   --color-line: rgb(0 0 0 / 0.08);
   --color-dot: #c7c7cc;
@@ -19,6 +20,11 @@
   --color-tile-music: #c8365a;
   --color-tile-settings: #55606c;
   --shadow-card: 0 30px 80px rgb(0 0 0 / 0.3);
+  --color-orb-blue: #2f5bff;
+  --color-orb-cyan: #35d6ff;
+  --color-orb-violet: #a45bff;
+  --color-orb-pink: #ff5fa8;
+  --shadow-orb: 0 10px 34px rgb(80 90 255 / 0.45);
   --shadow-chip: 0 1px 4px rgb(0 0 0 / 0.14);
   --color-sheen: oklch(1 0 0 / 0.4);
   --shadow-window: 0 24px 60px rgb(0 0 0 / 0.28);
