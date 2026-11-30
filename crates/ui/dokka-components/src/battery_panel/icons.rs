@@ -1,8 +1,11 @@
 //! Dibujos de batería ya construidos con los colores del tema.
 //!
-//! Los aparatos se construyen una vez (seis variantes); el anillo y la
-//! batería dependen del nivel y se construyen al pintar. El contorno sale
-//! del texto al 55% (dentro del 45-60% de la maqueta) y el rayo es blanco.
+//! Los aparatos se construyen una vez (seis variantes); el anillo y las
+//! baterías dependen del nivel y se construyen al pintar. Hay dos juegos
+//! de batería: filas del panel con la tinta del panel (`theme.tray.text`)
+//! y barra superior con la de la barra (`theme.menubar.text`), sobre fondo
+//! oscuro. En ambos el contorno sale del relleno al 55% (dentro del 45-60%
+//! de la maqueta) y el rayo es el del tema.
 
 use std::sync::Arc;
 
@@ -21,6 +24,7 @@ use dokka_icons::{
 pub struct BatteryPanelIcons {
     devices: [Arc<Drawing>; 6],
     bar: BatteryBarColors,
+    bar_menubar: BatteryBarColors,
     ring: BatteryRingColors,
 }
 
@@ -28,6 +32,8 @@ impl BatteryPanelIcons {
     pub fn new(theme: &Theme) -> Self {
         let ink = theme.tray.text;
         let outline = with_alpha(ink, 55);
+        let menubar_ink = theme.menubar.text;
+        let menubar_outline = with_alpha(menubar_ink, 55);
         let bolt = theme.tray.circle_active_icon;
         Self {
             devices: [
@@ -41,6 +47,13 @@ impl BatteryPanelIcons {
             bar: BatteryBarColors {
                 outline,
                 fill: ink,
+                ok: theme.tray.battery_ok,
+                low: theme.tray.battery_low,
+                bolt,
+            },
+            bar_menubar: BatteryBarColors {
+                outline: menubar_outline,
+                fill: menubar_ink,
                 ok: theme.tray.battery_ok,
                 low: theme.tray.battery_low,
                 bolt,
@@ -63,9 +76,14 @@ impl BatteryPanelIcons {
         Arc::new(battery_ring(percent, charging, &self.ring))
     }
 
-    /// Batería de la barra y de la fila de lista.
+    /// Batería de la fila de lista del panel.
     pub fn bar(&self, percent: u8, charging: bool) -> Arc<Drawing> {
         Arc::new(battery_bar_icon(percent, charging, &self.bar))
+    }
+
+    /// Batería de la barra superior, con la tinta de la barra.
+    pub fn menubar(&self, percent: u8, charging: bool) -> Arc<Drawing> {
+        Arc::new(battery_bar_icon(percent, charging, &self.bar_menubar))
     }
 }
 

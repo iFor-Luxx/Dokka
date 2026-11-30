@@ -71,7 +71,7 @@ impl Menubar {
                     let Some(device) = self.bar_battery() else {
                         continue;
                     };
-                    let drawing = self.battery_icons.bar(device.percent, device.charging);
+                    let drawing = self.battery_icons.menubar(device.percent, device.charging);
                     // Con porcentaje, el icono va a la izquierda y el texto a su lado.
                     let left = (self.shown.battery_bar == BatteryBarStyle::IconAndPercent)
                         .then_some(measures::BATTERY_ICON_INSET);
