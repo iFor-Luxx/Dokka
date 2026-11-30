@@ -4,8 +4,9 @@
 //! baterías dependen del nivel y se construyen al pintar. Hay dos juegos
 //! de batería: filas del panel con la tinta del panel (`theme.tray.text`)
 //! y barra superior con la de la barra (`theme.menubar.text`), sobre fondo
-//! oscuro. En ambos el contorno sale del relleno al 55% (dentro del 45-60%
-//! de la maqueta) y el rayo es el del tema.
+//! oscuro. El contorno del panel sale del relleno al 55% (dentro del
+//! 45-60% de la maqueta) y el de la barra al 75% para verse nítido en
+//! pequeño; el rayo es el del tema.
 
 use std::sync::Arc;
 
@@ -31,9 +32,9 @@ pub struct BatteryPanelIcons {
 impl BatteryPanelIcons {
     pub fn new(theme: &Theme) -> Self {
         let ink = theme.tray.text;
-        let outline = with_alpha(ink, 55);
+        let outline = with_alpha(ink, PANEL_OUTLINE_ALPHA);
         let menubar_ink = theme.menubar.text;
-        let menubar_outline = with_alpha(menubar_ink, 55);
+        let menubar_outline = with_alpha(menubar_ink, MENUBAR_OUTLINE_ALPHA);
         let bolt = theme.tray.circle_active_icon;
         Self {
             devices: [
@@ -97,6 +98,11 @@ fn kind_index(kind: BatteryKind) -> usize {
         BatteryKind::Other => 5,
     }
 }
+
+/// Opacidad del contorno respecto al relleno, en tanto por ciento:
+/// panel tenue y barra superior más marcada para verse nítida en pequeño.
+const PANEL_OUTLINE_ALPHA: u8 = 55;
+const MENUBAR_OUTLINE_ALPHA: u8 = 75;
 
 /// Mismo color con otra opacidad en tanto por ciento.
 fn with_alpha(color: Color, percent: u8) -> Color {

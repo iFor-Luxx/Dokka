@@ -28,10 +28,16 @@ impl Menubar {
             let Some(area) = at(kind) else {
                 return;
             };
+            // La batería usa su lado grande; el resto sigue con el glifo común.
+            let side = if kind == TrayKind::Battery {
+                measures::BATTERY_ICON_SIDE
+            } else {
+                measures::ICON_SIDE
+            };
             icons.push(Icon {
-                x: area.x + left.unwrap_or((area.width - measures::ICON_SIDE) / 2.0),
-                y: (bar_measures::HEIGHT - measures::ICON_SIDE) / 2.0,
-                side: measures::ICON_SIDE,
+                x: area.x + left.unwrap_or((area.width - side) / 2.0),
+                y: (bar_measures::HEIGHT - side) / 2.0,
+                side,
                 image: Some(IconImage::Drawing(drawing)),
                 placeholder: self.theme.menubar.background,
                 placeholder_radius: 0.0,
@@ -181,7 +187,7 @@ impl Menubar {
         Some(Text {
             x: area.x
                 + measures::BATTERY_ICON_INSET
-                + measures::ICON_SIDE
+                + measures::BATTERY_ICON_SIDE
                 + measures::BATTERY_PERCENT_GAP,
             center_y: bar_measures::HEIGHT / 2.0,
             content: format!("{} %", device.percent),
