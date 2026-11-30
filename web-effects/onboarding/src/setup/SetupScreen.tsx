@@ -17,7 +17,7 @@ type Props = {
   onContinue?: () => void;
 };
 
-const STEPS = [1, 2, 3, 4, 5, 6];
+const STEPS = [1, 2, 3, 4, 5, 6, 7];
 
 /**
  * Ventana común de los pasos: escritorio difuminado y tarjeta blanca apaisada
