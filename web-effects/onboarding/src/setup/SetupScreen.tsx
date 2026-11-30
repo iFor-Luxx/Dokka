@@ -15,6 +15,10 @@ type Props = {
   children: ReactNode;
   /** Contenido ancho (con vista previa) en vez de la columna estrecha. */
   wide?: boolean;
+  /** Contenido en mitad de la tarjeta, para pantallas sin nada que decidir. */
+  middle?: boolean;
+  /** Adorno animado que llena la tarjeta por detrás de todo. */
+  background?: ReactNode;
   onBack?: () => void;
   onContinue?: () => void;
   continueLabel?: string;
@@ -22,13 +26,13 @@ type Props = {
   canContinue?: boolean;
 };
 
-const STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 /**
  * Ventana común de los pasos: escritorio difuminado y tarjeta blanca apaisada
  * de esquinas 26, con icono y título arriba y los controles en el pie.
  */
-export function SetupScreen({ step, title, subtitle, icon, art, children, wide, onBack, onContinue, continueLabel = 'Continuar', canContinue = true }: Props) {
+export function SetupScreen({ step, title, subtitle, icon, art, children, wide, middle, background, onBack, onContinue, continueLabel = 'Continuar', canContinue = true }: Props) {
   return (
     <main className="relative grid h-full place-items-center text-[15px] text-ink">
       <img
@@ -45,7 +49,12 @@ export function SetupScreen({ step, title, subtitle, icon, art, children, wide, 
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
       >
-        <div className={`flex w-full flex-col gap-4 ${wide ? 'max-w-[760px]' : 'max-w-[460px]'}`}>
+        {background && (
+          <div className="absolute inset-0 overflow-hidden rounded-[26px]" aria-hidden="true">
+            {background}
+          </div>
+        )}
+        <div className={`relative flex w-full flex-col gap-4 ${wide ? 'max-w-[760px]' : 'max-w-[460px]'} ${middle ? 'my-auto' : ''}`}>
           <header className="flex flex-col items-center pb-2 text-center">
             {art ? (
               <div className="mb-4">{art}</div>
@@ -61,7 +70,7 @@ export function SetupScreen({ step, title, subtitle, icon, art, children, wide, 
         </div>
 
         {/* Pie de la ventana: volver, pasos al centro y la acción, cápsulas pequeñas. */}
-        <footer className="grid w-full grid-cols-[1fr_auto_1fr] items-center pt-6">
+        <footer className="relative grid w-full grid-cols-[1fr_auto_1fr] items-center pt-6">
           {onBack && (
             <button
               type="button"
@@ -76,14 +85,17 @@ export function SetupScreen({ step, title, subtitle, icon, art, children, wide, 
               <span key={dot} className={`h-[7px] rounded-full ${dot === step ? 'w-[22px] bg-ink' : 'w-[7px] bg-dot'}`} />
             ))}
           </div>
-          <button
-            type="button"
-            onClick={onContinue}
-            disabled={!canContinue}
-            className="col-start-3 row-start-1 h-9 cursor-pointer justify-self-end rounded-full bg-accent px-6 text-[14px] font-semibold text-white disabled:cursor-default disabled:opacity-40"
-          >
-            {continueLabel}
-          </button>
+          {/* Sin acción (por ejemplo, esperando) no hay botón. */}
+          {onContinue && (
+            <button
+              type="button"
+              onClick={onContinue}
+              disabled={!canContinue}
+              className="col-start-3 row-start-1 h-9 cursor-pointer justify-self-end rounded-full bg-accent px-6 text-[14px] font-semibold text-white disabled:cursor-default disabled:opacity-40"
+            >
+              {continueLabel}
+            </button>
+          )}
         </footer>
       </motion.section>
     </main>
