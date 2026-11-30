@@ -8,7 +8,7 @@ import { BACKGROUND, IN_DOKKA, tellDokka } from '../background';
 /**
  * Primera pantalla: las ventanas se retiran, el escritorio se difumina poco a
  * poco y, ya difuminado, aparecen los saludos. Dentro de Dokka las ventanas de
- * verdad ya se minimizaron y el fondo es la pantalla del usuario.
+ * verdad ya se minimizaron y detrás está la pantalla real: la difumina Dokka.
  */
 export function Hello({ onContinue }: { onContinue: () => void }) {
   const still = useReducedMotion() ?? false;
@@ -41,20 +41,23 @@ export function Hello({ onContinue }: { onContinue: () => void }) {
     };
   }, [ready, onContinue]);
 
+  // Dokka muestra la ventana y empieza a difuminar al recibirlo.
+  useEffect(() => tellDokka('listo'), []);
+
   const blurred = { filter: `blur(${BLUR_PIXELS}px)`, scale: 1.08 };
 
   return (
     <main className="relative grid h-full place-items-center text-white">
-      <motion.img
-        className="absolute inset-0 size-full object-cover"
-        src={BACKGROUND}
-        // Con el fondo ya cargado, Dokka muestra la ventana sin parpadeo.
-        onLoad={() => tellDokka('listo')}
-        alt=""
-        initial={still ? blurred : { filter: 'blur(0px)', scale: 1 }}
-        animate={blurred}
-        transition={{ delay: BLUR_DELAY, duration: BLUR_SECONDS, ease: 'easeInOut' }}
-      />
+      {!IN_DOKKA && (
+        <motion.img
+          className="absolute inset-0 size-full object-cover"
+          src={BACKGROUND}
+          alt=""
+          initial={still ? blurred : { filter: 'blur(0px)', scale: 1 }}
+          animate={blurred}
+          transition={{ delay: BLUR_DELAY, duration: BLUR_SECONDS, ease: 'easeInOut' }}
+        />
+      )}
       <motion.div
         className="absolute inset-0 bg-veil"
         initial={{ opacity: 0 }}

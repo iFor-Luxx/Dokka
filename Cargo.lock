@@ -305,6 +305,7 @@ dependencies = [
  "dokka-contracts",
  "webview2-com",
  "windows",
+ "windows-numerics",
 ]
 
 [[package]]

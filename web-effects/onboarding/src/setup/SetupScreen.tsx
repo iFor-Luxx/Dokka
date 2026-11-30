@@ -2,7 +2,7 @@ import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 
 import { BLUR_PIXELS } from '../hola/timeline';
-import { BACKGROUND } from '../background';
+import { BACKGROUND, IN_DOKKA } from '../background';
 
 type Props = {
   /** Paso actual, empezando en 1 (el "hola"). */
@@ -36,12 +36,15 @@ const STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 export function SetupScreen({ step, title, subtitle, icon, art, children, wide, middle, background, onBack, onContinue, continueLabel = 'Continuar', canContinue = true }: Props) {
   return (
     <main className="relative grid h-full place-items-center text-[15px] text-ink">
-      <img
-        className="absolute inset-0 size-full scale-[1.08] object-cover"
-        style={{ filter: `blur(${BLUR_PIXELS}px)` }}
-        src={BACKGROUND}
-        alt=""
-      />
+      {/* Dentro de Dokka detrás está la pantalla real, ya difuminada. */}
+      {!IN_DOKKA && (
+        <img
+          className="absolute inset-0 size-full scale-[1.08] object-cover"
+          style={{ filter: `blur(${BLUR_PIXELS}px)` }}
+          src={BACKGROUND}
+          alt=""
+        />
+      )}
       <div className="absolute inset-0 bg-veil" />
 
       <motion.section

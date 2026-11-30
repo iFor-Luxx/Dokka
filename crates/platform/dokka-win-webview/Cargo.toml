@@ -7,7 +7,15 @@ publish.workspace = true
 [dependencies]
 dokka-contracts.workspace = true
 webview2-com = "0.39.1"
+windows-numerics.workspace = true
 windows = { workspace = true, features = [
+    "Foundation",
+    "System",
+    "UI_Composition",
+    "UI_Composition_Desktop",
+    "Win32_Graphics_Dwm",
+    "Win32_System_WinRT",
+    "Win32_System_WinRT_Composition",
     "Win32_Foundation",
     "Win32_Graphics_Gdi",
     "Win32_System_Com",

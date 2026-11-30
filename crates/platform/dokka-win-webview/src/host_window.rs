@@ -6,6 +6,7 @@ use webview2_com::Microsoft::Web::WebView2::Win32::{ICoreWebView2, ICoreWebView2
 use windows::Win32::Foundation::{
     ERROR_CLASS_ALREADY_EXISTS, GetLastError, HWND, LPARAM, LRESULT, RECT, WPARAM,
 };
+use windows::Win32::Graphics::Dwm::{DWMWA_USE_HOSTBACKDROPBRUSH, DwmSetWindowAttribute};
 use windows::Win32::Graphics::Gdi::{
     GetMonitorInfoW, MONITOR_DEFAULTTOPRIMARY, MONITORINFO, MonitorFromWindow,
 };
@@ -15,9 +16,11 @@ use windows::Win32::UI::WindowsAndMessaging::{
     GetWindowLongPtrW, HWND_TOPMOST, IDC_ARROW, IsWindowVisible, KillTimer, LoadCursorW,
     RegisterClassExW, SM_CXSCREEN, SM_CYSCREEN, SWP_NOACTIVATE, SetTimer, SetWindowLongPtrW,
     SetWindowPos, WM_CLOSE, WM_DESTROY, WM_NCDESTROY, WM_SIZE, WM_TIMER, WNDCLASSEXW,
-    WS_EX_TOPMOST, WS_POPUP, WS_SYSMENU,
+    WS_EX_NOREDIRECTIONBITMAP, WS_EX_TOPMOST, WS_POPUP, WS_SYSMENU,
 };
-use windows::core::{Error, w};
+use windows::core::{BOOL, Error, w};
+
+use crate::backdrop::Backdrop;
 
 const SHOW_LIMIT_TIMER: usize = 1;
 const SHOW_LIMIT_MILLISECONDS: u32 = 10_000;
@@ -27,6 +30,8 @@ pub(crate) struct Slot {
     pub hwnd: HWND,
     pub controller: Option<ICoreWebView2Controller>,
     pub core: Option<ICoreWebView2>,
+    /// Cristal tras la página; sin él la pantalla se ve nítida.
+    pub backdrop: Option<Backdrop>,
     /// Lo elegido en el recorrido, aún sin recoger.
     pub choices: Option<String>,
 }
@@ -37,6 +42,7 @@ impl Slot {
             hwnd: HWND::default(),
             controller: None,
             core: None,
+            backdrop: None,
             choices: None,
         }
     }
@@ -63,7 +69,8 @@ pub(crate) fn create_window(shared: &Shared) -> Result<(), Error> {
         }
         let (width, height) = screen_size();
         let window = CreateWindowExW(
-            WS_EX_TOPMOST,
+            // Sin superficie propia: lo que la página deja libre se ve.
+            WS_EX_TOPMOST | WS_EX_NOREDIRECTIONBITMAP,
             class_name,
             w!("Dokka"),
             WS_POPUP | WS_SYSMENU,
@@ -79,8 +86,20 @@ pub(crate) fn create_window(shared: &Shared) -> Result<(), Error> {
         // La ventana guarda una referencia propia; se suelta en `WM_NCDESTROY`.
         let owned = Box::new(Rc::clone(shared));
         SetWindowLongPtrW(window, GWLP_USERDATA, Box::into_raw(owned) as isize);
+        // Deja que el cristal vea lo que hay detrás de la ventana.
+        let enabled = BOOL::from(true);
+        DwmSetWindowAttribute(
+            window,
+            DWMWA_USE_HOSTBACKDROPBRUSH,
+            (&raw const enabled).cast(),
+            size_of::<BOOL>() as u32,
+        )?;
+        let backdrop = Backdrop::attach(window)
+            .inspect_err(|error| eprintln!("Dokka no pudo difuminar la pantalla: {error}"))
+            .ok();
         if let Ok(mut slot) = shared.try_borrow_mut() {
             slot.hwnd = window;
+            slot.backdrop = backdrop;
         }
         // Si la página nunca llega a pintar, no se espera para siempre.
         SetTimer(
@@ -212,6 +231,7 @@ unsafe extern "system" fn wndproc(
                     }
                 }
                 slot.core = None;
+                slot.backdrop = None;
                 slot.hwnd = HWND::default();
             }
             // SAFETY: Windows entrega argumentos válidos para este mensaje.

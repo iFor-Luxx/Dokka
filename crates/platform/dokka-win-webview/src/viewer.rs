@@ -30,72 +30,65 @@ use crate::paths;
 const WINDOWS_LEAVE: Duration = Duration::from_millis(700);
 
 /// Recorrido inicial a pantalla completa.
-pub struct OnboardingViewer {
-    shared: Shared,
-}
+#[derive(Default)]
+pub struct OnboardingViewer;
 
 impl OnboardingViewer {
     /// Visor aún sin ventana; `run` la crea.
     pub fn new() -> Self {
-        Self {
-            shared: Rc::new(RefCell::new(Slot::empty())),
-        }
-    }
-}
-
-impl Default for OnboardingViewer {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-impl Drop for OnboardingViewer {
-    fn drop(&mut self) {
-        host_window::destroy(&self.shared);
+        Self
     }
 }
 
 impl OnboardingWindow for OnboardingViewer {
     fn run(&mut self, pages: &Path) -> Result<Option<String>, ContractError> {
-        if !pages.join("index.html").is_file() {
-            return Err(ContractError::NotFound);
-        }
-        let Some(data_dir) = paths::user_data_dir() else {
-            return Err(ContractError::Failed(
-                "no se encontró la carpeta local de datos".to_owned(),
-            ));
-        };
-        let capture_dir = data_dir.join("captura");
-        std::fs::create_dir_all(&capture_dir).map_err(|_| {
-            ContractError::Failed("no se pudo preparar la carpeta local de datos".to_owned())
-        })?;
-        // SAFETY: solo declara el DPI y el modelo de hilos del proceso; si ya
-        // estaban declarados, el aviso se ignora.
-        unsafe {
-            let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-            let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
-        }
-        // Aún no hay nada de Dokka en marcha: esperar aquí no congela nada.
-        desktop::minimize_open_windows();
-        std::thread::sleep(WINDOWS_LEAVE);
-        let capture = capture_dir.join("pantalla.bmp");
-        desktop::capture_screen(&capture).map_err(ContractError::Failed)?;
-        let opened = host_window::create_window(&self.shared).map_err(|error| {
-            ContractError::Failed(format!("no se pudo abrir la ventana: {error}"))
-        });
-        if opened.is_ok() {
-            start_environment(&self.shared, pages.to_path_buf(), data_dir);
-            wait_until_closed(&self.shared);
-        }
-        // La foto de la pantalla no se queda guardada.
-        let _ = std::fs::remove_file(&capture);
-        opened?;
-        Ok(self
-            .shared
-            .try_borrow_mut()
-            .ok()
-            .and_then(|mut slot| slot.choices.take()))
+        // En un hilo propio: su cola y su cristal no estorban a los de Dokka,
+        // que se crean después en el hilo principal.
+        std::thread::scope(|scope| scope.spawn(|| show(pages)).join())
+            .unwrap_or_else(|_| Err(ContractError::Failed("el recorrido se detuvo".to_owned())))
     }
+}
+
+/// Muestra el recorrido en este hilo y espera a que se cierre.
+fn show(pages: &Path) -> Result<Option<String>, ContractError> {
+    let shared: Shared = Rc::new(RefCell::new(Slot::empty()));
+    if !pages.join("index.html").is_file() {
+        return Err(ContractError::NotFound);
+    }
+    let Some(data_dir) = paths::user_data_dir() else {
+        return Err(ContractError::Failed(
+            "no se encontró la carpeta local de datos".to_owned(),
+        ));
+    };
+    let capture_dir = data_dir.join("captura");
+    std::fs::create_dir_all(&capture_dir).map_err(|_| {
+        ContractError::Failed("no se pudo preparar la carpeta local de datos".to_owned())
+    })?;
+    // SAFETY: solo declara el DPI y el modelo de hilos del proceso; si ya
+    // estaban declarados, el aviso se ignora.
+    unsafe {
+        let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+    }
+    // Aún no hay nada de Dokka en marcha: esperar aquí no congela nada.
+    desktop::minimize_open_windows();
+    std::thread::sleep(WINDOWS_LEAVE);
+    let capture = capture_dir.join("pantalla.bmp");
+    desktop::capture_screen(&capture).map_err(ContractError::Failed)?;
+    let opened = host_window::create_window(&shared)
+        .map_err(|error| ContractError::Failed(format!("no se pudo abrir la ventana: {error}")));
+    if opened.is_ok() {
+        start_environment(&shared, pages.to_path_buf(), data_dir);
+        wait_until_closed(&shared);
+    }
+    // La foto de la pantalla no se queda guardada.
+    let _ = std::fs::remove_file(&capture);
+    opened?;
+    let choices = shared
+        .try_borrow_mut()
+        .ok()
+        .and_then(|mut slot| slot.choices.take());
+    Ok(choices)
 }
 
 /// Atiende los mensajes hasta que la ventana desaparezca.

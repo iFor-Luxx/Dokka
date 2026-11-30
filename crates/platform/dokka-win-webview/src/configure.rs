@@ -6,8 +6,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::{Interface, PCWSTR, PWSTR, w};
 
 use webview2_com::Microsoft::Web::WebView2::Win32::{
-    COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_ALLOW, ICoreWebView2, ICoreWebView2_3,
-    ICoreWebView2Controller,
+    COREWEBVIEW2_COLOR, COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_ALLOW, ICoreWebView2,
+    ICoreWebView2_3, ICoreWebView2Controller, ICoreWebView2Controller2,
 };
 use webview2_com::{
     CoTaskMemPWSTR, NavigationStartingEventHandler, NewWindowRequestedEventHandler,
@@ -17,7 +17,7 @@ use webview2_com::{
 use crate::host_window::{self, Shared};
 use crate::paths;
 
-/// Aviso de la página: el fondo ya está pintado.
+/// Aviso de la página: ya está lista para mostrarse.
 const READY: &str = "listo";
 
 /// Nombre virtual que sirve la carpeta de páginas.
@@ -31,6 +31,10 @@ pub(crate) fn show(
     pages: &str,
 ) {
     limit_settings(core);
+    if clear_background(controller).is_err() {
+        fail(shared, "no se pudo dejar ver la pantalla");
+        return;
+    }
     if map_host(core, w!("onboarding.dokka"), pages).is_err() {
         fail(shared, "no se pudo servir la carpeta del recorrido");
         return;
@@ -50,8 +54,31 @@ pub(crate) fn show(
         fail(shared, "no se pudo abrir la página del recorrido");
         return;
     }
-    // La ventana se muestra cuando la página avisa de que ya pintó el fondo.
+    // La ventana se muestra cuando la página avisa de que está lista.
     resize(controller, hwnd_of(shared));
+}
+
+/// Sin fondo propio: donde la página no pinta se ve la pantalla real.
+fn clear_background(controller: &ICoreWebView2Controller) -> windows::core::Result<()> {
+    let controller: ICoreWebView2Controller2 = controller.cast()?;
+    // SAFETY: el visor sigue vivo y el color va por valor.
+    unsafe {
+        controller.SetDefaultBackgroundColor(COREWEBVIEW2_COLOR {
+            A: 0,
+            R: 0,
+            G: 0,
+            B: 0,
+        })
+    }
+}
+
+fn blur_screen(shared: &Shared) {
+    if let Ok(slot) = shared.try_borrow()
+        && let Some(backdrop) = slot.backdrop.as_ref()
+        && let Err(error) = backdrop.blur()
+    {
+        eprintln!("Dokka no pudo difuminar la pantalla: {error}");
+    }
 }
 
 /// Sin menú contextual, sin zoom, sin barra de estado y sin herramientas
@@ -113,7 +140,7 @@ fn watch_close(shared: &Shared, core: &ICoreWebView2) {
     }
 }
 
-/// La página avisa con `listo` al pintar el fondo; el resto es lo elegido.
+/// La página avisa con `listo` al arrancar; el resto es lo elegido.
 /// Solo llega del host propio porque no se navega fuera de él.
 fn watch_messages(shared: &Shared, core: &ICoreWebView2) {
     let owned = std::rc::Rc::clone(shared);
@@ -127,6 +154,7 @@ fn watch_messages(shared: &Shared, core: &ICoreWebView2) {
             let text = CoTaskMemPWSTR::from(raw).to_string();
             if text == READY {
                 show_window(&owned);
+                blur_screen(&owned);
             } else if let Ok(mut slot) = owned.try_borrow_mut() {
                 slot.choices = Some(text);
             }

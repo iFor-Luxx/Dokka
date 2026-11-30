@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 
-import { BACKGROUND, IN_DOKKA } from '../background';
+import { IN_DOKKA } from '../background';
 import { Desktop } from '../desktop/Desktop';
 
 const TIPS = [
@@ -36,13 +36,11 @@ export function WelcomeScreen() {
 
   return (
     <main className="relative grid h-full place-items-center overflow-hidden text-ink">
-      <div className="absolute inset-0">
-        {IN_DOKKA ? (
-          <img className="size-full object-cover" src={BACKGROUND} alt="" />
-        ) : (
+      {!IN_DOKKA && (
+        <div className="absolute inset-0">
           <Desktop assemble={false} />
-        )}
-      </div>
+        </div>
+      )}
 
       <AnimatePresence>
         {open && (
