@@ -13,7 +13,8 @@ use super::logic::{
     DockSwitch, ListCounts, SliderTarget, about_button_at, battery_segment_at, battery_switch_at,
     datetime_button_at, datetime_switch_at, dock_slider_at, dock_switch_at, general_row_at,
     icon_scale_from, icon_scale_to, language_button_at, language_segment_at, magnification_from,
-    magnification_to, menubar_switch_at, storage_button_at, taskbar_switch_at,
+    magnification_to, menubar_switch_at, storage_button_at, taskbar_switch_at, update_check_at,
+    update_switch_at, update_view_at,
 };
 use super::painted::PaintedControl;
 use super::slider_pointer::{clamped_slider_value, drag_track, slider_value_at_x_for};
@@ -87,6 +88,12 @@ pub(crate) fn control_at(
     if language_segment_at(general, width, counts.languages, scroll, x, y).is_some() {
         return Some(PaintedControl::LanguageSegment);
     }
+    if let Some(index) = update_switch_at(general, width, scroll, x, y) {
+        return Some(PaintedControl::UpdateSwitch(index));
+    }
+    if update_check_at(general, width, scroll, x, y).is_some() {
+        return Some(PaintedControl::UpdateCheck);
+    }
     if let Some(button) = datetime_button_at(general, width, scroll, x, y)
         .or_else(|| language_button_at(general, width, counts.languages, scroll, x, y))
     {
@@ -132,6 +139,7 @@ impl Settings {
             self.values_mut().control =
                 control_at(self.selected(), general, width, scroll, counts, x, y);
             self.refresh_uninstall_hover(width, scroll, x, y);
+            self.refresh_update_hover(width, scroll, x, y);
         }
         if self.values().control.is_none() {
             self.values_mut().control = datetime_hover(self, x, y);

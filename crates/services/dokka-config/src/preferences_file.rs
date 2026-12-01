@@ -3,7 +3,7 @@
 //! Formato `clave=valor`, sin dependencias: las claves desconocidas o los
 //! valores mal escritos se ignoran y queda el valor de fábrica; los números
 //! se limitan a su rango. La escritura es atómica (borrador y renombre).
-//! El detalle del dock y de la barra vive en sus módulos.
+//! El detalle del dock, de la barra y de las actualizaciones vive en sus módulos.
 
 use std::fs;
 use std::io::ErrorKind;
@@ -15,6 +15,7 @@ use dokka_model::Preferences;
 use super::preferences_dock::{apply_dock, render_dock};
 use super::preferences_general::{apply_general, render_general};
 use super::preferences_menubar::{apply_menubar, render_menubar};
+use super::preferences_updates::{apply_updates, render_updates};
 
 /// Preferencias guardadas en `%APPDATA%\Dokka\preferences.txt`.
 #[derive(Debug)]
@@ -74,8 +75,11 @@ pub fn apply_preference_lines(preferences: &mut Preferences, text: &str) {
 }
 
 fn apply(preferences: &mut Preferences, key: &str, value: &str) {
-    // Una clave es de una sola parte: si no es del dock ni general, se prueba la barra.
-    if !apply_dock(preferences, key, value) && !apply_general(preferences, key, value) {
+    // Una clave es de una sola parte: se prueba cada familia por orden.
+    if !apply_dock(preferences, key, value)
+        && !apply_general(preferences, key, value)
+        && !apply_updates(preferences, key, value)
+    {
         apply_menubar(preferences, key, value);
     }
 }
@@ -86,6 +90,7 @@ fn render(preferences: &Preferences) -> String {
     for (key, value) in render_dock(preferences)
         .into_iter()
         .chain(render_general(preferences))
+        .chain(render_updates(preferences))
         .chain(render_menubar(preferences))
     {
         push(&mut text, key, &value);

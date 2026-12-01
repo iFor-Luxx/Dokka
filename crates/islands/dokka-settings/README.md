@@ -44,11 +44,15 @@ preferidos (el primero es el principal), una línea de ejemplo con la fecha
 larga, la corta y un número con el formato de Windows, las filas de solo
 lectura (región, calendario, temperatura, medida y formatos) y el segmentado
 propio del primer día de la semana (lo usa el calendario de la barra y del
-dock), con su botón a la página de Windows. "Actualización de Dokka" trae su tarjeta
-con la versión instalada (dato del shell) y el aviso de que aún no hay de
-dónde descargar; separada abajo, la fila "Desinstalar Dokka…" en rojo
-(`Uninstall` al shell, que abre el desinstalador) y, sin instalar,
-atenuada con "Solo disponible en la versión instalada". "Almacenamiento" trae el disco con su barra por categorías,
+dock), con su botón a la página de Windows. "Actualización de Dokka" trae la tarjeta de estado con la versión instalada
+(dato del shell) y su situación ("Hay una versión nueva: Y" con la píldora
+"Ver" que abre las novedades, "Buscando…", "Al día", "No se pudo buscar" o el
+progreso), la tarjeta de hábitos con "Buscar automáticamente" (nota "Al abrir
+Dokka y una vez al día") y "Recibir versiones de prueba" (nota "Llegan antes
+y pueden fallar"), la fila "Buscar ahora" con su nota ("Para buscar, Dokka
+consulta las publicaciones en GitHub.") y, separada abajo, la fila
+"Desinstalar Dokka…" en rojo (`Uninstall` al shell, que abre el desinstalador)
+y, sin instalar, atenuada con "Solo disponible en la versión instalada". "Almacenamiento" trae el disco con su barra por categorías,
 la lista con tamaños ("Calculando…" mientras el hilo calcula) y los botones
 de vaciar la papelera (`EmptyTrash`) y ajustes; los demás discos van aparte.
 Barra superior: ocho filas reordenables (Batería, Volumen, Red, Música,
@@ -66,8 +70,9 @@ el historial, la búsqueda y su foco, la fila y la mitad de la píldora bajo el
 cursor, el hover de los semáforos, los valores reales (`set_values` los fija al
 abrir), el deslizador a medias y la fila a medias, con los dibujos creados una vez
 (agarre incluido); decide qué
-hace cada clic (`SettingsAction`: `Changed` o `TaskbarAuto` solo al soltar, para
-no guardar ni redimensionar a cada píxel) y qué puntos arrastran la ventana
+hace cada clic (`SettingsAction`: `Changed`, `TaskbarAuto` solo al soltar, para
+no guardar ni redimensionar a cada píxel, `CheckForUpdates` con "Buscar ahora"
+y `OpenUpdate` con la píldora "Ver") y qué puntos arrastran la ventana
 (`drag_zone`, que nunca incluye un control del contenido), y resume lo dibujado
 (`PaintedSettings` con valores, orden arrastrado y hover del contenido) para que el shell solo
 repinte si cambió algo. Da su `Scene` de 760 × 720 de contenido en una ventana
@@ -92,7 +97,8 @@ salirse de su tercio. El contenido cambia de tamaño entre secciones:
 e iconos sobrantes se ocultan. Al reordenar la cantidad y el estilo no cambian:
 solo se mueven, sin reconstruir. La lógica vive dividida (`content.rs` geometría,
 `general.rs` lista y ficha, `datetime.rs` y `language.rs` fecha e idioma,
-`storage.rs` y `update.rs` sus apartados, `uninstall.rs` su botón,
+`storage.rs` y `update.rs` sus apartados (geometría, golpe y textos de estado),
+`uninstall.rs` su botón,
 `list_counts.rs` cuentas variables,
 `menubar_order.rs` orden, huecos y batería, `slider_map.rs` conversión 0-1, `dock_position.rs` índice de posición,
 `content_hit.rs` golpe, `menubar_drag.rs` arrastre, `reorder_pointer.rs` gesto y
@@ -101,10 +107,13 @@ solo se mueven, sin reconstruir. La lógica vive dividida (`content.rs` geometr�
 `about_buttons.rs` y `about_pc.rs` ficha, `datetime_content.rs` fecha y hora,
 `language_content.rs` idioma y región, `storage_content.rs` con sus tarjetas
 (`storage_cards.rs`, `storage_rows.rs`, `storage_disks.rs`) y su barra
-(`storage_bar.rs`), `update_content.rs` con su botón (`uninstall_button.rs`),
+(`storage_bar.rs`), `update_content.rs` (estado con su píldora y la fila de
+buscar) y `update_switches.rs` (hábitos) con su botón (`uninstall_button.rs`),
 `dock_content.rs` Dock, `menubar_content.rs` barra, `other_content.rs` resto);
 el historial vive en `selection.rs` y el apartado en `general.rs`. El desglose
-de almacenamiento y la versión de Dokka viven en `storage_state.rs`; si el
+de almacenamiento y la versión de Dokka viven en `storage_state.rs`; en qué
+punto está la actualización vive en `update_state.rs` (`set_update_status` la
+fija y `painted` la incluye para repintar); si el
 botón de desinstalar responde vive en `uninstall_state.rs`; la fecha
 viva de "Fecha y hora" vive en `values.rs` (`now`).
 

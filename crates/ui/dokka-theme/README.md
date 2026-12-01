@@ -33,8 +33,10 @@
   marca de fábrica de 2 × 10 y tirador en cápsula de 22 × 15 con borde fino,
   y segmentado de 204 × 28 con aire interior de 2 y texto de 12, agarre de 16
   con aire de 8 al nombre, umbral de arrastre de 4, resaltado de radio 8 y
-  ayuda de 12 bajo la tarjeta, y tarjeta
-  "Próximamente"), franja de la cabecera (del borde superior a 96 solo en
+  ayuda de 12 bajo la tarjeta, tarjeta
+  "Próximamente" y apartado de actualización (tarjeta de estado de 64 con
+  píldora "Ver" de 88 × 32 y radio 16, filas de hábitos de 56 en dos líneas
+  de 13/12, fila "Buscar ahora" de 44 y su nota)), franja de la cabecera (del borde superior a 96 solo en
   la zona de contenido, desenfoque de 24 e intensidad plena a los 32 de
   desplazamiento), con funciones para filas,
   título, tarjetas y franja. `measures/control_gallery.rs` para la galería del modo
