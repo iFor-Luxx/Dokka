@@ -46,7 +46,10 @@ dibuja ni responde y el alto se recalcula; Pantalla solo con brillo DDC;
 burbuja de cristal "Editar controles" centrada bajo la rejilla (solo sin
 editar) y modo editar con botón "−" redondo (rectángulo plano, no texto) en
 la esquina superior izquierda de cada pieza visible, sin acción en el resto:
-el alto suma rejilla más hueco y burbuja y cabe en la ventana de 560): Red con dos círculos blancos,
+el alto suma rejilla más hueco y burbuja y cabe en la ventana de 560;
+arrastre con `ControlDrag` en las props, `drop_target` ante qué pieza cae y
+escena con hueco punteado en el destino más la pieza levantada sobre el
+cursor, sin botón "−" y con sombra marcada): Red con dos círculos blancos,
 música de dos por dos con textos recortados a 16, Preferencias con dos círculos
 y textos de cápsula en 12/11 recortados a 12 con "…", Pantalla si hay,
 Sonido y cuatro círculos; fondo invisible sin cristal y piezas en cristal
@@ -79,7 +82,8 @@ de búsqueda con lupa y borde azul de foco más las categorías con cuadrito de
 color, secciones con título gris y línea separadora, cada control dibujado
 por la vista previa del centro al mismo tamaño con su nombre debajo —los del
 centro atenuados—, y pie fijo con aviso y botón azul "Aceptar"; sin lógica:
-categoría, búsqueda, desplazamientos y el golpe `GalleryHit` los da el
+categoría, búsqueda, desplazamientos, el golpe `GalleryHit` y el origen del
+arrastre (`gallery_control_at`: el control quitado bajo el punto) los da el
 componente y la isla decide) y panel de batería (`battery_panel`: cristal único Tahoe de 320 con título
 "Batería", rejilla de tres columnas con anillo de 64 y porcentaje más tipo/"Cargando"/"Hace N min" o filas
 con círculo de 34, nombre, porcentaje y batería; tamaño por estilo y aparatos, sin interacción) y tarjeta

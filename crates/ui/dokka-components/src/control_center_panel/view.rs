@@ -1,4 +1,4 @@
-use dokka_model::HiddenControls;
+use dokka_model::{ControlArrangement, ControlItem, HiddenControls};
 use dokka_scene::{Overlay, Panel, Rect, Size};
 use dokka_theme::{Theme, control_center as measures};
 
@@ -6,6 +6,7 @@ use super::ControlCenterProps;
 use super::brightness::add_brightness;
 use super::capsules::add_capsules;
 use super::circles::add_circles;
+use super::drag_view::control_center_drag;
 use super::edit::{add_edit_chrome, total_height};
 use super::icons::ControlCenterIcons;
 use super::layout::arrange;
@@ -41,6 +42,20 @@ pub fn control_center_panel(
     props: &ControlCenterProps,
     editing: bool,
 ) -> Overlay {
+    if let Some(drag) = &props.drag {
+        // Interino: el acomodo sale de lo oculto con tamaños de fábrica hasta
+        // que las props traigan `arrangement` (otro agente); el dibujo del
+        // arrastre ya lee de `ControlArrangement`.
+        return control_center_drag(
+            theme,
+            icons,
+            bounds,
+            props,
+            &arrangement_from(props),
+            drag,
+            editing,
+        );
+    }
     let layout = arrange(bounds, props.hidden, props.brightness.is_some());
     let mut pieces = Pieces::new();
     add_capsules(&mut pieces, theme, &layout, props, icons);
@@ -86,4 +101,18 @@ pub fn control_center_panel(
         scale: 1.0,
         origin: (0.0, 0.0),
     }
+}
+
+/// Acomodo con lo oculto de las props y tamaños de fábrica.
+///
+/// Interino hasta que las props traigan `arrangement` (otro agente): con
+/// tamaños de fábrica la rejilla coincide con `arrange`.
+fn arrangement_from(props: &ControlCenterProps) -> ControlArrangement {
+    let mut arrangement = ControlArrangement::factory();
+    for item in ControlItem::FACTORY_ORDER {
+        if props.hidden.contains(item) {
+            arrangement.hide(item);
+        }
+    }
+    arrangement
 }

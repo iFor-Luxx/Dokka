@@ -148,6 +148,10 @@ pub struct TrayColors {
     pub battery_track: Color,
     /// Punto sobre el icono de actualización pendiente: el naranja del tema.
     pub update_dot: Color,
+    /// Relleno suave del hueco de destino al arrastrar.
+    pub drop_fill: Color,
+    /// Puntos claros del borde discontinuo del hueco de destino.
+    pub drop_border: Color,
 }
 
 /// Colores de la ventana de Preferencias en tema claro.

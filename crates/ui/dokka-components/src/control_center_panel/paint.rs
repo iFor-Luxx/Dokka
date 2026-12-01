@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use dokka_scene::{Color, Drawing, Icon, IconImage, Panel, Rect, Text, TextAlign};
+use dokka_scene::{Color, Dot, Drawing, Icon, IconImage, Panel, Rect, Text, TextAlign};
 use dokka_theme::{Theme, control_center as measures, tray_glass as glass};
 
 /// Lo que aporta una zona del panel: piezas, planos, textos e iconos.
@@ -13,6 +13,8 @@ pub(crate) struct Pieces {
     pub flats: Vec<Panel>,
     pub texts: Vec<Text>,
     pub icons: Vec<Icon>,
+    /// Puntos del borde del hueco de destino al arrastrar.
+    pub dots: Vec<Dot>,
 }
 
 impl Pieces {
