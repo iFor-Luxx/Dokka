@@ -89,13 +89,8 @@ pub(crate) fn tick_updates(session: &mut DockSession, surface: &mut Surface) {
     }
     maybe_show_card(session, surface, &status);
     match session.menubar.take_update_request() {
-        Some(UpdateRequest::Open) => {
-            crate::update_window::open_or_focus_updates(session, surface);
-        }
-        Some(UpdateRequest::Install) => {
-            if let Some(updater) = session.updater.as_ref() {
-                updater.install();
-            }
+        // "Instalar" de la tarjeta abre las novedades; instalar se decide en la ventana.
+        Some(UpdateRequest::Open | UpdateRequest::Install) => {
             crate::update_window::open_or_focus_updates(session, surface);
         }
         None => {}

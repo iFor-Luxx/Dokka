@@ -11,4 +11,8 @@ pub enum UpdateAction {
     Cancel,
     /// Reintentar lo que falló.
     Retry,
+    /// Minimizar la ventana (semáforo amarillo).
+    Minimize,
+    /// Estirar o devolver la ventana (semáforo verde); el shell la reajusta.
+    Zoom,
 }

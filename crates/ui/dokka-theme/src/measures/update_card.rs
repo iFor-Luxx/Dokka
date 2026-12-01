@@ -35,6 +35,9 @@ pub const BADGE_ICON_SIDE: f32 = 32.0;
 /// Tamaño del glifo Lucide de la insignia: llena el lienzo de 100.
 pub const BADGE_GLYPH_SIZE: f32 = DRAWING_SIDE;
 /// Separación entre la insignia y los textos.
+/// Aire entre la tarjeta y el borde derecho de la pantalla, como una
+/// notificación de macOS.
+pub const SCREEN_MARGIN: f32 = 12.0;
 pub const CONTENT_GAP: f32 = 12.0;
 /// Separación entre los textos y los botones.
 pub const TEXT_BUTTON_GAP: f32 = 14.0;

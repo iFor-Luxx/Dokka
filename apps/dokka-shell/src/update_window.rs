@@ -55,6 +55,8 @@ pub(crate) fn open_or_focus_updates(session: &mut DockSession, surface: &mut Sur
     {
         return;
     }
+    session.update_height = dokka_theme::updates::HEIGHT;
+    apply_height(session, surface);
     if surface.update_show().is_err() {
         return;
     }
@@ -76,14 +78,67 @@ fn to_content(x: f32, y: f32) -> (f32, f32) {
 }
 
 /// `true` si el punto cae en el contenido.
-fn in_content(x: f32, y: f32) -> bool {
+fn in_content(height: f32, x: f32, y: f32) -> bool {
     let (cx, cy) = to_content(x, y);
-    cx >= 0.0 && cy >= 0.0 && cx < dokka_theme::updates::WIDTH && cy < dokka_theme::updates::HEIGHT
+    cx >= 0.0 && cy >= 0.0 && cx < dokka_theme::updates::WIDTH && cy < height
+}
+
+/// Alto lógico actual de la ventana (el de la isla).
+fn window_height(session: &DockSession) -> f32 {
+    session
+        .update_window
+        .as_ref()
+        .map_or(dokka_theme::updates::HEIGHT, |window| {
+            window.window_height()
+        })
+}
+
+/// Pone la ventana a su alto actual si cambió (estirar, volver o cambiar de estado).
+fn apply_height(session: &mut DockSession, surface: &mut Surface) {
+    let height = window_height(session);
+    if (height - session.update_height).abs() < 0.5 {
+        return;
+    }
+    match surface.update_resize_height(height, dokka_theme::updates::SHADOW_MARGIN) {
+        Ok(shift) => {
+            session.update_height = height;
+            // Si la ventana tuvo que subir, el dibujo se queda donde estaba.
+            if let Some(window) = session.update_window.as_mut() {
+                window.begin_shift(shift);
+            }
+        }
+        Err(_) => eprintln!("Dokka no pudo cambiar el alto de la ventana de actualización"),
+    }
+}
+
+/// Avanza la animación de estirar; el redibujo y el ajuste de la ventana
+/// los hace `render_update`. `true` si aún se mueve.
+pub(crate) fn advance_update(session: &mut DockSession, seconds: f32) -> bool {
+    if !session.update_open {
+        return false;
+    }
+    session
+        .update_window
+        .as_mut()
+        .is_some_and(|window| window.advance(seconds))
+}
+
+/// Estira o devuelve la ventana: dice a la isla cuánto cabe en pantalla.
+fn toggle_update_zoom(session: &mut DockSession, surface: &mut Surface) {
+    let [_, work_height] = surface.work_area_logical(true);
+    let room = work_height
+        - dokka_theme::updates::SHADOW_MARGIN * 2.0
+        - dokka_theme::updates::ZOOM_SCREEN_MARGIN * 2.0;
+    if let Some(window) = session.update_window.as_mut() {
+        window.set_max_height(room);
+        window.toggle_zoom();
+    }
+    apply_height(session, surface);
 }
 
 /// Botón abajo: la isla lo recuerda; en la franja arrastra Windows.
 pub(crate) fn press_over_update(session: &mut DockSession, surface: &Surface, x: f32, y: f32) {
-    if !in_content(x, y) {
+    if !in_content(window_height(session), x, y) {
         session.update_pressed = false;
         return;
     }
@@ -103,10 +158,11 @@ pub(crate) fn press_over_update(session: &mut DockSession, surface: &Surface, x:
 
 /// Movimiento: resalta lo que hay bajo el cursor.
 pub(crate) fn move_over_update(session: &mut DockSession, x: f32, y: f32) {
+    let height = window_height(session);
     let Some(window) = session.update_window.as_mut() else {
         return;
     };
-    if !in_content(x, y) {
+    if !in_content(height, x, y) {
         window.pointer_left();
         return;
     }
@@ -137,6 +193,8 @@ pub(crate) fn click_update(
     };
     match action {
         UpdateAction::Close => close_updates(session, surface),
+        UpdateAction::Minimize => surface.update_minimize(),
+        UpdateAction::Zoom => toggle_update_zoom(session, surface),
         UpdateAction::Install => {
             if let Some(updater) = session.updater.as_ref() {
                 updater.install();
@@ -210,6 +268,7 @@ pub(crate) fn render_update(
     if !session.update_open {
         return Ok(());
     }
+    apply_height(session, surface);
     let Some(window) = session.update_window.as_mut() else {
         return Ok(());
     };

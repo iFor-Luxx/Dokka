@@ -20,19 +20,6 @@ pub const SHADOW_BLUR: f32 = 30.0;
 /// La sombra cae unos 8 hacia abajo, como en Preferencias.
 pub const SHADOW_OFFSET_Y: f32 = 8.0;
 
-/// Diámetro de cada semáforo (solo el rojo responde: cierra).
-pub const TRAFFIC_DIAMETER: f32 = 12.0;
-/// Distancia entre bordes izquierdos de semáforos seguidos.
-pub const TRAFFIC_PITCH: f32 = 20.0;
-/// Borde izquierdo del semáforo rojo.
-pub const TRAFFIC_LEFT: f32 = 20.0;
-/// Borde superior de los semáforos.
-pub const TRAFFIC_TOP: f32 = 20.0;
-/// Aire para pulsar el semáforo rojo alrededor de su círculo.
-pub const TRAFFIC_HIT_PADDING: f32 = 6.0;
-/// Grosor de la X que aparece sobre el rojo al pasar el cursor.
-pub const TRAFFIC_GLYPH_WIDTH: f32 = 2.5;
-
 /// Cabecera con el icono a la izquierda y los textos a la derecha.
 pub const HEADER_TOP: f32 = 56.0;
 pub const HEADER_LEFT: f32 = 28.0;
@@ -77,6 +64,27 @@ pub const NOTES_BODY_MAX: usize = 66;
 pub const NOTES_ITEM_MAX: usize = 62;
 /// Lo que baja la rueda de una vez en las novedades.
 pub const SCROLL_STEP: f32 = 48.0;
+/// Altura del desenfoque progresivo arriba y abajo de las novedades.
+pub const VEIL_HEIGHT: f32 = 26.0;
+
+/// Fuerza máxima del desenfoque de las novedades (1 = la de Preferencias).
+pub const VEIL_MAX_STRENGTH: f32 = 0.45;
+/// Lo que hay que desplazar para que el desenfoque llegue a su fuerza plena.
+pub const VEIL_FULL_SCROLL: f32 = 28.0;
+/// Barrita de desplazamiento: ancho normal, ancho al pasar el cursor, aire al
+/// borde de la tarjeta y a sus extremos, y largo mínimo.
+pub const SCROLL_THUMB_WIDTH: f32 = 6.0;
+pub const SCROLL_THUMB_WIDTH_WIDE: f32 = 9.0;
+pub const SCROLL_THUMB_EDGE: f32 = 4.0;
+pub const SCROLL_THUMB_INSET: f32 = 10.0;
+pub const SCROLL_THUMB_MIN: f32 = 36.0;
+/// Segundos que se queda la barrita tras el último movimiento.
+pub const SCROLL_HOLD_SECONDS: f32 = 0.9;
+/// Velocidad de aparecer y de desvanecerse (1 es ir de 0 a 1 en un segundo).
+pub const SCROLL_FADE_IN_SPEED: f32 = 8.0;
+pub const SCROLL_FADE_OUT_SPEED: f32 = 3.5;
+/// Pasos de transparencia de la barrita (menos pasos, menos repintados).
+pub const SCROLL_FADE_STEPS: f32 = 8.0;
 
 /// Pie con el aviso a la izquierda y los botones a la derecha.
 pub const FOOTER_HEIGHT: f32 = 74.0;
@@ -102,20 +110,29 @@ pub const BADGE_RADIUS: f32 = 23.0;
 /// Círculo de "al día" o de error.
 pub const STATUS_SIDE: f32 = 88.0;
 pub const CENTER_TITLE_SIZE: f32 = 21.0;
-pub const CENTER_TITLE_GAP: f32 = 8.0;
+pub const CENTER_TITLE_GAP: f32 = 16.0;
+/// Alto de la línea del título centrado.
+pub const CENTER_TITLE_LINE: f32 = 28.0;
+/// Aire entre el título y la primera línea de detalle.
+pub const CENTER_DETAIL_GAP: f32 = 6.0;
+/// Alto de cada línea de detalle (la fuente es de 13).
+pub const CENTER_DETAIL_LINE: f32 = 21.0;
 pub const CENTER_DETAIL_SIZE: f32 = 13.0;
 /// Barra de avance de la descarga.
 pub const BAR_WIDTH: f32 = 320.0;
 pub const BAR_HEIGHT: f32 = 6.0;
 pub const BAR_RADIUS: f32 = BAR_HEIGHT / 2.0;
-pub const BAR_GAP: f32 = 10.0;
+pub const BAR_GAP: f32 = 22.0;
 
 /// Alto de la zona superior que arrastra la ventana (sin controles).
 pub const DRAG_HEIGHT: f32 = 64.0;
 
-/// Borde superior del pie.
-pub fn footer_top() -> f32 {
-    HEIGHT - FOOTER_HEIGHT
+/// Aire que se deja arriba y abajo de la pantalla al estirar la ventana.
+pub const ZOOM_SCREEN_MARGIN: f32 = 24.0;
+
+/// Borde superior del pie para una ventana de ese alto.
+pub fn footer_top(height: f32) -> f32 {
+    height - FOOTER_HEIGHT
 }
 
 /// Ancho de la tarjeta de novedades.
@@ -124,18 +141,23 @@ pub fn card_width() -> f32 {
 }
 
 /// Alto de la tarjeta: de la cabecera al pie.
-pub fn card_height() -> f32 {
-    footer_top() - CARD_TOP
+pub fn card_height(height: f32) -> f32 {
+    footer_top(height) - CARD_TOP
 }
 
 /// Alto visible del texto dentro de la tarjeta, sin su aire.
-pub fn notes_visible_height() -> f32 {
-    card_height() - CARD_PAD_Y * 2.0
+pub fn notes_visible_height(height: f32) -> f32 {
+    card_height(height) - CARD_PAD_Y * 2.0
+}
+
+/// Alto de ventana en el que caben unas novedades de ese alto sin bajar la rueda.
+pub fn height_for_notes(notes_content: f32) -> f32 {
+    CARD_TOP + CARD_PAD_Y * 2.0 + notes_content + FOOTER_HEIGHT
 }
 
 /// Rectángulo del botón principal, pegado a la derecha del pie.
-pub fn primary_rect() -> (f32, f32, f32, f32) {
-    let y = footer_top() + FOOTER_GAP;
+pub fn primary_rect(height: f32) -> (f32, f32, f32, f32) {
+    let y = footer_top(height) + FOOTER_GAP;
     (
         WIDTH - FOOTER_MARGIN - PRIMARY_WIDTH,
         y,
@@ -145,8 +167,8 @@ pub fn primary_rect() -> (f32, f32, f32, f32) {
 }
 
 /// Rectángulo del botón secundario, a la izquierda del principal.
-pub fn secondary_rect() -> (f32, f32, f32, f32) {
-    let (px, y, _, h) = primary_rect();
+pub fn secondary_rect(height: f32) -> (f32, f32, f32, f32) {
+    let (px, y, _, h) = primary_rect(height);
     (px - BUTTON_GAP - SECONDARY_WIDTH, y, SECONDARY_WIDTH, h)
 }
 

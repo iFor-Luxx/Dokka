@@ -64,6 +64,8 @@ pub(crate) struct DockSession {
     pub(crate) update_open: bool,
     /// `true` entre el botón abajo y el clic sobre la actualización.
     pub(crate) update_pressed: bool,
+    /// Alto lógico con el que está colocada la ventana de actualización.
+    pub(crate) update_height: f32,
     /// Última escena de actualización ya dibujada, para no repintar igual.
     pub(crate) update_painted: Option<dokka_updates::PaintedUpdate>,
     /// `true` con `--update-demo` en depuración: fuente falsa sin marcador.
@@ -129,6 +131,7 @@ impl DockSession {
             launchpad: Launchpad::new(),
             updater: None,
             update_window: None,
+            update_height: dokka_theme::updates::HEIGHT,
             update_last: UpdateStatus::default(),
             update_current: None,
             update_open: false,
@@ -220,6 +223,11 @@ impl DockSession {
         self.dock.is_animating()
             || self.previews.is_waiting()
             || self.menubar.is_control_closing()
+            || (self.update_open
+                && self
+                    .update_window
+                    .as_ref()
+                    .is_some_and(|window| window.is_animating()))
             || (self.launchpad.is_open() && self.launchpad.is_moving())
             || (self.launchpad.is_open() && self.launchpad.is_zooming())
     }

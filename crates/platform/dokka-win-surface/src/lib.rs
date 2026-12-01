@@ -1,6 +1,7 @@
 //! Ventanas propias de Dokka.
 #![allow(unsafe_code)]
 
+mod anchor_window;
 mod create_window;
 mod foreground;
 mod installer;

@@ -135,9 +135,8 @@ pub fn light() -> Theme {
             test_fg: palette::UPDATE_TEST_FG,
             ok: palette::BATTERY_GREEN,
             danger: palette::INSTALLER_RED,
-            traffic_close: palette::RED,
-            traffic_idle: palette::SETTINGS_TRAFFIC_INACTIVE,
-            traffic_symbol: palette::TRAFFIC_CLOSE_SYMBOL,
+            scroll_thumb: palette::UPDATE_SCROLL_THUMB,
+            scroll_thumb_active: palette::UPDATE_SCROLL_THUMB_ACTIVE,
         },
     }
 }

@@ -37,6 +37,7 @@ pub(crate) fn header_veil(theme: &Theme, request: HeaderRequest) -> HeaderVeil {
     });
     HeaderVeil {
         blur,
+        extra_blurs: Vec::new(),
         panels: vec![request.pill_panel],
         flats: vec![request.pill_flat],
         dividers: vec![request.pill_divider],

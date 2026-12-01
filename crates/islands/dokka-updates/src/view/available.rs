@@ -8,16 +8,18 @@ use super::super::texts::{subtitle, title};
 use super::chrome::{app_icon, base_scene, traffic};
 use super::footer::footer;
 use super::notes::note_texts;
+use super::veil::notes_veil;
 
 /// Cabecera, tarjeta y pie de la versión disponible.
 pub(super) fn scene(theme: &Theme, window: &UpdateWindow) -> Scene {
-    let mut scene = base_scene(theme);
+    let mut scene = base_scene(theme, window.layout_height());
     scene.icons.extend(traffic(theme, window));
     if window.status().release().is_none() {
         return scene;
     }
     header(theme, window, &mut scene);
     card(theme, window, &mut scene);
+    scene.header_veil = Some(notes_veil(theme, window));
     footer(theme, window, &mut scene);
     scene
 }
@@ -93,7 +95,7 @@ fn card(theme: &Theme, window: &UpdateWindow, scene: &mut Scene) {
             x: measures::CARD_LEFT,
             y: measures::CARD_TOP,
             width: measures::card_width(),
-            height: measures::card_height(),
+            height: measures::card_height(window.layout_height()),
         },
         corner_radius: measures::CARD_RADIUS,
         border_width: measures::CARD_BORDER_WIDTH,
@@ -108,5 +110,6 @@ fn card(theme: &Theme, window: &UpdateWindow, scene: &mut Scene) {
         &release.notes,
         release.is_test,
         window.scroll_offset(),
+        window.layout_height(),
     ));
 }

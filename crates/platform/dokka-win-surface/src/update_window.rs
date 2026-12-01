@@ -1,10 +1,11 @@
 use windows::Win32::Foundation::{HWND, WPARAM};
 use windows::Win32::UI::Input::KeyboardAndMouse::ReleaseCapture;
 use windows::Win32::UI::WindowsAndMessaging::{
-    HTCAPTION, HWND_NOTOPMOST, HWND_TOPMOST, SW_HIDE, SW_SHOWNORMAL, SWP_NOMOVE, SWP_NOSIZE,
-    SWP_SHOWWINDOW, SendMessageW, SetWindowPos, ShowWindow, WM_NCLBUTTONDOWN,
+    HTCAPTION, HWND_NOTOPMOST, HWND_TOPMOST, SW_HIDE, SW_MINIMIZE, SW_SHOWNORMAL, SWP_NOMOVE,
+    SWP_NOSIZE, SWP_SHOWWINDOW, SendMessageW, SetWindowPos, ShowWindow, WM_NCLBUTTONDOWN,
 };
 
+use crate::anchor_window::resize_keeping_top;
 use crate::foreground::foreground_window;
 use crate::place_window::place_outer_centered;
 use crate::{Surface, SurfaceHandle};
@@ -28,6 +29,25 @@ impl Surface {
             place_outer_centered(self.update, content_width, content_height, margin)?;
         self.update_placed = true;
         Ok(())
+    }
+
+    /// Cambia el alto del contenido dejando fijo el borde superior. Devuelve
+    /// cuánto subió la ventana (en lógicas) si no cabía por abajo.
+    pub fn update_resize_height(
+        &mut self,
+        content_height: f32,
+        margin: f32,
+    ) -> Result<f32, crate::SurfaceError> {
+        let shift = resize_keeping_top(self.update, content_height, margin)?;
+        Ok(shift)
+    }
+
+    /// Minimiza la ventana con el semáforo amarillo.
+    pub fn update_minimize(&mut self) {
+        // SAFETY: la ventana es propia.
+        unsafe {
+            let _ = ShowWindow(self.update, SW_MINIMIZE);
+        }
     }
 
     /// Muestra la ventana; si ya estaba visible, la trae al frente.

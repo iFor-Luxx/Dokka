@@ -26,7 +26,7 @@ pub fn update_card_panel(
         flat_panels: vec![
             badge_panel(theme, badge),
             button_panel(theme, later, hovered == Some(UpdateCardHit::Later)),
-            button_panel(theme, install, hovered == Some(UpdateCardHit::Install)),
+            primary_button_panel(theme, install, hovered == Some(UpdateCardHit::Install)),
         ],
         dividers: Vec::new(),
         cursors: Vec::new(),
@@ -85,6 +85,22 @@ fn button_panel(theme: &Theme, button: Rect, is_hovered: bool) -> Panel {
         theme.updates.muted_hover
     } else {
         theme.updates.muted
+    };
+    Panel {
+        bounds: button,
+        corner_radius: capped(button, measures::BUTTON_RADIUS),
+        border_width: 0.0,
+        tint,
+        border: tint,
+    }
+}
+
+/// Botón principal en el color de acento, para distinguirlo de "Más tarde".
+fn primary_button_panel(theme: &Theme, button: Rect, is_hovered: bool) -> Panel {
+    let tint = if is_hovered {
+        theme.updates.accent_hover
+    } else {
+        theme.updates.accent
     };
     Panel {
         bounds: button,

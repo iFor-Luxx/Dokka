@@ -4,7 +4,6 @@
 //! semáforos propios. Todo son formas en el lienzo de 100; nunca texto.
 
 use dokka_scene::{Color, Drawing, Shape};
-use dokka_theme::updates as measures;
 
 /// Azulejo azul con un mini dock blanco: el icono provisional de la maqueta.
 pub fn app_mark(tile: Color, ink: Color) -> Drawing {
@@ -110,47 +109,6 @@ pub fn status_error(circle: Color, symbol: Color) -> Drawing {
                 x: 50.0,
                 y: 74.0,
                 radius: 6.0,
-                color: symbol,
-            },
-        ],
-    }
-}
-
-/// Semáforo liso: amarillo y verde van apagados, sin símbolo.
-pub fn traffic_dot(circle: Color) -> Drawing {
-    Drawing {
-        shapes: vec![Shape::Circle {
-            x: 50.0,
-            y: 50.0,
-            radius: 50.0,
-            color: circle,
-        }],
-    }
-}
-
-/// Semáforo rojo con su X al pasar el cursor.
-pub fn traffic_close_dot(circle: Color, symbol: Color) -> Drawing {
-    // El trazo va en lógicas (a su diámetro real): se escala al lienzo.
-    let width =
-        measures::TRAFFIC_GLYPH_WIDTH * dokka_scene::DRAWING_SIDE / measures::TRAFFIC_DIAMETER;
-    Drawing {
-        shapes: vec![
-            Shape::Circle {
-                x: 50.0,
-                y: 50.0,
-                radius: 50.0,
-                color: circle,
-            },
-            Shape::Line {
-                from: (34.0, 34.0),
-                to: (66.0, 66.0),
-                width,
-                color: symbol,
-            },
-            Shape::Line {
-                from: (66.0, 34.0),
-                to: (34.0, 66.0),
-                width,
                 color: symbol,
             },
         ],

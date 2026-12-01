@@ -27,7 +27,8 @@ fn hint_text(theme: &Theme, hint: &str, center_y: f32) -> Option<Text> {
 /// Pie común: aviso a la izquierda y botones a la derecha. El botón único es
 /// gris al descargar ("Cancelar") y azul en el resto ("Listo", "Reintentar").
 pub(super) fn footer(theme: &Theme, window: &UpdateWindow, scene: &mut dokka_scene::Scene) {
-    let (_, button_y, _, button_h) = measures::primary_rect();
+    let height = window.layout_height();
+    let (_, button_y, _, button_h) = measures::primary_rect(height);
     let middle = button_y + button_h / 2.0;
     if let Some(note) = hint_text(theme, hint(window.status()), middle) {
         scene.texts.push(note);
@@ -39,7 +40,7 @@ pub(super) fn footer(theme: &Theme, window: &UpdateWindow, scene: &mut dokka_sce
             theme,
             window,
             UpdateControl::Secondary,
-            measures::secondary_rect(),
+            measures::secondary_rect(height),
             first,
             ButtonStyle::Muted,
         );
@@ -49,7 +50,7 @@ pub(super) fn footer(theme: &Theme, window: &UpdateWindow, scene: &mut dokka_sce
             theme,
             window,
             UpdateControl::Primary,
-            measures::primary_rect(),
+            measures::primary_rect(height),
             second,
             ButtonStyle::Accent,
         );
@@ -64,7 +65,7 @@ pub(super) fn footer(theme: &Theme, window: &UpdateWindow, scene: &mut dokka_sce
             theme,
             window,
             UpdateControl::Primary,
-            measures::primary_rect(),
+            measures::primary_rect(height),
             label,
             style,
         );

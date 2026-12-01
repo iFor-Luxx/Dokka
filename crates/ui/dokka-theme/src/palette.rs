@@ -232,6 +232,10 @@ pub(crate) const UPDATE_TRACK: Color = Color::rgba(0, 0, 0, 26);
 /// Azulejo azul de la app: punto medio del degradado de la maqueta.
 pub(crate) const UPDATE_APP: Color = Color::rgba(42, 123, 223, 255);
 /// Fondo de la etiqueta "Versión de prueba".
+/// Barrita de desplazamiento de las novedades, estilo macOS (negro suave).
+pub(crate) const UPDATE_SCROLL_THUMB: Color = Color::rgba(0, 0, 0, 120);
+/// Barrita al pasar el cursor por encima o arrastrarla.
+pub(crate) const UPDATE_SCROLL_THUMB_ACTIVE: Color = Color::rgba(0, 0, 0, 170);
 pub(crate) const UPDATE_TEST_BG: Color = Color::rgba(255, 231, 204, 255);
 /// Texto de la etiqueta "Versión de prueba".
 pub(crate) const UPDATE_TEST_FG: Color = Color::rgba(122, 61, 0, 255);

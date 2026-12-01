@@ -14,7 +14,7 @@ const INSTALLING_FRACTION: f32 = 0.8;
 
 /// Escena centrada según el estado.
 pub(super) fn scene(theme: &Theme, window: &UpdateWindow) -> Scene {
-    let mut scene = base_scene(theme);
+    let mut scene = base_scene(theme, window.layout_height());
     scene.icons.extend(traffic(theme, window));
     match window.status() {
         UpdateStatus::Idle | UpdateStatus::Checking => checking(theme, window, &mut scene),
@@ -36,7 +36,7 @@ pub(super) fn scene(theme: &Theme, window: &UpdateWindow) -> Scene {
 fn checking(theme: &Theme, window: &UpdateWindow, scene: &mut Scene) {
     scene.texts.push(Text {
         x: measures::WIDTH / 2.0,
-        center_y: measures::HEIGHT / 2.0,
+        center_y: window.layout_height() / 2.0,
         content: title(window.status()),
         size: measures::CENTER_TITLE_SIZE,
         is_bold: true,
@@ -145,10 +145,10 @@ fn status_icon(theme: &Theme, scene: &mut Scene, ok: bool) {
 /// Título centrado bajo la insignia; devuelve su borde inferior.
 fn centered_title(theme: &Theme, scene: &mut Scene, content: &str) -> f32 {
     let top = measures::BADGE_TOP + measures::BADGE_SIDE.max(measures::STATUS_SIDE);
-    let bottom = top + measures::CENTER_TITLE_GAP + measures::CENTER_TITLE_SIZE;
+    let bottom = top + measures::CENTER_TITLE_GAP + measures::CENTER_TITLE_LINE;
     scene.texts.push(Text {
         x: measures::WIDTH / 2.0,
-        center_y: top + measures::CENTER_TITLE_GAP + measures::CENTER_TITLE_SIZE / 2.0,
+        center_y: top + measures::CENTER_TITLE_GAP + measures::CENTER_TITLE_LINE / 2.0,
         content: content.to_owned(),
         size: measures::CENTER_TITLE_SIZE,
         is_bold: true,
@@ -160,10 +160,11 @@ fn centered_title(theme: &Theme, scene: &mut Scene, content: &str) -> f32 {
 
 /// Detalle centrado bajo `top`; devuelve su borde inferior.
 fn centered_detail(theme: &Theme, scene: &mut Scene, top: f32, content: &str) -> f32 {
-    let bottom = top + measures::CENTER_DETAIL_SIZE;
+    let top = top + measures::CENTER_DETAIL_GAP;
+    let bottom = top + measures::CENTER_DETAIL_LINE;
     scene.texts.push(Text {
         x: measures::WIDTH / 2.0,
-        center_y: top + measures::CENTER_DETAIL_SIZE / 2.0,
+        center_y: top + measures::CENTER_DETAIL_LINE / 2.0,
         content: content.to_owned(),
         size: measures::CENTER_DETAIL_SIZE,
         is_bold: false,

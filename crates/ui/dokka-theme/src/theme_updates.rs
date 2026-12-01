@@ -32,10 +32,8 @@ pub struct UpdateColors {
     pub ok: Color,
     /// Círculo de error.
     pub danger: Color,
-    /// Semáforo rojo que cierra.
-    pub traffic_close: Color,
-    /// Semáforos amarillo y verde, apagados.
-    pub traffic_idle: Color,
-    /// X oscura sobre el rojo al pasar el cursor.
-    pub traffic_symbol: Color,
+    /// Barrita de desplazamiento de las novedades.
+    pub scroll_thumb: Color,
+    /// La misma al pasar el cursor o arrastrarla.
+    pub scroll_thumb_active: Color,
 }

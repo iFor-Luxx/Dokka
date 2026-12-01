@@ -165,7 +165,7 @@ pub(crate) fn work_area_pixels(window: HWND, over_taskbar: bool) -> [i32; 2] {
 
 /// Rectángulo donde anclar el dock: el monitor completo si se tapa la barra,
 /// o el área de trabajo si la barra sigue visible.
-fn base_area(window: HWND, over_taskbar: bool) -> Result<RECT> {
+pub(crate) fn base_area(window: HWND, over_taskbar: bool) -> Result<RECT> {
     if over_taskbar {
         // SAFETY: `window` es válida y `info` es un `MONITORINFO` con su tamaño.
         unsafe {

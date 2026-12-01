@@ -58,8 +58,8 @@ pub(crate) fn panel_texts(theme: &Theme, bounds: Rect, props: &UpdateCardProps) 
             center_y: install.y + install.height / 2.0,
             content: primary_label(props).to_owned(),
             size: measures::BUTTON_TEXT_SIZE,
-            is_bold: false,
-            color: theme.tray.text,
+            is_bold: true,
+            color: theme.updates.app_ink,
             align: TextAlign::Center,
         },
     ]

@@ -9,6 +9,9 @@ use crate::{Divider, GradualBlur, Icon, Panel, Text};
 #[derive(Debug, Clone, PartialEq)]
 pub struct HeaderVeil {
     pub blur: GradualBlur,
+    /// Otras franjas de desenfoque en la misma ventana (por ejemplo, la de abajo
+    /// de las novedades de actualización).
+    pub extra_blurs: Vec<GradualBlur>,
     /// Cristal de la píldora, sobre el difuminado.
     pub panels: Vec<Panel>,
     /// Resaltado de la píldora, plano sobre el difuminado.

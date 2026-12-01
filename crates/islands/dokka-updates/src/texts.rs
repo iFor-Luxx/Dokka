@@ -1,5 +1,6 @@
 //! Frases de la ventana según el estado, en español.
 
+use super::wrap_notes::note_rows;
 use dokka_model::{NoteLine, UpdateFailure, UpdateStatus, Version};
 
 /// Tamaño en MB o KB con coma decimal ("8,8 MB").
@@ -71,7 +72,6 @@ pub(crate) fn subtitle(status: &UpdateStatus, current: Version) -> String {
 /// Aviso a la izquierda del pie, vacío cuando no hay.
 pub(crate) fn hint(status: &UpdateStatus) -> &'static str {
     match status {
-        UpdateStatus::Available(release) if !release.is_test => "Se abrirá de nuevo al terminar",
         UpdateStatus::Downloading { .. } => "Puedes seguir usando tu PC",
         UpdateStatus::Available(_)
         | UpdateStatus::Idle
@@ -153,17 +153,15 @@ pub(crate) fn notes_height(notes: &[NoteLine], line: f32, section_gap: f32, titl
     let mut height = 0.0;
     let mut started = false;
     for note in notes {
-        match note {
-            NoteLine::Heading(_) => {
-                if started {
-                    height += section_gap;
-                }
-                height += line + title_gap;
-                started = true;
+        let rows = note_rows(note).len().max(1) as f32;
+        if matches!(note, NoteLine::Heading(_)) {
+            if started {
+                height += section_gap;
             }
-            NoteLine::Text(_) | NoteLine::Item(_) => {
-                height += line;
-            }
+            height += line * rows + title_gap;
+            started = true;
+        } else {
+            height += line * rows;
         }
     }
     height

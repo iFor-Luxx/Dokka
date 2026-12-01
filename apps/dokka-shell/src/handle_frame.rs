@@ -13,6 +13,7 @@ pub(crate) fn handle_frame(
     seconds: f32,
 ) -> Result<(), Box<dyn Error>> {
     session.dock.advance(seconds);
+    crate::update_window::advance_update(session, seconds);
     // La salida del centro solo cuenta el tiempo hasta su cierre real:
     // la animan las capas de Composition sin repintar por fotograma.
     crate::menubar_dismiss::advance_menubar(session, surface, seconds);

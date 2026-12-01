@@ -8,9 +8,11 @@
 
 mod action;
 mod pointer;
+mod scrollbar;
 mod state;
 mod texts;
 mod view;
+mod wrap_notes;
 
 pub use action::UpdateAction;
 pub use state::{PaintedF32, PaintedUpdate, UpdateControl, UpdateWindow};

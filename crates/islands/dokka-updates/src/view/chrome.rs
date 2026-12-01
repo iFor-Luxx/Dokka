@@ -1,5 +1,6 @@
 //! Piezas comunes: semáforos, azulejo, botones y barra.
 
+use dokka_components::window_controls::traffic_icons;
 use dokka_scene::{Icon, IconImage, Panel, Rect, Text, TextAlign};
 use dokka_theme::{Theme, updates as measures};
 
@@ -7,14 +8,14 @@ use super::super::UpdateWindow;
 use super::super::state::UpdateControl;
 
 /// Fondo común: ventana blanca con borde fino y sombra suave.
-pub(super) fn base_scene(theme: &Theme) -> dokka_scene::Scene {
+pub(super) fn base_scene(theme: &Theme, height: f32) -> dokka_scene::Scene {
     dokka_scene::Scene {
         panel: Panel {
             bounds: Rect {
                 x: 0.0,
                 y: 0.0,
                 width: measures::WIDTH,
-                height: measures::HEIGHT,
+                height,
             },
             corner_radius: measures::CORNER_RADIUS,
             border_width: measures::BORDER_WIDTH,
@@ -45,31 +46,18 @@ pub(super) fn base_scene(theme: &Theme) -> dokka_scene::Scene {
     }
 }
 
-/// Los tres semáforos: solo el rojo responde y muestra su X al pasar.
+/// Los tres semáforos de Preferencias: todos muestran su símbolo cuando el
+/// cursor está sobre alguno.
 pub(super) fn traffic(theme: &Theme, window: &UpdateWindow) -> Vec<Icon> {
-    let hovered = window.hovered() == Some(UpdateControl::TrafficClose);
-    let red = if hovered {
-        dokka_icons::traffic_close_dot(theme.updates.traffic_close, theme.updates.traffic_symbol)
-    } else {
-        dokka_icons::traffic_dot(theme.updates.traffic_close)
-    };
-    let idle = dokka_icons::traffic_dot(theme.updates.traffic_idle);
-    [
-        (red, theme.updates.traffic_close),
-        (idle.clone(), theme.updates.traffic_idle),
-        (idle, theme.updates.traffic_idle),
-    ]
-    .into_iter()
-    .enumerate()
-    .map(|(index, (drawing, placeholder))| Icon {
-        x: measures::TRAFFIC_LEFT + index as f32 * measures::TRAFFIC_PITCH,
-        y: measures::TRAFFIC_TOP,
-        side: measures::TRAFFIC_DIAMETER,
-        image: Some(IconImage::Drawing(std::sync::Arc::new(drawing))),
-        placeholder,
-        placeholder_radius: 0.0,
-    })
-    .collect()
+    let hovered = matches!(
+        window.hovered(),
+        Some(
+            UpdateControl::TrafficClose
+                | UpdateControl::TrafficMinimize
+                | UpdateControl::TrafficZoom
+        )
+    );
+    traffic_icons(theme, window.traffic(), true, hovered)
 }
 
 /// Azulejo azul de la app a su lado y posición.

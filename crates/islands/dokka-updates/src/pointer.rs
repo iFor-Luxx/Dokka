@@ -3,6 +3,7 @@
 //! La API recibe coordenadas de la ventana exterior (con el aire de la
 //! sombra); aquí se quitan antes de mirar los controles.
 
+use dokka_components::window_controls::{TrafficButton, traffic_at};
 use dokka_theme::updates as measures;
 
 use super::UpdateAction;
@@ -19,23 +20,29 @@ fn content_of(x: f32, y: f32) -> (f32, f32) {
     (x - ox, y - oy)
 }
 
-/// `true` si el punto cae en el semáforo rojo, con su aire.
-fn traffic_hit(x: f32, y: f32) -> bool {
-    let center_x = measures::TRAFFIC_LEFT + measures::TRAFFIC_DIAMETER / 2.0;
-    let center_y = measures::TRAFFIC_TOP + measures::TRAFFIC_DIAMETER / 2.0;
-    let reach = measures::TRAFFIC_DIAMETER / 2.0 + measures::TRAFFIC_HIT_PADDING;
-    (x - center_x).abs() <= reach && (y - center_y).abs() <= reach
+/// Semáforo bajo el punto, con el aire de Preferencias.
+fn traffic_hit(x: f32, y: f32) -> Option<UpdateControl> {
+    traffic_at(x, y).map(|button| match button {
+        TrafficButton::Close => UpdateControl::TrafficClose,
+        TrafficButton::Minimize => UpdateControl::TrafficMinimize,
+        TrafficButton::Zoom => UpdateControl::TrafficZoom,
+    })
 }
 
 /// Control bajo el punto en coordenadas de contenido, si hay alguno.
-fn control_at(status: &dokka_model::UpdateStatus, x: f32, y: f32) -> Option<UpdateControl> {
-    if traffic_hit(x, y) {
-        return Some(UpdateControl::TrafficClose);
+fn control_at(
+    status: &dokka_model::UpdateStatus,
+    height: f32,
+    x: f32,
+    y: f32,
+) -> Option<UpdateControl> {
+    if let Some(traffic) = traffic_hit(x, y) {
+        return Some(traffic);
     }
-    if primary_label(status).is_some() && contains(x, y, measures::primary_rect()) {
+    if primary_label(status).is_some() && contains(x, y, measures::primary_rect(height)) {
         return Some(UpdateControl::Primary);
     }
-    if secondary_label(status).is_some() && contains(x, y, measures::secondary_rect()) {
+    if secondary_label(status).is_some() && contains(x, y, measures::secondary_rect(height)) {
         return Some(UpdateControl::Secondary);
     }
     None
@@ -45,6 +52,9 @@ fn control_at(status: &dokka_model::UpdateStatus, x: f32, y: f32) -> Option<Upda
 fn action_of(status: &dokka_model::UpdateStatus, control: UpdateControl) -> Option<UpdateAction> {
     match control {
         UpdateControl::TrafficClose => Some(UpdateAction::Close),
+        UpdateControl::ScrollThumb => None,
+        UpdateControl::TrafficMinimize => Some(UpdateAction::Minimize),
+        UpdateControl::TrafficZoom => Some(UpdateAction::Zoom),
         UpdateControl::Primary => match status {
             dokka_model::UpdateStatus::Available(_) => Some(UpdateAction::Install),
             dokka_model::UpdateStatus::Downloading { .. } => Some(UpdateAction::Cancel),
@@ -68,30 +78,50 @@ fn action_of(status: &dokka_model::UpdateStatus, control: UpdateControl) -> Opti
 }
 
 impl UpdateWindow {
+    /// Control bajo el punto (coordenadas de contenido): la barrita va primero.
+    fn control_here(&self, x: f32, y: f32) -> Option<UpdateControl> {
+        if self.thumb_hit(x, y) {
+            return Some(UpdateControl::ScrollThumb);
+        }
+        control_at(self.status(), self.layout_height(), x, y)
+    }
+
     /// Resalta el control bajo el cursor.
     pub fn pointer_moved(&mut self, x: f32, y: f32) {
-        let (cx, cy) = content_of(x, y);
-        let hit = control_at(self.status(), cx, cy);
+        let (cx, cy) = content_of(x, y - self.content_offset_y());
+        if self.bar.is_dragging() {
+            self.drag_thumb(cy);
+            return;
+        }
+        let over = self.in_card(cx, cy);
+        self.bar.set_over_card(over);
+        let hit = self.control_here(cx, cy);
         self.set_hovered(hit);
     }
 
     pub fn pointer_left(&mut self) {
+        self.bar.set_over_card(false);
+        self.bar.end_drag();
         self.set_hovered(None);
     }
 
     /// Recuerda el control pulsado para la respuesta al pulsar.
     pub fn press(&mut self, x: f32, y: f32) {
-        let (cx, cy) = content_of(x, y);
-        let hit = control_at(self.status(), cx, cy);
+        let (cx, cy) = content_of(x, y - self.content_offset_y());
+        let hit = self.control_here(cx, cy);
+        if hit == Some(UpdateControl::ScrollThumb) {
+            self.begin_thumb_drag(cy);
+        }
         self.set_pressed(hit);
     }
 
     /// Suelta el botón: si coincide con lo pulsado, emite su acción.
     pub fn release(&mut self, x: f32, y: f32) -> Option<UpdateAction> {
+        self.bar.end_drag();
         let pressed = self.pressed();
         self.set_pressed(None);
-        let (cx, cy) = content_of(x, y);
-        let hit = control_at(self.status(), cx, cy);
+        let (cx, cy) = content_of(x, y - self.content_offset_y());
+        let hit = self.control_here(cx, cy);
         if pressed == hit
             && let Some(control) = hit
         {
@@ -102,8 +132,8 @@ impl UpdateWindow {
 
     /// `true` si el punto arrastra la ventana: franja superior sin controles.
     pub fn drag_zone(&self, x: f32, y: f32) -> bool {
-        let (cx, cy) = content_of(x, y);
-        if control_at(self.status(), cx, cy).is_some() {
+        let (cx, cy) = content_of(x, y - self.content_offset_y());
+        if self.control_here(cx, cy).is_some() {
             return false;
         }
         (0.0..measures::DRAG_HEIGHT).contains(&cy) && (0.0..measures::WIDTH).contains(&cx)

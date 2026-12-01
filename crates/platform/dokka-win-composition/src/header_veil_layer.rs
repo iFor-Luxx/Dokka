@@ -20,6 +20,9 @@ use crate::text_layer::TextLayer;
 /// Franja entre el contenido y la cabecera, con su primer plano por encima.
 pub(crate) struct HeaderVeilLayer {
     blur: GradualBlurLayer,
+    /// Franjas de desenfoque adicionales y su forma.
+    extra_blurs: Vec<GradualBlurLayer>,
+    extra_styles: Vec<BlurStyle>,
     /// `true` si el fallo ya se escribió en consola: no se repite.
     warned: bool,
     veil_clip_geometry: CompositionRoundedRectangleGeometry,
@@ -57,9 +60,19 @@ impl HeaderVeilLayer {
         let content_clip_geometry = compositor.CreateRoundedRectangleGeometry()?;
         content.SetClip(&compositor.CreateGeometricClipWithGeometry(&content_clip_geometry)?)?;
         // El desenfoque cuelga antes que la cabecera para quedar debajo.
-        let (blur, failure) = GradualBlurLayer::create(compositor, &veil_visual, &veil.blur)?;
+        let (blur, mut failure) = GradualBlurLayer::create(compositor, &veil_visual, &veil.blur)?;
+        let mut extra_blurs = Vec::with_capacity(veil.extra_blurs.len());
+        for extra in &veil.extra_blurs {
+            let (layer, extra_failure) = GradualBlurLayer::create(compositor, &veil_visual, extra)?;
+            extra_blurs.push(layer);
+            if failure.is_none() {
+                failure = extra_failure;
+            }
+        }
         let mut layer = Self {
             blur,
+            extra_blurs,
+            extra_styles: veil.extra_blurs.iter().map(blur_style_of).collect(),
             warned: false,
             veil_clip_geometry,
             content_clip_geometry,
@@ -105,6 +118,12 @@ impl HeaderVeilLayer {
     /// `true` si basta actualizar: mismo desenfoque y piezas.
     pub(crate) fn matches(&self, veil: &HeaderVeil) -> bool {
         self.style == veil_style_of(veil)
+            && self.extra_styles.len() == veil.extra_blurs.len()
+            && self
+                .extra_styles
+                .iter()
+                .zip(&veil.extra_blurs)
+                .all(|(style, blur)| *style == blur_style_of(blur))
             && self.panels.len() == veil.panels.len()
             && self
                 .panel_styles
@@ -139,6 +158,9 @@ impl HeaderVeilLayer {
         window_clip_of(&self.veil_clip_geometry, window)?;
         window_clip_of(&self.content_clip_geometry, window)?;
         self.blur.update(&veil.blur)?;
+        for (layer, blur) in self.extra_blurs.iter_mut().zip(&veil.extra_blurs) {
+            layer.update(blur)?;
+        }
         for (layer, panel) in self.panels.iter().zip(&veil.panels) {
             layer.update(panel)?;
         }
@@ -179,7 +201,11 @@ type BlurStyle = (dokka_scene::Color, u32, u8, dokka_scene::BlurEdge);
 
 /// Lo que obliga a reconstruir el desenfoque si cambia.
 fn veil_style_of(veil: &HeaderVeil) -> BlurStyle {
-    let blur = veil.blur;
+    blur_style_of(&veil.blur)
+}
+
+/// Forma de una franja: lo que obliga a reconstruirla si cambia.
+fn blur_style_of(blur: &dokka_scene::GradualBlur) -> BlurStyle {
     (
         blur.tint,
         blur.blur_radius.to_bits(),

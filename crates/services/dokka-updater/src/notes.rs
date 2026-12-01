@@ -2,81 +2,43 @@
 
 use dokka_model::NoteLine;
 
-/// Tope para que la tarjeta no crezca sin límite.
-const MAX_LINES: usize = 60;
+/// Tope de seguridad para una descripción desmesurada.
+const MAX_LINES: usize = 400;
 
-/// Deja lo legible: encabezados de área, frases y viñetas escritas a mano.
+/// Deja todo lo que dice la descripción de GitHub, sin las marcas de markdown.
 ///
-/// Quita marcas de markdown, enlaces, emojis, separadores, la sección de
-/// "Próximamente", las líneas de commits, "Cambios completos" y URLs sueltas.
+/// Quita enlaces (queda su texto), direcciones sueltas (así desaparece la del
+/// commit de cada línea), emojis, separadores y la línea de "Cambios completos".
 /// Sin encabezados vacíos; las notas simples (párrafos o lista) salen igual.
 pub fn release_notes(body: &str) -> Vec<NoteLine> {
     let mut out: Vec<NoteLine> = Vec::new();
-    let mut skip_coming = false;
 
     for raw in body.lines() {
         let line = raw.trim();
-        if line.is_empty() {
+        if line.is_empty() || is_separator(line) {
             continue;
         }
-        if is_separator(line) {
-            continue;
-        }
-        if let Some((level, text)) = parse_heading(line) {
+        if let Some(text) = parse_heading(line) {
             let cleaned = clean_inline(text);
-            if is_coming_soon(text) || is_coming_soon(&cleaned) {
-                skip_coming = true;
-                continue;
-            }
-            if cleaned.is_empty() {
-                continue;
-            }
-            if level <= 2 {
-                skip_coming = false;
-                // "Qué incluye" solo ordena lo de abajo; no se muestra.
-                if is_includes(&cleaned) {
-                    continue;
-                }
-                out.push(NoteLine::Heading(cleaned));
-            } else {
-                if skip_coming {
-                    continue;
-                }
+            if !cleaned.is_empty() {
                 out.push(NoteLine::Heading(cleaned));
             }
-            if out.len() >= MAX_LINES {
-                break;
-            }
-            continue;
-        }
-        if skip_coming {
-            continue;
-        }
-        let lower = line.to_lowercase();
-        if lower.contains("cambios completos") || lower.contains("full changelog") {
-            continue;
-        }
-        if line.contains("/commit/") {
-            continue;
-        }
-        if let Some(content) = strip_bullet(line) {
-            if content.contains("/commit/") {
-                continue;
-            }
-            if mentions_url(content) && looks_like_commit(content) {
-                continue;
-            }
-            let cleaned = clean_inline(content);
-            if cleaned.is_empty() || is_lone_url(&cleaned) || cleaned.contains("/commit/") {
-                continue;
-            }
-            out.push(NoteLine::Item(cleaned));
         } else {
-            let cleaned = clean_inline(line);
-            if cleaned.is_empty() || is_lone_url(&cleaned) {
+            let lower = line.to_lowercase();
+            if lower.contains("cambios completos") || lower.contains("full changelog") {
                 continue;
             }
-            out.push(NoteLine::Text(cleaned));
+            if let Some(content) = strip_bullet(line) {
+                let cleaned = clean_inline(content);
+                if !cleaned.is_empty() {
+                    out.push(NoteLine::Item(cleaned));
+                }
+            } else {
+                let cleaned = clean_inline(line);
+                if !cleaned.is_empty() {
+                    out.push(NoteLine::Text(cleaned));
+                }
+            }
         }
         if out.len() >= MAX_LINES {
             break;
@@ -87,13 +49,13 @@ pub fn release_notes(body: &str) -> Vec<NoteLine> {
     out
 }
 
-fn parse_heading(line: &str) -> Option<(usize, &str)> {
+/// Texto de un encabezado "# …", si la línea lo es.
+fn parse_heading(line: &str) -> Option<&str> {
     if !line.starts_with('#') {
         return None;
     }
     let level = line.bytes().take_while(|b| *b == b'#').count();
-    let text = line[level..].trim();
-    Some((level, text))
+    Some(line[level..].trim())
 }
 
 fn is_separator(line: &str) -> bool {
@@ -102,15 +64,6 @@ fn is_separator(line: &str) -> bool {
         && compact
             .chars()
             .all(|c| c == '-' || c == '*' || c == '_' || c == '~')
-}
-
-fn is_coming_soon(text: &str) -> bool {
-    let lower = text.to_lowercase();
-    lower.contains("ximamente") || lower.contains("coming soon")
-}
-
-fn is_includes(text: &str) -> bool {
-    text.to_lowercase().contains("incluye")
 }
 
 /// "- ", "* ", "+ " o "1. "/"1) "; "*cursiva*" no es viñeta.
@@ -133,34 +86,6 @@ fn strip_bullet(line: &str) -> Option<&str> {
     None
 }
 
-fn mentions_url(text: &str) -> bool {
-    text.contains("http://") || text.contains("https://")
-}
-
-fn looks_like_commit(text: &str) -> bool {
-    const KINDS: [&str; 12] = [
-        "feat", "fix", "chore", "docs", "style", "refactor", "perf", "test", "build", "ci",
-        "revert", "merge",
-    ];
-    let Some(colon) = text.find(':') else {
-        return false;
-    };
-    let mut head = text[..colon].trim().to_lowercase();
-    if let Some(open) = head.find('(') {
-        head.truncate(open);
-        head = head.trim().to_string();
-    }
-    KINDS.contains(&head.as_str())
-}
-
-fn is_lone_url(text: &str) -> bool {
-    let trimmed = text.trim().trim_start_matches('<').trim_end_matches('>');
-    let url_like = trimmed.starts_with("http://")
-        || trimmed.starts_with("https://")
-        || trimmed.starts_with("www.");
-    url_like && !trimmed.contains(' ') && !trimmed.contains('\t')
-}
-
 fn prune_empty_headings(out: &mut Vec<NoteLine>) {
     let mut i = 0;
     while i < out.len() {
@@ -180,7 +105,8 @@ fn prune_empty_headings(out: &mut Vec<NoteLine>) {
     }
 }
 
-/// Quita enlaces, marcas y emojis; deja una sola línea con espacios simples.
+/// Quita enlaces, marcas, emojis y direcciones; deja una sola línea con
+/// espacios simples.
 fn clean_inline(raw: &str) -> String {
     let no_links = strip_links(raw);
     let mut kept = String::with_capacity(no_links.len());
@@ -195,7 +121,52 @@ fn clean_inline(raw: &str) -> String {
     }
     // El marcador de cita no aporta nada en la tarjeta.
     let trimmed = kept.trim().trim_start_matches('>').trim();
-    trimmed.split_whitespace().collect::<Vec<_>>().join(" ")
+    capitalize(strip_commit_prefix(&strip_addresses(trimmed)))
+}
+
+/// Prefijos de commit que no deben verse en las novedades.
+const COMMIT_KINDS: [&str; 11] = [
+    "feat", "fix", "chore", "docs", "refactor", "perf", "style", "test", "build", "ci", "merge",
+];
+
+/// "feat: algo" o "fix(barra): algo" -> "algo".
+fn strip_commit_prefix(text: &str) -> String {
+    let Some(colon) = text.find(':') else {
+        return text.to_string();
+    };
+    let head = &text[..colon];
+    let kind = head.split('(').next().unwrap_or(head).trim_end_matches('!');
+    let valid_scope = !head.contains('(') || head.ends_with(')') || head.ends_with(")!");
+    if valid_scope && COMMIT_KINDS.contains(&kind.to_lowercase().as_str()) {
+        return text[colon + 1..].trim().to_string();
+    }
+    text.to_string()
+}
+
+fn capitalize(text: String) -> String {
+    let mut chars = text.chars();
+    match chars.next() {
+        Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+        None => text,
+    }
+}
+
+/// Quita las direcciones web y el "in"/"en" que las introduce al final
+/// ("feat: algo in https://…/commit/abc" -> "feat: algo").
+fn strip_addresses(text: &str) -> String {
+    let mut words: Vec<&str> = text
+        .split_whitespace()
+        .filter(|word| !is_address(word))
+        .collect();
+    if matches!(words.last(), Some(&"in") | Some(&"en")) {
+        words.pop();
+    }
+    words.join(" ")
+}
+
+fn is_address(word: &str) -> bool {
+    let bare = word.trim_matches(|c| matches!(c, '<' | '>' | '(' | ')'));
+    bare.starts_with("http://") || bare.starts_with("https://") || bare.starts_with("www.")
 }
 
 /// "[texto](url)" -> "texto".

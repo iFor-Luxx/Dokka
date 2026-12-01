@@ -41,16 +41,16 @@ impl Menubar {
         self.update_requested = None;
     }
 
-    /// Muestra una sola vez la tarjeta bajo el icono, con el mismo cristal
+    /// Muestra una sola vez la tarjeta pegada al borde derecho bajo la barra, con el mismo cristal
     /// claro que los demás paneles. Cierra el menú, el calendario y la fila.
     /// Con la tarjeta ya vista para este aviso no hace nada.
     pub fn show_update_card(&mut self, bar_width: f32) {
         if self.update_notice.is_none() || self.update_seen {
             return;
         }
-        let Some(anchor) = self.update_cell(bar_width) else {
+        if self.update_cell(bar_width).is_none() {
             return;
-        };
+        }
         let size = dokka_components::update_card::update_card_size();
         self.menu = None;
         self.icon_hovered = false;
@@ -58,7 +58,13 @@ impl Menubar {
         self.nav_hovered = None;
         self.clock_hovered = false;
         self.close_tray();
-        self.update_panel = Some(super::tray::tray_place(anchor, size, bar_width));
+        let x = (bar_width - size.width - dokka_theme::update_card::SCREEN_MARGIN).max(0.0);
+        self.update_panel = Some(Rect {
+            x,
+            y: dokka_theme::menubar::HEIGHT + dokka_theme::menubar::MENU_GAP,
+            width: size.width,
+            height: size.height,
+        });
         self.update_seen = true;
         self.update_button = None;
     }

@@ -5,6 +5,7 @@ mod center;
 mod chrome;
 mod footer;
 mod notes;
+mod veil;
 
 use dokka_scene::Scene;
 use dokka_theme::{Theme, updates as measures};
@@ -29,7 +30,7 @@ pub fn update_scene(theme: &Theme, window: &UpdateWindow) -> Scene {
     scene.scale = 1.0;
     scene.blur = 0.0;
     let (ox, oy) = measures::content_origin();
-    shift_scene(&mut scene, ox, oy);
+    shift_scene(&mut scene, ox, oy + window.content_offset_y());
     scene
 }
 
@@ -65,5 +66,15 @@ fn shift_scene(scene: &mut Scene, dx: f32, dy: f32) {
     for text in &mut scene.texts {
         text.x += dx;
         text.center_y += dy;
+    }
+    if let Some(veil) = &mut scene.header_veil {
+        for blur in std::iter::once(&mut veil.blur).chain(veil.extra_blurs.iter_mut()) {
+            blur.bounds.x += dx;
+            blur.bounds.y += dy;
+        }
+        for panel in veil.panels.iter_mut().chain(veil.flats.iter_mut()) {
+            panel.bounds.x += dx;
+            panel.bounds.y += dy;
+        }
     }
 }
