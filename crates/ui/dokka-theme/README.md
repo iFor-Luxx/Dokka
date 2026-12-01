@@ -42,11 +42,22 @@
   cuadrito de 28 y radio 8, títulos de sección en 12, nombres en 12/14, pie
   fijo de 88 con aviso en 13 y botón "Aceptar" de 120 × 36 con radio 18,
   sombra suave con su aire, paso de rueda de 48 y colocación centrada sin
-  tapar el centro, con radios concéntricos). `SettingsColors` trae además interruptor encendido y
+  tapar el centro, con radios concéntricos). `measures/updates.rs` para la ventana
+  blanca de actualización (contenido de 560 × 480 con radio 26 en una ventana
+  exterior mayor con el aire de la sombra por cada lado —la API de la isla usa
+  esas coordenadas exteriores—, semáforos de 12 donde solo el rojo responde,
+  cabecera con azulejo de 68, tarjeta de novedades de radio 10 con una línea
+  por novedad recortada, pie de 74 con aviso y botones fijos de 176 y 140, y
+  estados centrados con insignia de 96 u 88 y barra de 320). `SettingsColors` trae además interruptor encendido y
   apagado con su tirador y barra, relleno, marca y atenuado del deslizador,
   con cápsula y pastilla del segmentado, con ocho
   cuadrados de color (el nuevo de la barra superior en rosa) y el rojo del
-  botón de desinstalar (`danger`, el mismo del instalador).
+  botón de desinstalar (`danger`, el mismo del instalador), `UpdateColors`
+  (`theme.updates`: ventana y tarjeta blancas con sus bordes finos, texto,
+  secundario, azul principal con sus pasos, gris del secundario con los suyos,
+  pista de la barra, azulejo azul con su tinta blanca, fondo y texto de la
+  etiqueta de prueba, verde de "al día", rojo de error y semáforos —rojo que
+  cierra con su X, amarillo y verde apagados—).
 - `typography.rs`: fuente y tamaños.
 - `measures/`: medidas visuales (`menu.rs` para el menú del clic derecho, con sus glifos Lucide
   a 20; `tray_glass.rs` para los paneles de la barra estilo Tahoe (piezas de
