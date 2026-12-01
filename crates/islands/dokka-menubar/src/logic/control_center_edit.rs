@@ -27,6 +27,9 @@ impl Menubar {
         self.gallery_cursor = true;
         self.dragging_slider = false;
         self.dragging_brightness = false;
+        // Sin espera ni vuelo a medias al entrar.
+        self.control_pending = None;
+        self.control_drag = None;
         self.resize_control_center();
     }
 

@@ -135,3 +135,7 @@ pub const DRAG_SHADOW_OFFSET_Y: f32 = 8.0;
 pub const DROP_DOT_DIAMETER: f32 = 4.0;
 /// Paso entre puntos del borde del hueco, de centro a centro.
 pub const DROP_DOT_STEP: f32 = 10.0;
+/// Distancia mínima del cursor desde el punto pulsado para que empiece el
+/// arrastre de una pieza en modo editar; antes el botón suelto es un clic,
+/// que en modo editar no hace nada.
+pub const DRAG_THRESHOLD: f32 = 4.0;

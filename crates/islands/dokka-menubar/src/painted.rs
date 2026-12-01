@@ -8,6 +8,7 @@
 use std::sync::Arc;
 
 use dokka_components::background_panel::BackgroundHit;
+use dokka_components::control_center_panel::ControlDrag;
 use dokka_components::language_panel::LanguageEntry;
 use dokka_components::language_panel::LanguageHit;
 use dokka_components::music_panel::MusicTrack;
@@ -37,6 +38,9 @@ pub struct MenubarPainted {
     pub gallery_list_scroll: f32,
     pub gallery_grid_scroll: f32,
     pub gallery_cursor: bool,
+    /// Pieza en vuelo en modo editar, con el cursor: cambia en cada
+    /// movimiento y pide repintar (hueco y pieza levantada).
+    pub control_drag: Option<ControlDrag>,
     pub menu_open: bool,
     pub icon_hovered: bool,
     pub highlighted: Option<usize>,
@@ -97,6 +101,7 @@ impl PartialEq for MenubarPainted {
             && self.gallery_list_scroll == other.gallery_list_scroll
             && self.gallery_grid_scroll == other.gallery_grid_scroll
             && self.gallery_cursor == other.gallery_cursor
+            && self.control_drag == other.control_drag
             && self.menu_open == other.menu_open
             && self.icon_hovered == other.icon_hovered
             && self.highlighted == other.highlighted
@@ -174,6 +179,7 @@ impl crate::Menubar {
             gallery_list_scroll: self.gallery_list_scroll,
             gallery_grid_scroll: self.gallery_grid_scroll,
             gallery_cursor: self.gallery_cursor,
+            control_drag: self.control_drag,
             menu_open: self.menu.is_some(),
             icon_hovered: self.icon_hovered,
             highlighted: self.highlighted(),

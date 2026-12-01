@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use dokka_components::background_panel::{BackgroundApp, BackgroundHit};
 use dokka_components::battery_panel::BatteryPanelIcons;
-use dokka_components::control_center_panel::ControlCenterIcons;
+use dokka_components::control_center_panel::{ControlCenterIcons, ControlDrag};
 use dokka_components::language_panel::{LanguageEntry, LanguageHit, LanguageIcons};
 use dokka_components::menu_panel::{MenuChecks, MenuChevrons};
 use dokka_components::music_panel::{MusicPanelIcons, MusicTrack};
@@ -95,6 +95,13 @@ pub struct Menubar {
     pub(crate) gallery_list_scroll: f32,
     pub(crate) gallery_grid_scroll: f32,
     pub(crate) gallery_cursor: bool,
+    /// Pieza en vuelo en modo editar, con el cursor: la isla une el gesto y el
+    /// componente la dibuja (hueco en el destino y pieza levantada).
+    /// `None` sin arrastre.
+    pub(crate) control_drag: Option<ControlDrag>,
+    /// Pulsación armada en modo editar antes del umbral: pieza, punto inicial
+    /// y si viene de la galería. Sin mover no es arrastre (el clic no hace nada).
+    pub(crate) control_pending: Option<super::logic::PendingControlDrag>,
     pub(crate) shown: MenubarPreferences,
     /// Salida del centro por piezas en curso, si la hay: destino y tiempo
     /// para el cierre real. Mientras existe el panel sigue abierto y la
@@ -209,6 +216,8 @@ impl Menubar {
             gallery_list_scroll: 0.0,
             gallery_grid_scroll: 0.0,
             gallery_cursor: false,
+            control_drag: None,
+            control_pending: None,
             shown: MenubarPreferences::default(),
             control_dismiss: None,
             update_notice: None,
@@ -295,5 +304,10 @@ impl Menubar {
         self.control_cursor_inside = false;
         // Cerrar sale del modo editar: al reabrir no hay "−" ni burbuja a medias.
         self.control_editing = false;
+        // ...ni vuelo ni espera a medias: la pieza vuelve a su sitio (lo
+        // quitado de la galería no se añade: el acomodo no se tocó).
+        // Por aquí pasa también el Esc (`MenubarDismissed`).
+        self.control_drag = None;
+        self.control_pending = None;
     }
 }

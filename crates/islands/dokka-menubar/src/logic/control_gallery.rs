@@ -43,7 +43,7 @@ impl Menubar {
         screen_height
     }
 
-    fn gallery_props(&self) -> ControlGalleryProps {
+    pub(crate) fn gallery_props(&self) -> ControlGalleryProps {
         ControlGalleryProps {
             center: self.control_props(),
             selected: self.gallery_category.min(CATEGORY_COUNT - 1),
@@ -133,7 +133,7 @@ impl Menubar {
         }
     }
 
-    fn clamp_gallery_scroll(&mut self, bar_width: f32, screen_height: f32) {
+    pub(crate) fn clamp_gallery_scroll(&mut self, bar_width: f32, screen_height: f32) {
         let Some(gallery) = self.gallery_rect(bar_width, screen_height) else {
             return;
         };
