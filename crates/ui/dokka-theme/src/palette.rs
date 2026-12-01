@@ -212,3 +212,26 @@ pub(crate) const INSTALLER_CARD_BORDER: Color = white(130);
 pub(crate) const INSTALLER_CLOSE: Color = Color::rgba(255, 255, 255, 110);
 /// Borde del botón redondo.
 pub(crate) const INSTALLER_CLOSE_BORDER: Color = white(140);
+
+/// Fondo de la ventana de actualización: blanco, como su tarjeta.
+pub(crate) const UPDATE_WINDOW: Color = white(255);
+/// Borde fino de la ventana blanca.
+pub(crate) const UPDATE_WINDOW_BORDER: Color = Color::rgba(0, 0, 0, 26);
+/// Borde fino de la tarjeta blanca de novedades.
+pub(crate) const UPDATE_CARD_BORDER: Color = Color::rgba(0, 0, 0, 28);
+/// Texto secundario de la ventana (subtítulos y avisos).
+pub(crate) const UPDATE_SECONDARY: Color = Color::rgba(85, 88, 95, 255);
+/// Botón secundario gris ("Más tarde", "Cancelar", "Cerrar").
+pub(crate) const UPDATE_MUTED: Color = Color::rgba(0, 0, 0, 20);
+/// Botón secundario al pasar el cursor.
+pub(crate) const UPDATE_MUTED_HOVER: Color = Color::rgba(0, 0, 0, 34);
+/// Botón secundario al pulsar.
+pub(crate) const UPDATE_MUTED_PRESSED: Color = Color::rgba(0, 0, 0, 50);
+/// Pista de la barra de descarga.
+pub(crate) const UPDATE_TRACK: Color = Color::rgba(0, 0, 0, 26);
+/// Azulejo azul de la app: punto medio del degradado de la maqueta.
+pub(crate) const UPDATE_APP: Color = Color::rgba(42, 123, 223, 255);
+/// Fondo de la etiqueta "Versión de prueba".
+pub(crate) const UPDATE_TEST_BG: Color = Color::rgba(255, 231, 204, 255);
+/// Texto de la etiqueta "Versión de prueba".
+pub(crate) const UPDATE_TEST_FG: Color = Color::rgba(122, 61, 0, 255);
