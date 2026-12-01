@@ -151,7 +151,6 @@ pub(crate) const LAUNCHPAD_DOT_INACTIVE: Color = Color::rgba(255, 255, 255, 110)
 /// Velo oscuro muy suave de la barra superior: el texto blanco se lee sobre
 /// cualquier fondo, como en macOS Tahoe.
 pub(crate) const MENUBAR_VEIL: Color = Color::rgba(0, 0, 0, 55);
-
 /// Paneles de la barra superior: piezas sobre el mismo cristal claro del dock.
 pub(crate) const TRAY_CLEAR: Color = Color::rgba(0, 0, 0, 0);
 /// Texto atenuado sobre el cristal: mismo tono que `INK`, casi pleno para
@@ -239,3 +238,7 @@ pub(crate) const UPDATE_SCROLL_THUMB_ACTIVE: Color = Color::rgba(0, 0, 0, 170);
 pub(crate) const UPDATE_TEST_BG: Color = Color::rgba(255, 231, 204, 255);
 /// Texto de la etiqueta "Versión de prueba".
 pub(crate) const UPDATE_TEST_FG: Color = Color::rgba(122, 61, 0, 255);
+/// Relleno suave del hueco de destino al arrastrar: velo claro sobre el fondo.
+pub(crate) const DRAG_DROP_FILL: Color = Color::rgba(255, 255, 255, 90);
+/// Puntos claros del borde discontinuo del hueco de destino.
+pub(crate) const DRAG_DROP_BORDER: Color = Color::rgba(255, 255, 255, 230);

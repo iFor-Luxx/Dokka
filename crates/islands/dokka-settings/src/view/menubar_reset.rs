@@ -18,12 +18,7 @@ pub(crate) fn reset_controls_pieces(
     settings: &Settings,
     width: f32,
 ) -> ContentScene {
-    let available = !settings
-        .values()
-        .preferences
-        .menubar
-        .controls
-        .is_factory();
+    let available = !settings.values().preferences.menubar.controls.is_factory();
     let bounds = reset_controls_rect(width).unwrap_or(Rect {
         x: 0.0,
         y: 0.0,

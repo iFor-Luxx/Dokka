@@ -6,6 +6,7 @@ use super::ControlCenterProps;
 use super::brightness::add_brightness;
 use super::capsules::add_capsules;
 use super::circles::add_circles;
+use super::drag_view::control_center_drag;
 use super::edit::{add_edit_chrome, total_height};
 use super::icons::ControlCenterIcons;
 use super::layout::arrange;
@@ -45,6 +46,17 @@ pub fn control_center_panel(
     props: &ControlCenterProps,
     editing: bool,
 ) -> Overlay {
+    if let Some(drag) = &props.drag {
+        return control_center_drag(
+            theme,
+            icons,
+            bounds,
+            props,
+            &props.arrangement,
+            drag,
+            editing,
+        );
+    }
     let layout = arrange(bounds, &props.arrangement, props.brightness.is_some());
     let mut pieces = Pieces::new();
     add_capsules(&mut pieces, theme, &layout, props, icons);

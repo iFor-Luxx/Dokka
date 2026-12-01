@@ -8,6 +8,7 @@
 
 mod categories;
 mod chrome;
+mod drag;
 mod hit;
 mod layout;
 mod props;
@@ -16,6 +17,7 @@ mod view;
 pub use categories::{
     CATEGORY_COUNT, category_items, category_name, item_category, item_name, visible_items,
 };
+pub use drag::gallery_control_at;
 pub use hit::{gallery_contains, gallery_hit};
 pub use layout::{
     PlacedItem, PlacedSection, accept_button, category_row, clamp_grid_scroll, clamp_list_scroll,

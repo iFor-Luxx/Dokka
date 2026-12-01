@@ -20,11 +20,7 @@ pub fn control_center_hit(
     props: &ControlCenterProps,
     editing: bool,
 ) -> Option<ControlCenterHit> {
-    let layout = arrange(
-        bounds,
-        &props.arrangement,
-        props.brightness.is_some(),
-    );
+    let layout = arrange(bounds, &props.arrangement, props.brightness.is_some());
     if editing {
         return remove_at(&layout, x, y).map(ControlCenterHit::Remove);
     }
@@ -97,11 +93,7 @@ fn contains(area: Rect, x: f32, y: f32) -> bool {
 /// cursor se pase de la barra: se queda en 0 o en 1. Sin Sonido visible
 /// devuelve el nivel que ya había.
 pub fn control_center_slider_value(bounds: Rect, x: f32, props: &ControlCenterProps) -> f32 {
-    let layout = arrange(
-        bounds,
-        &props.arrangement,
-        props.brightness.is_some(),
-    );
+    let layout = arrange(bounds, &props.arrangement, props.brightness.is_some());
     let Some(card) = layout.rect(ControlItem::Sound) else {
         return props.volume.level;
     };
@@ -113,11 +105,7 @@ pub fn control_center_slider_value(bounds: Rect, x: f32, props: &ControlCenterPr
 /// cursor se pase de la barra: se queda en 0 o en 1. Misma geometría que
 /// Sonido, en su tarjeta de encima. Sin Pantalla visible no hay nivel.
 pub fn control_center_brightness_value(bounds: Rect, x: f32, props: &ControlCenterProps) -> f32 {
-    let layout = arrange(
-        bounds,
-        &props.arrangement,
-        props.brightness.is_some(),
-    );
+    let layout = arrange(bounds, &props.arrangement, props.brightness.is_some());
     let Some(card) = layout.rect(ControlItem::Brightness) else {
         return props.brightness.unwrap_or(0.0);
     };

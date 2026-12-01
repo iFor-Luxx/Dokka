@@ -10,10 +10,10 @@
 //! Pantalla.
 
 use dokka_model::{ControlArrangement, ControlItem};
-use dokka_scene::Rect;
+use dokka_scene::{Rect, Size};
 use dokka_theme::control_center as measures;
 
-use super::sizes;
+pub(crate) use super::piece_geometry::*;
 
 /// Alto en píxeles de una fila con deslizador a todo lo ancho.
 /// Sigue siendo por pieza (68), aunque su ancho sea pequeño (2x1).
@@ -44,24 +44,55 @@ impl ControlLayout {
     }
 }
 
+/// Tamaño en píxeles de esta pieza con su tamaño actual: celdas más huecos;
+/// las tarjetas anchas a todo lo ancho miden su alto propio.
+pub(crate) fn item_size(item: ControlItem, arrangement: &ControlArrangement) -> Size {
+    let (span_w, span_h) = arrangement.span(item);
+    Size {
+        width: span_w as f32 * measures::CELL + (span_w as f32 - 1.0) * measures::GAP,
+        height: slider_height(item)
+            .unwrap_or(span_h as f32 * measures::CELL + (span_h as f32 - 1.0) * measures::GAP),
+    }
+}
+
 /// Reparte los controles visibles sobre la rejilla de cuatro columnas.
 pub(crate) fn arrange(
     bounds: Rect,
     arrangement: &ControlArrangement,
     with_brightness: bool,
 ) -> ControlLayout {
-    let mut visible = Vec::with_capacity(13);
-    for item in arrangement.visible() {
-        if item == ControlItem::Brightness && !with_brightness {
-            continue;
-        }
-        visible.push(item);
-    }
+    arrange_with(bounds, arrangement, with_brightness)
+}
+
+/// Reparte los visibles de este acomodo en su orden elegido, con sus
+/// tamaños actuales. Misma rejilla que `arrange`: con tamaños de fábrica
+/// cada pieza cae donde caía.
+pub(crate) fn arrange_with(
+    bounds: Rect,
+    arrangement: &ControlArrangement,
+    with_brightness: bool,
+) -> ControlLayout {
+    let order: Vec<ControlItem> = arrangement.visible().collect();
+    arrange_ordered(bounds, &order, arrangement, with_brightness)
+}
+
+/// Reparte este orden ya elegido con los tamaños del acomodo: sirve para la
+/// rejilla sin la pieza arrastrada y para la rejilla con ella ya movida a su
+/// destino. La Pantalla sin DDC no ocupa sitio aunque venga en el orden.
+pub(crate) fn arrange_ordered(
+    bounds: Rect,
+    order: &[ControlItem],
+    arrangement: &ControlArrangement,
+    with_brightness: bool,
+) -> ControlLayout {
+    let mut placed: Vec<(ControlItem, usize, usize)> = Vec::with_capacity(order.len());
     let mut grid: Vec<[bool; 4]> = Vec::new();
     let mut row_heights: Vec<f32> = Vec::new();
-    let mut placed: Vec<(ControlItem, usize, usize)> = Vec::with_capacity(visible.len());
-    for item in visible {
-        let (span_w, span_h) = arrangement.span(item);
+    for item in order {
+        if *item == ControlItem::Brightness && !with_brightness {
+            continue;
+        }
+        let (span_w, span_h) = arrangement.span(*item);
         let mut row = 0;
         let (placed_row, placed_column) = loop {
             while grid.len() < row + span_h {
@@ -81,7 +112,7 @@ pub(crate) fn arrange(
             row += 1;
         };
         let (row, column) = (placed_row, placed_column);
-        if let Some(height) = slider_height(item) {
+        if let Some(height) = slider_height(*item) {
             row_heights[row] = height;
         }
         for delta_row in 0..span_h {
@@ -89,11 +120,21 @@ pub(crate) fn arrange(
                 grid[row + delta_row][column + delta_column] = true;
             }
         }
-        placed.push((item, row, column));
+        placed.push((*item, row, column));
     }
+    finish(bounds, &row_heights, &placed, arrangement)
+}
+
+/// Altura de cada fila a rectángulos, con el aire exterior.
+fn finish(
+    bounds: Rect,
+    row_heights: &[f32],
+    placed: &[(ControlItem, usize, usize)],
+    arrangement: &ControlArrangement,
+) -> ControlLayout {
     let mut rows_top = Vec::with_capacity(row_heights.len());
     let mut cursor = bounds.y + measures::PADDING;
-    for height in &row_heights {
+    for height in row_heights {
         rows_top.push(cursor);
         cursor += height + measures::GAP;
     }
@@ -104,15 +145,12 @@ pub(crate) fn arrange(
     };
     let mut rects: [Option<Rect>; 13] = [None; 13];
     for (item, row, column) in placed {
-        let (span_w, span_h) = arrangement.span(item);
-        let width = span_w as f32 * measures::CELL + (span_w as f32 - 1.0) * measures::GAP;
-        let item_height = slider_height(item)
-            .unwrap_or(span_h as f32 * measures::CELL + (span_h as f32 - 1.0) * measures::GAP);
-        rects[item as usize] = Some(Rect {
-            x: bounds.x + measures::PADDING + column as f32 * (measures::CELL + measures::GAP),
-            y: rows_top[row],
-            width,
-            height: item_height,
+        let size = item_size(*item, arrangement);
+        rects[*item as usize] = Some(Rect {
+            x: bounds.x + measures::PADDING + *column as f32 * (measures::CELL + measures::GAP),
+            y: rows_top[*row],
+            width: size.width,
+            height: size.height,
         });
     }
     ControlLayout { rects, height }
@@ -133,147 +171,4 @@ fn fits(grid: &[[bool; 4]], row: usize, column: usize, span_w: usize, span_h: us
         }
     }
     true
-}
-
-/// Círculo con icono dentro de una cápsula, con margen igual arriba,
-/// abajo e izquierda. En 1x1 el margen lo deja centrado solo.
-pub(crate) fn capsule_circle(capsule: Rect) -> Rect {
-    Rect {
-        x: capsule.x + measures::CAPSULE_MARGIN,
-        y: capsule.y + (capsule.height - measures::CAPSULE_CIRCLE_SIDE) / 2.0,
-        width: measures::CAPSULE_CIRCLE_SIDE,
-        height: measures::CAPSULE_CIRCLE_SIDE,
-    }
-}
-
-/// La `x` del título y el subtítulo de una cápsula.
-pub(crate) fn capsule_text_x(capsule: Rect) -> f32 {
-    capsule_circle(capsule).x + measures::CAPSULE_CIRCLE_SIDE + measures::ICON_TEXT_GAP
-}
-
-/// Carátula marcadora dentro de la música, arriba a la izquierda.
-/// En Large es mayor y centrada vertical; en Small y Medium igual que hoy.
-pub(crate) fn music_art(card: Rect) -> Rect {
-    if sizes::music_is_large(card) {
-        let side = measures::MUSIC_ART_LARGE_SIDE;
-        return Rect {
-            x: card.x + measures::PADDING,
-            y: card.y + (card.height - side) / 2.0,
-            width: side,
-            height: side,
-        };
-    }
-    Rect {
-        x: card.x + measures::PADDING,
-        y: card.y + measures::PADDING,
-        width: measures::MUSIC_ART_SIDE,
-        height: measures::MUSIC_ART_SIDE,
-    }
-}
-
-/// Botón de música `index` (0 anterior, 1 pausa, 2 siguiente). En Small no
-/// hay botones: rectángulo vacío para que el golpe tampoco responda. En
-/// Large van en fila a la derecha, centrados vertical; en Medium como hoy.
-pub(crate) fn music_button(card: Rect, index: usize) -> Rect {
-    if sizes::music_is_small(card) {
-        return Rect {
-            x: card.x,
-            y: card.y,
-            width: 0.0,
-            height: 0.0,
-        };
-    }
-    if sizes::music_is_large(card) {
-        let total = measures::MUSIC_BUTTON_SIDE * 3.0 + measures::MUSIC_BUTTON_GAP * 2.0;
-        return Rect {
-            x: card.x + card.width - measures::PADDING - total
-                + (measures::MUSIC_BUTTON_SIDE + measures::MUSIC_BUTTON_GAP)
-                    * index as f32,
-            y: card.y + (card.height - measures::MUSIC_BUTTON_SIDE) / 2.0,
-            width: measures::MUSIC_BUTTON_SIDE,
-            height: measures::MUSIC_BUTTON_SIDE,
-        };
-    }
-    let total = measures::MUSIC_BUTTON_SIDE * 3.0 + measures::MUSIC_BUTTON_GAP * 2.0;
-    Rect {
-        x: card.x
-            + (card.width - total) / 2.0
-            + (measures::MUSIC_BUTTON_SIDE + measures::MUSIC_BUTTON_GAP) * index as f32,
-        y: card.y + card.height - measures::PADDING - measures::MUSIC_BUTTON_SIDE,
-        width: measures::MUSIC_BUTTON_SIDE,
-        height: measures::MUSIC_BUTTON_SIDE,
-    }
-}
-
-/// Centro vertical de la pista del deslizador, en la parte baja.
-fn track_center_y(card: Rect) -> f32 {
-    card.y + card.height - measures::SLIDER_TRACK_BOTTOM
-}
-
-/// Icono pequeño del extremo izquierdo del deslizador.
-pub(crate) fn sound_left_icon(card: Rect) -> Rect {
-    Rect {
-        x: card.x + measures::PADDING,
-        y: track_center_y(card) - measures::END_ICON_SIDE / 2.0,
-        width: measures::END_ICON_SIDE,
-        height: measures::END_ICON_SIDE,
-    }
-}
-
-/// Caja del silencio para el golpe; lo visible va en `sound_mute_icon`.
-/// También vale para el brillo. Si no cabe el icono, vacía y no responde.
-pub(crate) fn sound_mute_box(card: Rect) -> Rect {
-    if !sizes::slider_shows_end_icon(card) {
-        return Rect {
-            x: card.x,
-            y: card.y,
-            width: 0.0,
-            height: 0.0,
-        };
-    }
-    Rect {
-        x: card.x + card.width - measures::PADDING - measures::MUTE_HIT_SIDE,
-        y: track_center_y(card) - measures::MUTE_HIT_SIDE / 2.0,
-        width: measures::MUTE_HIT_SIDE,
-        height: measures::MUTE_HIT_SIDE,
-    }
-}
-
-/// Icono visible del silencio, centrado en la pista. También vale para el
-/// brillo. Si no cabe, vacío y no se dibuja.
-pub(crate) fn sound_mute_icon(card: Rect) -> Rect {
-    if !sizes::slider_shows_end_icon(card) {
-        return Rect {
-            x: card.x,
-            y: card.y,
-            width: 0.0,
-            height: 0.0,
-        };
-    }
-    Rect {
-        x: card.x + card.width - measures::SOUND_ICON_MARGIN - measures::END_ICON_SIDE,
-        y: track_center_y(card) - measures::END_ICON_SIDE / 2.0,
-        width: measures::END_ICON_SIDE,
-        height: measures::END_ICON_SIDE,
-    }
-}
-
-/// Zona del deslizador que recibe el componente `slider` (misma para Sonido
-/// y Pantalla). Entre ambos iconos si caben; si no, hasta el aire del borde.
-/// Con el tamaño de fábrica es la de hoy.
-pub(crate) fn slider_area(card: Rect) -> Rect {
-    let left = sound_left_icon(card);
-    let end = if sizes::slider_shows_end_icon(card) {
-        let right = sound_mute_icon(card);
-        right.x - measures::ICON_TEXT_GAP
-    } else {
-        card.x + card.width - measures::PADDING
-    };
-    let x = left.x + left.width + measures::ICON_TEXT_GAP;
-    Rect {
-        x,
-        y: track_center_y(card) - measures::SLIDER_HIT_HALF,
-        width: (end - x).max(0.0),
-        height: measures::SLIDER_HIT_HALF * 2.0,
-    }
 }

@@ -51,8 +51,7 @@ pub(crate) use menubar_order::{
     reorder_target, reordered, toggle_menubar,
 };
 pub(crate) use menubar_reset::{
-    RESET_CONTROLS_LABEL, reset_controls_button_at, reset_controls_control_at,
-    reset_controls_rect,
+    RESET_CONTROLS_LABEL, reset_controls_button_at, reset_controls_rect,
 };
 pub(crate) use search_filter::filter_sections;
 pub use sections::SECTION_NAMES;

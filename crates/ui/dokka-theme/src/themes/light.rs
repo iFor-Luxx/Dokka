@@ -95,6 +95,8 @@ pub fn light() -> Theme {
             battery_low: palette::INSTALLER_RED,
             battery_track: palette::BATTERY_TRACK,
             update_dot: palette::ORANGE,
+            drop_fill: palette::DRAG_DROP_FILL,
+            drop_border: palette::DRAG_DROP_BORDER,
         },
         settings: settings_colors(border),
         installer: crate::InstallerColors {

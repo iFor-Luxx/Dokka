@@ -4,8 +4,8 @@
 //! arrastre caigan donde se ve cada control.
 
 use super::content::{card_tops, content_segmented, content_slider_area, content_switch};
-use super::menubar_reset::reset_controls_control_at;
 use super::general::{about_button_at as about_hit, general_row_at as general_hit};
+use super::menubar_reset::reset_controls_control_at;
 use super::sections::{SECTION_DOCK, SECTION_GENERAL, SECTION_MENUBAR, SECTION_TASKBAR};
 
 /// Deslizador arrastrado, si hay alguno a medias.

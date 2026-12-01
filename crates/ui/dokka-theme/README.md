@@ -8,7 +8,7 @@
   claros y oscuros. `SHADOW` es la sombra negra suave del buscador y de
   Preferencias (negro ~30%, desenfoque ~30, caída de 8). `TRAY_TILE` y
   `TRAY_TILE_TRANSLUCENT` comparten el tono neutro de `MIST` y `MIST_STRONG` con
-  menos alfa para las piezas Liquid Glass, sin aclarar el resto de paneles.
+  menos alfa para las piezas Liquid Glass, sin aclarar el resto de paneles. `DRAG_DROP_FILL` y `DRAG_DROP_BORDER` son el relleno suave y los puntos claros del hueco de destino al arrastrar (`TrayColors.drop_fill` y `drop_border`).
 - `palette.rs`: `BATTERY_GREEN` (#1f8a3b) y `BATTERY_TRACK` (negro al 10%) para la batería; el rojo de nivel bajo reutiliza `INSTALLER_RED` (#c4261d). El punto naranja de actualización reutiliza `ORANGE` (#fa8c28, el de la maqueta) mediante `TrayColors.update_dot`: no se añadió ningún color.
 - `theme.rs`: para qué se usa cada color. `PanelColors` (`theme.panel`: fondo,
   borde, texto, texto atenuado de los días vecinos y resaltado de hoy), `MenuColors` (`theme.menu`), `MenubarColors`
@@ -81,7 +81,7 @@
    y tope `DISMISS_TOTAL_SECONDS`) y sombra suave bajo cada pieza
   (desenfoque 10 y caída 2, que caben en el aire exterior de 12; más la
   burbuja de editar (hueco de 12, 168 × 28 con texto en 12) y el botón "−"
-  (22 con línea de 10 × 2 en la esquina de cada pieza)); `menubar.rs` para la barra superior (franja de 30, icono a 20, hueco del
+  (22 con línea de 10 × 2 en la esquina de cada pieza) y el arrastre (pieza crecida un 8% con sombra marcada de 24/8 y hueco punteado con puntos de 4 a paso 10)); `menubar.rs` para la barra superior (franja de 30, icono a 20, hueco del
   reloj, menú colgando con su separación y ventana de 560 para que quepa el
   centro con brillo y burbuja (524) además del calendario de 6 semanas;
   la reserva de la franja no cambia); `tooltip.rs` para la

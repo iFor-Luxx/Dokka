@@ -5,6 +5,8 @@ use std::sync::Arc;
 use dokka_model::{ControlArrangement, NetworkState, NowPlayingInfo, VolumeState};
 use dokka_scene::Bitmap;
 
+use super::drag::ControlDrag;
+
 /// Estado que pinta el panel: red, volumen, reproducción en curso, carátula,
 /// brillo y orden, tamaños y ocultos de los controles.
 #[derive(Debug, Clone, PartialEq)]
@@ -18,6 +20,8 @@ pub struct ControlCenterProps {
     pub brightness: Option<f32>,
     /// Orden, tamaños y ocultos; no se dibuja lo oculto ni responde.
     pub arrangement: ControlArrangement,
+    /// Pieza en vuelo con su cursor relativo al panel; `None` sin arrastre.
+    pub drag: Option<ControlDrag>,
 }
 
 /// Zona pulsable del panel.

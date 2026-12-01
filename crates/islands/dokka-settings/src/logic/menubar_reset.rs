@@ -19,12 +19,7 @@ fn reset_controls_top() -> Option<f32> {
     let battery = battery_top()?;
     let bottom = battery_bottom(battery);
     // Debajo de la ayuda: su borde más el aire antes del botón.
-    Some(
-        bottom
-            + measures::REORDER_HINT_GAP
-            + measures::REORDER_HINT_SIZE
-            + measures::GROUP_GAP,
-    )
+    Some(bottom + measures::REORDER_HINT_GAP + measures::REORDER_HINT_SIZE + measures::GROUP_GAP)
 }
 
 /// Rectángulo del botón con este ancho de contenido.

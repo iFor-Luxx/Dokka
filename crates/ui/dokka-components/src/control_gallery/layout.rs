@@ -110,8 +110,14 @@ pub fn place_sections(
     with_brightness: bool,
     grid_scroll: f32,
 ) -> Vec<PlacedSection> {
-    let (mut sections, view) =
-        lay_sections(gallery, selected, query, arrangement, with_brightness, grid_scroll);
+    let (mut sections, view) = lay_sections(
+        gallery,
+        selected,
+        query,
+        arrangement,
+        with_brightness,
+        grid_scroll,
+    );
     // Recorta lo que cae fuera de la caja visible.
     for section in &mut sections {
         section.items.retain(|placed| {

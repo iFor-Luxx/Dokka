@@ -59,12 +59,9 @@ fn add_wide_clock(
         measures::CAPSULE_CIRCLE_SIDE / 2.0,
         theme.tray.circle,
     ));
-    pieces.icons.push(picture(
-        theme,
-        drawing,
-        circle,
-        measures::CIRCLE_ICON_SIDE,
-    ));
+    pieces
+        .icons
+        .push(picture(theme, drawing, circle, measures::CIRCLE_ICON_SIDE));
     pieces.texts.push(title_sized(
         theme,
         clock_text_x(slot),

@@ -14,8 +14,12 @@ use dokka_theme::{Theme, control_center as measures, tray_glass as glass};
 use super::ControlCenterProps;
 use super::icons::ControlCenterIcons;
 use super::layout::{ControlLayout, music_art, music_button};
-use super::paint::{Pieces, flat, picture, shorten, shorten_to, subtitle, subtitle_sized, tile, title, title_sized};
-use super::sizes::{music_has_buttons, music_is_large, music_is_small, music_subtitle_pos, music_title_pos};
+use super::paint::{
+    Pieces, flat, picture, shorten, shorten_to, subtitle, subtitle_sized, tile, title, title_sized,
+};
+use super::sizes::{
+    music_has_buttons, music_is_large, music_is_small, music_subtitle_pos, music_title_pos,
+};
 
 /// Suma la música si se ve: cristal, carátula, textos y, salvo en Small,
 /// los tres controles.

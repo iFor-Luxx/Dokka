@@ -83,9 +83,7 @@ pub(crate) fn music_subtitle_pos(card: Rect, art: Rect) -> (f32, f32) {
 /// si no, la barra llega hasta el borde y el golpe del silencio desaparece.
 pub(crate) fn slider_shows_end_icon(card: Rect) -> bool {
     let left_end = card.x + measures::PADDING + measures::END_ICON_SIDE;
-    let right_start =
-        card.x + card.width - measures::SOUND_ICON_MARGIN - measures::END_ICON_SIDE;
-    let track = (right_start - measures::ICON_TEXT_GAP)
-        - (left_end + measures::ICON_TEXT_GAP);
+    let right_start = card.x + card.width - measures::SOUND_ICON_MARGIN - measures::END_ICON_SIDE;
+    let track = (right_start - measures::ICON_TEXT_GAP) - (left_end + measures::ICON_TEXT_GAP);
     track >= measures::SLIDER_MIN_TRACK_WIDTH
 }

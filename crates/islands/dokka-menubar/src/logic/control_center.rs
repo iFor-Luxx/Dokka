@@ -23,11 +23,7 @@ impl Menubar {
             super::TrayKind::ControlCenter,
             tray_place(
                 anchor,
-                control_center_size(
-                    &self.shown.controls,
-                    self.brightness,
-                    self.control_editing,
-                ),
+                control_center_size(&self.shown.controls, self.brightness, self.control_editing),
                 bar_width,
             ),
         );
@@ -47,11 +43,7 @@ impl Menubar {
 
     /// Recoloca el alto del centro abierto según arreglo, brillo y burbuja.
     pub(crate) fn resize_control_center(&mut self) {
-        let size = control_center_size(
-            &self.shown.controls,
-            self.brightness,
-            self.control_editing,
-        );
+        let size = control_center_size(&self.shown.controls, self.brightness, self.control_editing);
         self.tray = self.tray.map(|open| super::OpenTray {
             panel: dokka_scene::Rect {
                 x: open.panel.x,
@@ -71,16 +63,13 @@ impl Menubar {
             artwork: self.artwork(),
             brightness: self.brightness,
             arrangement: self.shown.controls,
+            drag: None,
         }
     }
 
     pub(crate) fn control_overlay(&self) -> Overlay {
         let props = self.control_props();
-        let size = control_center_size(
-            &props.arrangement,
-            props.brightness,
-            self.control_editing,
-        );
+        let size = control_center_size(&props.arrangement, props.brightness, self.control_editing);
         let bounds = self.tray_bounds().unwrap_or(dokka_scene::Rect {
             x: 0.0,
             y: dokka_theme::menubar::HEIGHT,
