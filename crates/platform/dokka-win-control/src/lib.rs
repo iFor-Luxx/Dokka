@@ -10,6 +10,7 @@ mod network;
 mod shutdown_dialog;
 mod start_menu;
 mod taskbar;
+mod taskbar_autohide;
 
 pub use brightness::SystemBrightness;
 
@@ -20,3 +21,4 @@ pub use network::SystemNetwork;
 pub use shutdown_dialog::show_shutdown_dialog;
 pub use start_menu::show_desktop;
 pub use taskbar::set_taskbar_visible;
+pub use taskbar_autohide::{set_taskbar_autohide, taskbar_autohide_enabled};

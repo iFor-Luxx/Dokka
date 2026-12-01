@@ -4,8 +4,9 @@ use std::path::PathBuf;
 
 use dokka_config::{OnboardingMarker, PreferencesFile, apply_preference_lines};
 use dokka_contracts::{ContractError, OnboardingWindow, PreferencesStore};
-use dokka_win_control::set_taskbar_visible;
 use dokka_win_webview::OnboardingViewer;
+
+use crate::taskbar_mode::{hide_taskbar_window, show_taskbar_window};
 
 /// Carpeta con las páginas: las que lleva el ejecutable o `onboarding` a su lado.
 fn pages_dir() -> Option<PathBuf> {
@@ -55,9 +56,9 @@ fn run_onboarding(marker: Option<&OnboardingMarker>) {
     };
     // La barra de Windows se aparta mientras dura el recorrido y vuelve siempre;
     // después el arranque normal aplica el modo guardado.
-    set_taskbar_visible(false);
+    hide_taskbar_window();
     let shown = OnboardingViewer::new().run(&pages);
-    set_taskbar_visible(true);
+    show_taskbar_window();
     // Si no se pudo mostrar, queda pendiente para el próximo arranque.
     if shown.is_ok()
         && let Some(marker) = marker
