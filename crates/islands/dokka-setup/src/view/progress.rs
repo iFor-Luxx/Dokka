@@ -13,7 +13,9 @@ pub(super) fn scene(theme: &Theme, setup: &Setup, uninstall: bool) -> Scene {
     let (logo, logo_text) = logo_placeholder(theme, measures::LOGO_TOP, measures::LOGO_SIDE);
     scene.flat_panels.push(logo);
     scene.texts.push(logo_text);
-    let title = if uninstall {
+    let title = if setup.is_update() {
+        "Actualizando Dokka"
+    } else if uninstall {
         "Desinstalando Dokka"
     } else {
         "Instalando Dokka"

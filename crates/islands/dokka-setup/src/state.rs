@@ -16,6 +16,12 @@ pub enum Screen {
     Uninstalling,
     UninstallDone,
     UninstallError,
+    /// Avance de la actualización (`--update`): sin bienvenida ni opciones.
+    Updating,
+    /// Actualización lista: Dokka ya se abrió y la ventana se cierra sola.
+    UpdateDone,
+    /// La actualización falló: reintentar conserva el modo.
+    UpdateError,
 }
 
 /// Lo ya dibujado, para que la app solo repinte si cambió algo.
@@ -42,6 +48,7 @@ pub struct PaintedF32(pub f32);
 #[derive(Debug)]
 pub struct Setup {
     uninstall: bool,
+    update: bool,
     screen: Screen,
     start_with_windows: bool,
     desktop_shortcut: bool,
@@ -59,6 +66,7 @@ impl Setup {
     pub fn new(uninstall: bool) -> Self {
         Self {
             uninstall,
+            update: false,
             screen: if uninstall {
                 Screen::UninstallConfirm
             } else {
@@ -75,6 +83,27 @@ impl Setup {
             // La entrada inicial la anima el compositor (montañas,
             // desenfoque y contenido en bloque): la escena nace visible
             // para que la base quede en el estado final.
+            fade: 1.0,
+        }
+    }
+
+    /// Para `--update`: abre ya en el avance, sin bienvenida ni opciones.
+    /// `start_with_windows` y `desktop_shortcut` son lo elegido antes (los
+    /// detecta la app con la plataforma antes de abrir la ventana).
+    pub fn new_update(start_with_windows: bool, desktop_shortcut: bool) -> Self {
+        Self {
+            uninstall: false,
+            update: true,
+            screen: Screen::Updating,
+            start_with_windows,
+            desktop_shortcut,
+            remove_settings: false,
+            step: None,
+            error_title: String::new(),
+            error_detail: String::new(),
+            hovered: None,
+            pressed: None,
+            // Como en `new`: la entrada la anima el compositor.
             fade: 1.0,
         }
     }
@@ -122,7 +151,10 @@ impl Setup {
 
     /// `true` mientras trabaja: sin botón de cerrar y no se puede cerrar.
     pub fn is_working(&self) -> bool {
-        matches!(self.screen, Screen::Installing | Screen::Uninstalling)
+        matches!(
+            self.screen,
+            Screen::Installing | Screen::Uninstalling | Screen::Updating
+        )
     }
 
     fn go(&mut self, screen: Screen) {
@@ -171,6 +203,8 @@ impl Setup {
             self.go(Screen::Done);
         } else if self.screen == Screen::Uninstalling {
             self.go(Screen::UninstallDone);
+        } else if self.screen == Screen::Updating {
+            self.go(Screen::UpdateDone);
         }
     }
 
@@ -181,6 +215,8 @@ impl Setup {
         self.step = None;
         if self.screen == Screen::Uninstalling {
             self.go(Screen::UninstallError);
+        } else if self.screen == Screen::Updating {
+            self.go(Screen::UpdateError);
         } else {
             self.go(Screen::Error);
         }
@@ -190,6 +226,9 @@ impl Setup {
         self.step = None;
         if self.screen == Screen::UninstallError {
             self.go(Screen::Uninstalling);
+        } else if self.screen == Screen::UpdateError {
+            // Reintentar conserva el modo: sigue actualizando.
+            self.go(Screen::Updating);
         } else {
             self.go(Screen::Installing);
         }
@@ -233,5 +272,10 @@ impl Setup {
     /// `true` si se abrió para desinstalar.
     pub fn is_uninstall(&self) -> bool {
         self.uninstall
+    }
+
+    /// `true` si se abrió para actualizar (`--update`).
+    pub fn is_update(&self) -> bool {
+        self.update
     }
 }

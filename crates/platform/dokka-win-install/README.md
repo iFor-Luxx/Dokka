@@ -19,3 +19,11 @@ Preferencias: `can_uninstall` dice si el ejecutable actual está en la
 carpeta de instalación y existe `Desinstalar.exe`; `open_uninstaller` lo
 abre con `ShellExecuteW` (`open` + `--uninstall`) en su hilo, con COM
 propia, sin cerrar Dokka y registrando el fallo.
+
+`previous_install_options` (`previous_options.rs`) devuelve lo elegido
+antes para actualizar sin preguntar: acceso directo si hoy existe el del
+escritorio y arranque si hoy existe su entrada; lo ilegible cuenta como
+ausente. Reinstalar encima no pide nada nuevo: se cierra Dokka limpio con
+`WM_QUIT`, los archivos se apartan como `.bak` antes del renombre (el
+diario los devuelve si falla), y los accesos directos y el registro se
+sobrescriben guardando lo anterior.

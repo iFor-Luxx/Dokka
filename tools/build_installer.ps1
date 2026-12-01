@@ -55,3 +55,12 @@ New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 $setupExe = Join-Path $targetDir 'release\dokka-installer.exe'
 Copy-Item -Force $setupExe (Join-Path $outDir 'DokkaSetup.exe')
 Write-Host 'Listo: installer\salida\DokkaSetup.exe'
+
+# Firma para la actualizacion si hay clave; sin ella Dokka no acepta este
+# instalador como actualizacion.
+$keyPath = Join-Path $env:USERPROFILE '.dokka\firma\dokka-update.key'
+if (Test-Path $keyPath) {
+    & (Join-Path $PSScriptRoot 'sign_update.ps1')
+} else {
+    Write-Warning 'Sin clave de firma: Dokka no aceptara este instalador como actualizacion. Creala con tools\create_update_key.ps1.'
+}
