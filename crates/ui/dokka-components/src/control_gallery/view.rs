@@ -36,6 +36,7 @@ pub fn gallery_panel(
         gallery,
         props.selected,
         &props.query,
+        &props.center.arrangement,
         with_brightness,
         props.grid_scroll,
     );
@@ -214,7 +215,7 @@ fn add_sections(
                 &props.center,
                 (cell.tile.x, cell.tile.y),
             );
-            let dimmed = props.center.hidden.contains(cell.item);
+            let dimmed = props.center.arrangement.is_hidden(cell.item);
             if dimmed && let Some(first) = tile.first() {
                 flat.push(Panel {
                     bounds: first.bounds,

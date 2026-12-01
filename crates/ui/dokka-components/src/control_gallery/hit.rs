@@ -32,6 +32,7 @@ pub fn gallery_hit(
         gallery,
         props.selected,
         &props.query,
+        &props.center.arrangement,
         props.center.brightness.is_some(),
         props.grid_scroll,
     );

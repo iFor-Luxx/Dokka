@@ -5,7 +5,7 @@
 //! controles en flujo por secciones con su título; el pie queda fijo.
 //! Las dos zonas se desplazan con la rueda sin salirse de su caja.
 
-use dokka_model::ControlItem;
+use dokka_model::{ControlArrangement, ControlItem};
 use dokka_scene::Rect;
 use dokka_theme::control_gallery as measures;
 
@@ -106,10 +106,12 @@ pub fn place_sections(
     gallery: Rect,
     selected: usize,
     query: &str,
+    arrangement: &ControlArrangement,
     with_brightness: bool,
     grid_scroll: f32,
 ) -> Vec<PlacedSection> {
-    let (mut sections, view) = lay_sections(gallery, selected, query, with_brightness, grid_scroll);
+    let (mut sections, view) =
+        lay_sections(gallery, selected, query, arrangement, with_brightness, grid_scroll);
     // Recorta lo que cae fuera de la caja visible.
     for section in &mut sections {
         section.items.retain(|placed| {
@@ -128,14 +130,19 @@ pub fn place_sections(
 
 /// Alto de todo el contenido derecho, para recortar el desplazamiento.
 /// Se mide sin recortar: el alto no depende del sitio ni del desplazamiento.
-pub fn grid_height(selected: usize, query: &str, with_brightness: bool) -> f32 {
+pub fn grid_height(
+    selected: usize,
+    query: &str,
+    arrangement: &ControlArrangement,
+    with_brightness: bool,
+) -> f32 {
     let gallery = Rect {
         x: 0.0,
         y: 0.0,
         width: measures::WIDTH,
         height: measures::HEIGHT,
     };
-    let (placed, view) = lay_sections(gallery, selected, query, with_brightness, 0.0);
+    let (placed, view) = lay_sections(gallery, selected, query, arrangement, with_brightness, 0.0);
     let mut bottom = view.y + measures::PADDING;
     for section in &placed {
         for item in &section.items {
@@ -152,6 +159,7 @@ fn lay_sections(
     gallery: Rect,
     selected: usize,
     query: &str,
+    arrangement: &ControlArrangement,
     with_brightness: bool,
     grid_scroll: f32,
 ) -> (Vec<PlacedSection>, Rect) {
@@ -181,7 +189,7 @@ fn lay_sections(
             .into_iter()
             .filter(|(slot, _)| *slot == category)
         {
-            let size = preview_size(item);
+            let size = preview_size(item, arrangement);
             let cell_h = size.height + measures::LABEL_GAP + measures::LABEL_HEIGHT;
             if x + size.width > right && x > left {
                 top += row_h + measures::SECTION_GAP;
@@ -218,9 +226,11 @@ pub fn clamp_grid_scroll(
     gallery: Rect,
     selected: usize,
     query: &str,
+    arrangement: &ControlArrangement,
     with_brightness: bool,
     scroll: f32,
 ) -> f32 {
-    let free = grid_height(selected, query, with_brightness) - grid_view(gallery).height;
+    let free =
+        grid_height(selected, query, arrangement, with_brightness) - grid_view(gallery).height;
     scroll.max(0.0).min(free.max(0.0))
 }

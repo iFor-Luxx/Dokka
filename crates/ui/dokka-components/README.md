@@ -39,10 +39,10 @@ con círculo, nombre, tipo e internet y ajustes en su zona propia), lista de
 idiomas (`language_panel`: menú Tahoe con título, cápsulas con círculo y
 "Activa", resaltado suave y ajustes aparte, sin marca),
 centro de control (`control_center_panel`: rejilla de cuatro columnas que reparte
-los controles visibles en el orden de fábrica al primer hueco libre —Red y
-Preferencias 2x1, Música 2x2, Pantalla y Sonido 4x1, el resto 1x1— con las
-mismas celda, hueco y aire; con nada oculto cae donde caía; lo oculto no se
-dibuja ni responde y el alto se recalcula; Pantalla solo con brillo DDC;
+los controles visibles en el orden elegido al primer hueco libre —con valores
+de fábrica Red y Preferencias 2x1, Música 2x2, Pantalla y Sonido 4x1, el resto
+1x1— con las mismas celda, hueco y aire; con nada cambiado cae donde caía;
+lo oculto no se dibuja ni responde y el alto se recalcula; Pantalla solo con brillo DDC;
 burbuja de cristal "Editar controles" centrada bajo la rejilla (solo sin
 editar) y modo editar con botón "−" redondo (rectángulo plano, no texto) en
 la esquina superior izquierda de cada pieza visible, sin acción en el resto:

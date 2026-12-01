@@ -11,7 +11,7 @@ use crate::slider::{slider_hit, slider_track_bounds, slider_value_at};
 /// los círculos y los botones de música, luego la Pantalla si se ve, el
 /// silencio y el deslizador de Sonido y al final las cápsulas. Dibujo,
 /// golpe y arrastre usan la misma geometría del componente `slider`.
-/// Al editar, solo responden los botones "−" (el resto no hace su acción);
+/// Al editar solo responden los botones "−" (el resto no hace su acción);
 /// sin editar, la burbuja bajo la rejilla entra en modo editar.
 pub fn control_center_hit(
     bounds: Rect,
@@ -20,7 +20,11 @@ pub fn control_center_hit(
     props: &ControlCenterProps,
     editing: bool,
 ) -> Option<ControlCenterHit> {
-    let layout = arrange(bounds, props.hidden, props.brightness.is_some());
+    let layout = arrange(
+        bounds,
+        &props.arrangement,
+        props.brightness.is_some(),
+    );
     if editing {
         return remove_at(&layout, x, y).map(ControlCenterHit::Remove);
     }
@@ -93,7 +97,11 @@ fn contains(area: Rect, x: f32, y: f32) -> bool {
 /// cursor se pase de la barra: se queda en 0 o en 1. Sin Sonido visible
 /// devuelve el nivel que ya había.
 pub fn control_center_slider_value(bounds: Rect, x: f32, props: &ControlCenterProps) -> f32 {
-    let layout = arrange(bounds, props.hidden, props.brightness.is_some());
+    let layout = arrange(
+        bounds,
+        &props.arrangement,
+        props.brightness.is_some(),
+    );
     let Some(card) = layout.rect(ControlItem::Sound) else {
         return props.volume.level;
     };
@@ -105,7 +113,11 @@ pub fn control_center_slider_value(bounds: Rect, x: f32, props: &ControlCenterPr
 /// cursor se pase de la barra: se queda en 0 o en 1. Misma geometría que
 /// Sonido, en su tarjeta de encima. Sin Pantalla visible no hay nivel.
 pub fn control_center_brightness_value(bounds: Rect, x: f32, props: &ControlCenterProps) -> f32 {
-    let layout = arrange(bounds, props.hidden, props.brightness.is_some());
+    let layout = arrange(
+        bounds,
+        &props.arrangement,
+        props.brightness.is_some(),
+    );
     let Some(card) = layout.rect(ControlItem::Brightness) else {
         return props.brightness.unwrap_or(0.0);
     };

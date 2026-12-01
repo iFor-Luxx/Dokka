@@ -10,7 +10,7 @@ use super::tray::tray_place;
 use crate::{Menubar, MenubarAction};
 
 impl Menubar {
-    /// Mide con su tamaño real (según ocultos, brillo y modo editar) y lo
+    /// Mide con su tamaño real (según arreglo, brillo y modo editar) y lo
     /// coloca bajo su icono. Reutiliza los datos de volumen, brillo, red y
     /// música ya guardados. Al abrir nunca empieza editando y empieza la
     /// cuenta de inactividad: el clic cayó en el icono, fuera del panel.
@@ -24,7 +24,7 @@ impl Menubar {
             tray_place(
                 anchor,
                 control_center_size(
-                    self.shown.hidden_controls,
+                    &self.shown.controls,
                     self.brightness,
                     self.control_editing,
                 ),
@@ -45,10 +45,10 @@ impl Menubar {
         }
     }
 
-    /// Recoloca el alto del centro abierto según ocultos, brillo y burbuja.
+    /// Recoloca el alto del centro abierto según arreglo, brillo y burbuja.
     pub(crate) fn resize_control_center(&mut self) {
         let size = control_center_size(
-            self.shown.hidden_controls,
+            &self.shown.controls,
             self.brightness,
             self.control_editing,
         );
@@ -70,13 +70,17 @@ impl Menubar {
             now_playing: self.now_playing.clone(),
             artwork: self.artwork(),
             brightness: self.brightness,
-            hidden: self.shown.hidden_controls,
+            arrangement: self.shown.controls,
         }
     }
 
     pub(crate) fn control_overlay(&self) -> Overlay {
         let props = self.control_props();
-        let size = control_center_size(props.hidden, props.brightness, self.control_editing);
+        let size = control_center_size(
+            &props.arrangement,
+            props.brightness,
+            self.control_editing,
+        );
         let bounds = self.tray_bounds().unwrap_or(dokka_scene::Rect {
             x: 0.0,
             y: dokka_theme::menubar::HEIGHT,
@@ -151,8 +155,8 @@ impl Menubar {
         let hit = control_center_hit(bounds, x, y, &self.control_props(), self.control_editing);
         match hit {
             Some(ControlCenterHit::Remove(item)) => {
-                let hidden = self.hide_control(item);
-                Some(MenubarAction::HiddenControlsChanged(hidden))
+                let arrangement = self.hide_control(item);
+                Some(MenubarAction::ControlsChanged(arrangement))
             }
             Some(ControlCenterHit::Edit) => {
                 self.enter_control_edit();

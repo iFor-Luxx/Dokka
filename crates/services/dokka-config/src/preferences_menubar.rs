@@ -3,12 +3,16 @@
 //!
 //! Claves `menubar.*`; lo desconocido o mal escrito se ignora y queda de
 //! fábrica. El orden incompleto, repetido o mal escrito conserva los válidos
-//! en su orden y añade los que falten en el orden de fábrica.
+//! en su orden y añade los que falten en el orden de fábrica. Lo del Centro
+//! de control (orden, tamaños y ocultos) vive en `preferences_controls.rs`.
 
-use dokka_model::{
-    BatteryBarStyle, BatteryPanelStyle, ControlItem, HiddenControls, MenubarItem, Preferences,
+use dokka_model::{BatteryBarStyle, BatteryPanelStyle, MenubarItem, Preferences};
+
+use super::preferences_controls::{
+    control_order_is_factory, control_sizes_are_factory, format_control_order,
+    format_control_sizes, format_hidden, parse_control_order, parse_control_sizes, parse_hidden,
+    with_hidden, with_order, with_sizes,
 };
-
 use super::preferences_file::{format_bool, parse_bool};
 
 /// Nombre guardado de cada icono, en minúsculas y sin espacios.
@@ -71,32 +75,6 @@ fn format_order(order: &[MenubarItem; 8]) -> String {
         .iter()
         .copied()
         .map(item_name)
-        .collect::<Vec<_>>()
-        .join(",")
-}
-
-/// Ocultos leídos de `menubar.hidden_controls`: nombres en minúsculas
-/// separados por comas; lo desconocido se ignora y vacío es nada oculto.
-pub(crate) fn parse_hidden(value: &str) -> HiddenControls {
-    let mut hidden = HiddenControls::empty();
-    for part in value.split(',') {
-        let name = part.trim();
-        if name.is_empty() {
-            continue;
-        }
-        if let Some(item) = ControlItem::from_name(name) {
-            hidden.insert(item);
-        }
-    }
-    hidden
-}
-
-/// Ocultos para escribir: nombres en el orden de fábrica, sin lo visible.
-fn format_hidden(hidden: HiddenControls) -> String {
-    ControlItem::FACTORY_ORDER
-        .into_iter()
-        .filter(|item| hidden.contains(*item))
-        .map(ControlItem::name)
         .collect::<Vec<_>>()
         .join(",")
 }
@@ -193,7 +171,18 @@ pub(crate) fn apply_menubar(preferences: &mut Preferences, key: &str, value: &st
             true
         }
         "menubar.hidden_controls" => {
-            preferences.menubar.hidden_controls = parse_hidden(value);
+            let hidden = parse_hidden(value);
+            preferences.menubar.controls = with_hidden(&preferences.menubar.controls, hidden);
+            true
+        }
+        "menubar.control_order" => {
+            let order = parse_control_order(value);
+            preferences.menubar.controls = with_order(&preferences.menubar.controls, &order);
+            true
+        }
+        "menubar.control_sizes" => {
+            let sizes = parse_control_sizes(value);
+            preferences.menubar.controls = with_sizes(&preferences.menubar.controls, &sizes);
             true
         }
         "menubar.battery_bar" => {
@@ -219,8 +208,10 @@ pub(crate) fn apply_menubar(preferences: &mut Preferences, key: &str, value: &st
 }
 
 /// Líneas de la barra en orden estable para escribir el archivo.
+/// `control_order` y `control_sizes` solo se escriben si no son de fábrica:
+/// con valores de fábrica el archivo queda igual que antes.
 pub(crate) fn render_menubar(preferences: &Preferences) -> Vec<(&'static str, String)> {
-    vec![
+    let mut lines = vec![
         ("menubar.battery", format_bool(preferences.menubar.battery)),
         ("menubar.volume", format_bool(preferences.menubar.volume)),
         ("menubar.network", format_bool(preferences.menubar.network)),
@@ -241,19 +232,32 @@ pub(crate) fn render_menubar(preferences: &Preferences) -> Vec<(&'static str, St
         ("menubar.order", format_order(&preferences.menubar.order)),
         (
             "menubar.hidden_controls",
-            format_hidden(preferences.menubar.hidden_controls),
+            format_hidden(preferences.menubar.controls.hidden()),
         ),
-        (
-            "menubar.battery_bar",
-            format_battery_bar(preferences.menubar.battery_bar),
-        ),
-        (
-            "menubar.battery_panel",
-            format_battery_panel(preferences.menubar.battery_panel),
-        ),
-        (
-            "menubar.battery_receivers",
-            format_bool(preferences.menubar.battery_receivers),
-        ),
-    ]
+    ];
+    if !control_order_is_factory(&preferences.menubar.controls) {
+        lines.push((
+            "menubar.control_order",
+            format_control_order(&preferences.menubar.controls),
+        ));
+    }
+    if !control_sizes_are_factory(&preferences.menubar.controls) {
+        lines.push((
+            "menubar.control_sizes",
+            format_control_sizes(&preferences.menubar.controls),
+        ));
+    }
+    lines.push((
+        "menubar.battery_bar",
+        format_battery_bar(preferences.menubar.battery_bar),
+    ));
+    lines.push((
+        "menubar.battery_panel",
+        format_battery_panel(preferences.menubar.battery_panel),
+    ));
+    lines.push((
+        "menubar.battery_receivers",
+        format_bool(preferences.menubar.battery_receivers),
+    ));
+    lines
 }
