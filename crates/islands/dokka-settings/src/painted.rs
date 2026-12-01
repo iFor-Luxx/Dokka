@@ -46,6 +46,12 @@ pub enum PaintedControl {
     StorageButton(u8),
     /// Fila de desinstalar en "Actualización de Dokka".
     Uninstall,
+    /// Interruptor de "Actualización de Dokka" (0 buscar solo, 1 de prueba).
+    UpdateSwitch(usize),
+    /// Píldora "Ver" de la versión nueva.
+    UpdateView,
+    /// Fila "Buscar ahora" de "Actualización de Dokka".
+    UpdateCheck,
 }
 
 /// Todo lo que cambia lo que se ve: si no cambió, el shell no repinta.
@@ -81,6 +87,8 @@ pub struct PaintedSettings {
     pub storage: Option<dokka_model::StorageBreakdown>,
     /// Versión instalada de Dokka para su apartado.
     pub dokka_version: Option<String>,
+    /// En qué punto está la actualización, para su apartado.
+    pub update_status: dokka_model::UpdateStatus,
     /// Si el botón de desinstalar responde (instalado).
     pub uninstall_available: bool,
     /// Si lo protegido de fecha responde (elevado).

@@ -124,6 +124,29 @@ pub enum SurfaceEvent {
     SettingsWheel {
         delta: i16,
     },
+    /// El cursor se mueve sobre la actualización.
+    UpdateMoved {
+        x: f32,
+        y: f32,
+    },
+    UpdateLeft,
+    /// Botón abajo sobre la actualización: empieza un posible arrastre.
+    UpdatePressed {
+        x: f32,
+        y: f32,
+    },
+    UpdateClicked {
+        x: f32,
+        y: f32,
+    },
+    /// La actualización se cerró con la X, Alt+F4 o la barra de tareas.
+    UpdateDismissed,
+    /// Esc sobre la actualización: cierra la ventana.
+    UpdateEscape,
+    /// Rueda sobre la actualización: baja las novedades.
+    UpdateWheel {
+        delta: i16,
+    },
     /// Llegó el aviso de actualización pedido en `run`.
     Refresh,
     /// Pasó un segundo.

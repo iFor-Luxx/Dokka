@@ -57,6 +57,7 @@ pub(crate) fn apply_preferences(
         eprintln!("No se pudieron guardar las preferencias: {error}");
     }
     session.preferences = preferences;
+    crate::updates::sync_update_preferences(session);
     session.dock.set_preferences(preferences.dock);
     session.dock.set_clock_24(preferences.general.hour_24);
     session.refresh_occlusion();

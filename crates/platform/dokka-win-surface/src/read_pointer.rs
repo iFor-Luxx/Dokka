@@ -164,6 +164,62 @@ fn typed_settings_character(message: &MSG) -> Option<SurfaceEvent> {
     Some(SurfaceEvent::SettingsTyped { character })
 }
 
+/// Traduce los mensajes de la ventana de actualización. Como Preferencias:
+/// aviso de botón abajo para arrastrar desde su franja superior y captura
+/// del ratón para no perder el arrastre fuera. Sin teclado salvo Esc.
+pub(crate) fn read_update_pointer(
+    message: &MSG,
+    scale: f32,
+    is_pressed: &mut bool,
+) -> Option<SurfaceEvent> {
+    match message.message {
+        WM_KEYDOWN if message.wParam.0 == VK_ESCAPE.0 as usize => Some(SurfaceEvent::UpdateEscape),
+        WM_MOUSEWHEEL => Some(SurfaceEvent::UpdateWheel {
+            delta: wheel_delta(message),
+        }),
+        WM_MOUSEMOVE => {
+            let (x, y) = pointer_position(message, scale);
+            let mut request = TRACKMOUSEEVENT {
+                cbSize: size_of::<TRACKMOUSEEVENT>() as u32,
+                dwFlags: TME_LEAVE,
+                hwndTrack: message.hwnd,
+                dwHoverTime: 0,
+            };
+            // SAFETY: `request` está completa; pide el aviso de salida del cursor.
+            let _ = unsafe { TrackMouseEvent(&mut request) };
+            Some(SurfaceEvent::UpdateMoved { x, y })
+        }
+        MOUSE_LEFT => {
+            if *is_pressed {
+                return None;
+            }
+            Some(SurfaceEvent::UpdateLeft)
+        }
+        WM_LBUTTONDOWN => {
+            *is_pressed = true;
+            // SAFETY: la ventana recibe el mensaje y sigue viva; captura el ratón.
+            unsafe {
+                SetCapture(message.hwnd);
+            }
+            let (x, y) = pointer_position(message, scale);
+            Some(SurfaceEvent::UpdatePressed { x, y })
+        }
+        WM_LBUTTONUP => {
+            let was_pressed = std::mem::take(is_pressed);
+            // SAFETY: libera la captura tomada al pulsar; sin captura es inofensivo.
+            unsafe {
+                let _ = ReleaseCapture();
+            }
+            if !was_pressed {
+                return None;
+            }
+            let (x, y) = pointer_position(message, scale);
+            Some(SurfaceEvent::UpdateClicked { x, y })
+        }
+        _ => None,
+    }
+}
+
 /// Desplazamiento de la rueda, en unidades de Windows (120 por paso).
 pub(crate) fn wheel_delta(message: &MSG) -> i16 {
     (message.wParam.0 >> 16) as i16

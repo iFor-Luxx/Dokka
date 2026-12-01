@@ -10,7 +10,8 @@ use super::logic::{
     battery_segment_at, battery_switch_at, datetime_button_at, dock_segment_at, dock_slider_at,
     dock_switch_at, general_row_at, icon_scale_from, language_button_at, language_segment_at,
     magnification_from, menubar_switch_at, position_from_index, storage_button_at,
-    taskbar_switch_at, toggle_menubar, uninstall_button_at,
+    taskbar_switch_at, toggle_menubar, uninstall_button_at, update_check_at, update_switch_at,
+    update_view_at,
 };
 use super::slider_pointer::clamped_slider_value;
 use super::state::Settings;
@@ -173,6 +174,25 @@ impl Settings {
                 return SettingsAction::EmptyTrash;
             }
             return SettingsAction::OpenAbout(AboutButton::StorageSettings);
+        }
+        // Interruptores de "Actualización de Dokka": buscar solo y de prueba.
+        if let Some(index) = update_switch_at(general, width, scroll, x, y) {
+            let mut preferences = self.values().preferences;
+            if index == 0 {
+                preferences.updates.automatic = !preferences.updates.automatic;
+            } else {
+                preferences.updates.test_versions = !preferences.updates.test_versions;
+            }
+            self.values_mut().preferences = preferences;
+            return SettingsAction::Changed(preferences);
+        }
+        // Píldora "Ver": abre las novedades de la versión nueva.
+        if update_view_at(general, self.update_status(), width, scroll, x, y).is_some() {
+            return SettingsAction::OpenUpdate;
+        }
+        // Fila "Buscar ahora": pide una búsqueda de versiones.
+        if update_check_at(general, width, scroll, x, y).is_some() {
+            return SettingsAction::CheckForUpdates;
         }
         // Fila de desinstalar: solo responde si Dokka está instalado.
         if general == GeneralPage::Update && uninstall_button_at(width, scroll, x, y).is_some() {

@@ -9,7 +9,7 @@
   Preferencias (negro ~30%, desenfoque ~30, caída de 8). `TRAY_TILE` y
   `TRAY_TILE_TRANSLUCENT` comparten el tono neutro de `MIST` y `MIST_STRONG` con
   menos alfa para las piezas Liquid Glass, sin aclarar el resto de paneles.
-- `palette.rs`: `BATTERY_GREEN` (#1f8a3b) y `BATTERY_TRACK` (negro al 10%) para la batería; el rojo de nivel bajo reutiliza `INSTALLER_RED` (#c4261d).
+- `palette.rs`: `BATTERY_GREEN` (#1f8a3b) y `BATTERY_TRACK` (negro al 10%) para la batería; el rojo de nivel bajo reutiliza `INSTALLER_RED` (#c4261d). El punto naranja de actualización reutiliza `ORANGE` (#fa8c28, el de la maqueta) mediante `TrayColors.update_dot`: no se añadió ningún color.
 - `theme.rs`: para qué se usa cada color. `PanelColors` (`theme.panel`: fondo,
   borde, texto, texto atenuado de los días vecinos y resaltado de hoy), `MenuColors` (`theme.menu`), `MenubarColors`
   (`theme.menubar`: mismo cristal del dock, texto y hover suave del icono), `TooltipColors`
@@ -20,7 +20,8 @@
   (`theme.settings`: ventana, barra, casilla, selección y hover de filas, título, tarjeta,
   cuadrados de color, semáforos con sus símbolos oscuros de hover, su gris sin foco y
   `TrayColors` (`theme.tray`: cristal ahumado de la barra, texto blanco, pista,
-  relleno, hover y tinte translúcido propio del Centro de control).
+  relleno, hover, tinte translúcido propio del Centro de control y punto
+  naranja del aviso de actualización).
 - `themes/`: un archivo por tema (hoy solo `light`).
 - `measures/settings.rs`: ventana de Preferencias (contenido de 760 × 720 en una
   ventana exterior mayor con el aire de la sombra por cada lado, sombra con su
@@ -32,8 +33,10 @@
   marca de fábrica de 2 × 10 y tirador en cápsula de 22 × 15 con borde fino,
   y segmentado de 204 × 28 con aire interior de 2 y texto de 12, agarre de 16
   con aire de 8 al nombre, umbral de arrastre de 4, resaltado de radio 8 y
-  ayuda de 12 bajo la tarjeta, y tarjeta
-  "Próximamente"), franja de la cabecera (del borde superior a 96 solo en
+  ayuda de 12 bajo la tarjeta, tarjeta
+  "Próximamente" y apartado de actualización (tarjeta de estado de 64 con
+  píldora "Ver" de 88 × 32 y radio 16, filas de hábitos de 56 en dos líneas
+  de 13/12, fila "Buscar ahora" de 44 y su nota)), franja de la cabecera (del borde superior a 96 solo en
   la zona de contenido, desenfoque de 24 e intensidad plena a los 32 de
   desplazamiento), con funciones para filas,
   título, tarjetas y franja. `measures/control_gallery.rs` para la galería del modo
@@ -42,11 +45,22 @@
   cuadrito de 28 y radio 8, títulos de sección en 12, nombres en 12/14, pie
   fijo de 88 con aviso en 13 y botón "Aceptar" de 120 × 36 con radio 18,
   sombra suave con su aire, paso de rueda de 48 y colocación centrada sin
-  tapar el centro, con radios concéntricos). `SettingsColors` trae además interruptor encendido y
+  tapar el centro, con radios concéntricos). `measures/updates.rs` para la ventana
+  blanca de actualización (contenido de 560 × 480 con radio 26 en una ventana
+  exterior mayor con el aire de la sombra por cada lado —la API de la isla usa
+  esas coordenadas exteriores—, semáforos de 12 donde solo el rojo responde,
+  cabecera con azulejo de 68, tarjeta de novedades de radio 10 con una línea
+  por novedad recortada, pie de 74 con aviso y botones fijos de 176 y 140, y
+  estados centrados con insignia de 96 u 88 y barra de 320). `SettingsColors` trae además interruptor encendido y
   apagado con su tirador y barra, relleno, marca y atenuado del deslizador,
   con cápsula y pastilla del segmentado, con ocho
   cuadrados de color (el nuevo de la barra superior en rosa) y el rojo del
-  botón de desinstalar (`danger`, el mismo del instalador).
+  botón de desinstalar (`danger`, el mismo del instalador), `UpdateColors`
+  (`theme.updates`: ventana y tarjeta blancas con sus bordes finos, texto,
+  secundario, azul principal con sus pasos, gris del secundario con los suyos,
+  pista de la barra, azulejo azul con su tinta blanca, fondo y texto de la
+  etiqueta de prueba, verde de "al día", rojo de error y semáforos —rojo que
+  cierra con su X, amarillo y verde apagados—).
 - `typography.rs`: fuente y tamaños.
 - `measures/`: medidas visuales (`menu.rs` para el menú del clic derecho, con sus glifos Lucide
   a 20; `tray_glass.rs` para los paneles de la barra estilo Tahoe (piezas de
@@ -84,6 +98,6 @@ y deslizamiento de 0,25/0,18 s;
   `music_panel.rs`: cristal único de música Tahoe de 320 × 138, carátula cuadrada de 56
   con radio concéntrico (exterior menos separación), título y artista recortados y
   "Nada en reproducción" con controles atenuados, glifos Lucide blancos a 28;
-  `nav_pill.rs`: chevrones a 20, radio igual a la mitad del alto y línea central de medio alto; `background.rs` para el segundo plano (320 de ancho, título, filas de 34 con círculo de 26 e icono de 16, hasta diez filas y mensaje de vacío); `volume.rs` para el sonido (320 de ancho, título con porcentaje, barra fina con tirador, sección "Salida" con hasta seis filas de 34 con marca, silenciar y ajustes); `menubar_tray.rs` para la fila (34 por icono, 44 el centro, 46 idioma y batería con porcentaje con su aire y separación); `battery_panel.rs` para la batería (320 de ancho, título, rejilla de tres columnas con anillo de 64 y grosor de 6 más dos líneas, o filas de 52 con círculo de 34, con alturas por estilo y aparatos).
+  `nav_pill.rs`: chevrones a 20, radio igual a la mitad del alto y línea central de medio alto; `background.rs` para el segundo plano (320 de ancho, título, filas de 34 con círculo de 26 e icono de 16, hasta diez filas y mensaje de vacío); `volume.rs` para el sonido (320 de ancho, título con porcentaje, barra fina con tirador, sección "Salida" con hasta seis filas de 34 con marca, silenciar y ajustes); `menubar_tray.rs` para la fila (34 por icono, 44 el centro, 46 idioma y batería con porcentaje con su aire y separación); `battery_panel.rs` para la batería (320 de ancho, título, rejilla de tres columnas con anillo de 64 y grosor de 6 más dos líneas, o filas de 52 con círculo de 34, con alturas por estilo y aparatos); `update_card.rs` para el aviso de actualización (icono de 34 a la izquierda de la fila con punto naranja de 7, tarjeta clara de 360 × 136 con radio de 26 y aire de 16, insignia azul de 52 con glifo de 32, título a 13 en negrita y descripción en dos líneas a 13, dos botones grises de 32 con radio concéntrico de 10 y resaltado al pasar).
 
 **No hace:** no dibuja ni contiene lógica. Todavía no se puede cambiar de tema con Dokka abierto.

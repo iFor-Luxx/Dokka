@@ -12,8 +12,11 @@ use dokka_components::language_panel::LanguageEntry;
 use dokka_components::language_panel::LanguageHit;
 use dokka_components::music_panel::MusicTrack;
 use dokka_components::network_panel::NetworkHit;
+use dokka_components::update_card::UpdateCardHit;
 use dokka_components::volume_panel::VolumePanelHit;
-use dokka_model::{AudioOutput, DeviceBattery, MenubarPreferences, NetworkKind, TrayItemId};
+use dokka_model::{
+    AudioOutput, DeviceBattery, MenubarPreferences, NetworkKind, TrayItemId, UpdateNotice,
+};
 use dokka_scene::Bitmap;
 
 use super::logic::TrayKind;
@@ -69,6 +72,14 @@ pub struct MenubarPainted {
     pub search_results: Vec<String>,
     pub search_highlighted: Option<usize>,
     pub search_cursor: bool,
+    /// Aviso de actualización pendiente, si hay alguno.
+    pub update_notice: Option<UpdateNotice>,
+    /// Tarjeta de aviso abierta bajo el icono.
+    pub update_open: bool,
+    /// Cursor sobre el icono de actualización.
+    pub update_hovered: bool,
+    /// Botón de la tarjeta bajo el cursor, si lo hay.
+    pub update_button: Option<UpdateCardHit>,
     /// La semana del calendario empieza en lunes.
     pub week_monday: bool,
 }
@@ -119,6 +130,10 @@ impl PartialEq for MenubarPainted {
             && self.search_results == other.search_results
             && self.search_highlighted == other.search_highlighted
             && self.search_cursor == other.search_cursor
+            && self.update_notice == other.update_notice
+            && self.update_open == other.update_open
+            && self.update_hovered == other.update_hovered
+            && self.update_button == other.update_button
             && self.week_monday == other.week_monday
     }
 }
@@ -204,6 +219,10 @@ impl crate::Menubar {
                 .collect(),
             search_highlighted: self.search_highlighted,
             search_cursor: self.search_cursor,
+            update_notice: self.update_notice.clone(),
+            update_open: self.update_panel.is_some(),
+            update_hovered: self.update_hovered,
+            update_button: self.update_button,
             week_monday: self.week_monday,
         }
     }

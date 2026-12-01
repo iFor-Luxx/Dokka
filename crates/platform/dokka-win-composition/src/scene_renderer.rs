@@ -15,23 +15,13 @@ use crate::controls_layer::ControlsLayer;
 use crate::large_preview::LargePreview;
 use crate::painter::Painter;
 use crate::scene_layers::SceneLayers;
+use crate::window_handles::WindowHandles;
 use crate::window_thumbnails::WindowThumbnails;
 
 /// Árbol visual enlazado a una ventana.
-struct WindowRoot {
-    root: ContainerVisual,
+pub(crate) struct WindowRoot {
+    pub(crate) root: ContainerVisual,
     _target: DesktopWindowTarget,
-}
-
-/// Ventanas que dibuja el compositor, cada una en su árbol visual.
-pub struct WindowHandles {
-    pub main: SurfaceHandle,
-    pub above: SurfaceHandle,
-    pub launchpad: SurfaceHandle,
-    /// Vista grande, por debajo del dock.
-    pub preview: SurfaceHandle,
-    pub settings: SurfaceHandle,
-    pub menubar: SurfaceHandle,
 }
 
 /// Mantiene vivos los objetos que sostienen la imagen en pantalla.
@@ -44,6 +34,7 @@ pub struct SceneRenderer {
     launchpad_layers: Option<SceneLayers>,
     settings_layers: Option<SceneLayers>,
     menubar_layers: Option<SceneLayers>,
+    pub(crate) update_layers: Option<SceneLayers>,
     controls: Option<ControlsLayer>,
     main: WindowRoot,
     above: WindowRoot,
@@ -54,8 +45,9 @@ pub struct SceneRenderer {
     _preview_root: WindowRoot,
     settings: WindowRoot,
     menubar: WindowRoot,
-    painter: Painter,
-    compositor: Compositor,
+    pub(crate) update: WindowRoot,
+    pub(crate) painter: Painter,
+    pub(crate) compositor: Compositor,
     // Va al final: el compositor necesita la cola mientras exista.
     _queue: DispatcherQueueController,
 }
@@ -68,6 +60,7 @@ impl SceneRenderer {
         handles: WindowHandles,
         scale: f32,
         settings_scale: f32,
+        update_scale: f32,
         font_family: &str,
         icon_bytes: &'static [u8],
     ) -> std::result::Result<Self, CompositionError> {
@@ -75,6 +68,7 @@ impl SceneRenderer {
             handles,
             scale,
             settings_scale,
+            update_scale,
             font_family,
             icon_bytes,
         )?)
@@ -186,6 +180,7 @@ impl SceneRenderer {
         handles: WindowHandles,
         scale: f32,
         settings_scale: f32,
+        update_scale: f32,
         font_family: &str,
         icon_bytes: &'static [u8],
     ) -> Result<Self> {
@@ -199,6 +194,7 @@ impl SceneRenderer {
             launchpad_layers: None,
             settings_layers: None,
             menubar_layers: None,
+            update_layers: None,
             controls: None,
             main: window_root(&compositor, handles.main, scale)?,
             above: window_root(&compositor, handles.above, scale)?,
@@ -206,6 +202,7 @@ impl SceneRenderer {
             _preview_root: window_root(&compositor, handles.preview, 1.0)?,
             settings: window_root(&compositor, handles.settings, settings_scale)?,
             menubar: window_root(&compositor, handles.menubar, scale)?,
+            update: window_root(&compositor, handles.update, update_scale)?,
             painter: Painter::new(&compositor, font_family, icon_bytes, scale)?,
             compositor,
             _queue: queue,
@@ -252,7 +249,7 @@ impl SceneRenderer {
     }
 
     /// Reutiliza las capas si la forma coincide; si no, las reconstruye.
-    fn apply_tree(
+    pub(crate) fn apply_tree(
         compositor: &Compositor,
         painter: &Painter,
         root: &ContainerVisual,

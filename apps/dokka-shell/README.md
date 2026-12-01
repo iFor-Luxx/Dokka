@@ -91,3 +91,18 @@ el margen habitual.
 Mientras la barra de Windows deba estar oculta, se vuelve a ocultar en cada aviso y cada segundo.
 
 Traer una ventana al frente pasa siempre por `window_activation.rs`.
+
+El actualizador (`updates.rs`, `update_window.rs`): arranca `Updater` con la
+versión del paquete (si falla, parte apagada) y la fuente real, o la falsa con
+`--update-demo` solo en depuración; `set_preferences` al arrancar y con cada
+cambio; cada `Tick` reparte el estado si cambió (ventana abierta, Preferencias y
+aviso de la barra, con `Idle`/`Checking` conservado), muestra la tarjeta sin
+cierre solo hasta elegir (marcador en disco con hora, salvo demo que sale una
+vez por arranque y sin marcador; nunca con otro panel, Launchpad o pantalla
+completa; al mostrarla recuerda la hora y guarda cuándo volver a mirar en vez
+de leer el archivo en cada `Tick`; "Más tarde", el clic fuera o Esc cierran y
+vuelve a avisar pasadas 24 h aunque Dokka siga abierto o se reinicie) y ejecuta
+los pedidos (`Open` abre la ventana; `Install` instala y la abre para ver el
+avance); la ventana (centrada con sombra, arrastrable, rueda, Esc, repintado por
+`painted`) ejecuta `install`/`cancel`/`retry`/`close` y busca al abrir sin nada
+conocido.

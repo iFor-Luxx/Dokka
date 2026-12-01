@@ -2,7 +2,7 @@ use super::light_icons::light_icons;
 use crate::palette;
 use crate::{
     DockColors, LaunchpadColors, MediaColors, MenuColors, MenubarColors, NavPillColors,
-    PanelColors, SettingsColors, Theme, TooltipColors, TrayColors,
+    PanelColors, SettingsColors, Theme, TooltipColors, TrayColors, UpdateColors,
 };
 
 /// Tema claro de cristal: el actual de Dokka.
@@ -94,6 +94,7 @@ pub fn light() -> Theme {
             battery_ok: palette::BATTERY_GREEN,
             battery_low: palette::INSTALLER_RED,
             battery_track: palette::BATTERY_TRACK,
+            update_dot: palette::ORANGE,
         },
         settings: settings_colors(border),
         installer: crate::InstallerColors {
@@ -113,6 +114,30 @@ pub fn light() -> Theme {
             fallback: palette::INSTALLER_FALLBACK,
             close: palette::INSTALLER_CLOSE,
             close_border: palette::INSTALLER_CLOSE_BORDER,
+        },
+        updates: UpdateColors {
+            window: palette::UPDATE_WINDOW,
+            window_border: palette::UPDATE_WINDOW_BORDER,
+            text: palette::INK,
+            secondary: palette::UPDATE_SECONDARY,
+            accent: palette::MACOS_BLUE,
+            accent_hover: palette::INSTALLER_BLUE_HOVER,
+            accent_pressed: palette::INSTALLER_BLUE_PRESSED,
+            muted: palette::UPDATE_MUTED,
+            muted_hover: palette::UPDATE_MUTED_HOVER,
+            muted_pressed: palette::UPDATE_MUTED_PRESSED,
+            card: palette::UPDATE_WINDOW,
+            card_border: palette::UPDATE_CARD_BORDER,
+            bar_track: palette::UPDATE_TRACK,
+            app: palette::UPDATE_APP,
+            app_ink: palette::white(255),
+            test_bg: palette::UPDATE_TEST_BG,
+            test_fg: palette::UPDATE_TEST_FG,
+            ok: palette::BATTERY_GREEN,
+            danger: palette::INSTALLER_RED,
+            traffic_close: palette::RED,
+            traffic_idle: palette::SETTINGS_TRAFFIC_INACTIVE,
+            traffic_symbol: palette::TRAFFIC_CLOSE_SYMBOL,
         },
     }
 }

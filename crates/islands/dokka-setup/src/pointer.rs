@@ -81,7 +81,7 @@ fn check_hit() -> Rect {
 /// Control bajo el punto en la pantalla actual, si hay alguno.
 pub(crate) fn control_at(screen: Screen, x: f32, y: f32) -> Option<Control> {
     match screen {
-        Screen::Installing | Screen::Uninstalling => None,
+        Screen::Installing | Screen::Uninstalling | Screen::Updating | Screen::UpdateDone => None,
         Screen::Options => {
             if contains(round_button(), x, y) {
                 return Some(Control::Round);
@@ -116,7 +116,7 @@ pub(crate) fn control_at(screen: Screen, x: f32, y: f32) -> Option<Control> {
             }
             None
         }
-        Screen::Welcome | Screen::Error | Screen::UninstallError => {
+        Screen::Welcome | Screen::Error | Screen::UninstallError | Screen::UpdateError => {
             if contains(round_button(), x, y) {
                 return Some(Control::Round);
             }
@@ -150,6 +150,8 @@ fn action_of(screen: Screen, control: Control) -> Option<SetupAction> {
         (Screen::UninstallDone, Control::Primary) => Some(SetupAction::Close),
         (Screen::UninstallError, Control::Primary) => Some(SetupAction::Retry),
         (Screen::UninstallError, Control::Round | Control::Link) => Some(SetupAction::Close),
+        (Screen::UpdateError, Control::Primary) => Some(SetupAction::Retry),
+        (Screen::UpdateError, Control::Round | Control::Link) => Some(SetupAction::Close),
         _ => None,
     }
 }

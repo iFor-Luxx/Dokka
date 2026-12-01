@@ -7,7 +7,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 
 use crate::menubar_loop::read_menubar;
-use crate::read_pointer::{read_pointer, read_settings_pointer};
+use crate::read_pointer::{read_pointer, read_settings_pointer, read_update_pointer};
 use crate::window_procedure::{
     DISMISS_MESSAGE, MENUBAR_FULLSCREEN_MESSAGE, SETTINGS_DISMISS_MESSAGE, SETTINGS_FOCUS_MESSAGE,
 };
@@ -27,6 +27,7 @@ struct LoopState {
     is_launchpad_pressed: bool,
     is_menubar_pressed: bool,
     is_settings_pressed: bool,
+    is_update_pressed: bool,
 }
 
 impl Surface {
@@ -140,6 +141,11 @@ impl Surface {
         if message.hwnd == self.settings_window() && message.message == SETTINGS_DISMISS_MESSAGE {
             return Some(SurfaceEvent::SettingsDismissed);
         }
+        // El cierre (X, Alt+F4 o barra) oculta la ventana en el procedimiento y
+        // reenvía el mismo aviso: aquí se distingue por la ventana que lo manda.
+        if message.hwnd == self.update_window() && message.message == SETTINGS_DISMISS_MESSAGE {
+            return Some(SurfaceEvent::UpdateDismissed);
+        }
         // El `wParam` original dice si sigue activa (`WA_INACTIVE` es 0).
         if message.hwnd == self.settings_window() && message.message == SETTINGS_FOCUS_MESSAGE {
             if message.wParam.0 & 0xFFFF == WA_INACTIVE as usize {
@@ -169,6 +175,12 @@ impl Surface {
                 self.settings_scale(),
                 &mut state.is_settings_pressed,
             )
+        {
+            return Some(event);
+        }
+        if message.hwnd == self.update_window()
+            && let Some(event) =
+                read_update_pointer(message, self.update_scale(), &mut state.is_update_pressed)
         {
             return Some(event);
         }

@@ -86,6 +86,8 @@ impl Menubar {
         self.icon_hovered = hit(x, y, &self.icon_hit());
         self.clock_hovered = hit(x, y, &self.clock_hit(bar_width));
         self.tray_hovered = self.tray_kind_at(bar_width, x, y);
+        self.update_hovered = self.update_hit(bar_width, x, y);
+        self.update_button_hover(x, y);
         None
     }
 
@@ -96,6 +98,9 @@ impl Menubar {
         bar_width: f32,
         screen_height: f32,
     ) -> MenubarClick {
+        if let Some(click) = self.update_click(x, y, bar_width) {
+            return click;
+        }
         if self.menu.is_some() {
             return self.click_over_menu(x, y, bar_width, screen_height);
         }

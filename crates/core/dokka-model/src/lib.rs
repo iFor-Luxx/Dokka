@@ -12,6 +12,7 @@ mod preferences;
 mod system_info;
 mod system_status;
 mod tray_item;
+mod update;
 mod window_id;
 
 pub use app_id::AppId;
@@ -24,7 +25,7 @@ pub use dock_app::DockApp;
 pub use open_window::OpenWindow;
 pub use preferences::{
     DOCK_ICON_SCALE_RANGE, DOCK_MAGNIFICATION_RANGE, DockPosition, DockPreferences,
-    GeneralPreferences, MenubarItem, MenubarPreferences, Preferences,
+    GeneralPreferences, MenubarItem, MenubarPreferences, Preferences, UpdatePreferences,
 };
 pub use system_info::{
     DateTimeSummary, LocaleSummary, OtherDisk, StorageBreakdown, SystemSummary, bytes_in_gb,
@@ -33,4 +34,5 @@ pub use system_status::{
     AudioOutput, KeyboardLanguage, NetworkKind, NetworkState, NowPlayingInfo, VolumeState,
 };
 pub use tray_item::{TrayItem, TrayItemId};
+pub use update::{NoteLine, UpdateFailure, UpdateNotice, UpdateRelease, UpdateStatus, Version};
 pub use window_id::WindowId;

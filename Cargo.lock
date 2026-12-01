@@ -157,6 +157,8 @@ dependencies = [
  "dokka-settings",
  "dokka-state",
  "dokka-theme",
+ "dokka-updater",
+ "dokka-updates",
  "dokka-win-apps",
  "dokka-win-audio-output",
  "dokka-win-battery",
@@ -168,6 +170,7 @@ dependencies = [
  "dokka-win-system",
  "dokka-win-tracking",
  "dokka-win-tray",
+ "dokka-win-update",
  "dokka-win-webview",
 ]
 
@@ -184,6 +187,24 @@ name = "dokka-theme"
 version = "0.0.2"
 dependencies = [
  "dokka-scene",
+]
+
+[[package]]
+name = "dokka-updater"
+version = "0.0.2"
+dependencies = [
+ "dokka-contracts",
+ "dokka-model",
+]
+
+[[package]]
+name = "dokka-updates"
+version = "0.0.2"
+dependencies = [
+ "dokka-icons",
+ "dokka-model",
+ "dokka-scene",
+ "dokka-theme",
 ]
 
 [[package]]
@@ -296,6 +317,16 @@ dependencies = [
  "dokka-scene",
  "dokka-win-apps",
  "windows",
+]
+
+[[package]]
+name = "dokka-win-update"
+version = "0.0.2"
+dependencies = [
+ "dokka-contracts",
+ "dokka-model",
+ "windows",
+ "windows-collections",
 ]
 
 [[package]]

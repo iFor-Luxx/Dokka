@@ -1,20 +1,16 @@
 //! Geometría del botón "Desinstalar Dokka…" en "Actualización de Dokka".
 //!
-//! Una fila propia separada bajo el aviso, con su nota cuando Dokka no está
-//! instalado. El golpe y el dibujo usan los mismos bordes.
+//! Una fila propia separada bajo la nota de búsqueda, con su nota cuando
+//! Dokka no está instalado. El golpe y el dibujo usan los mismos bordes.
 
 use dokka_scene::Rect;
 use dokka_theme::settings as measures;
 
-use super::update::update_top;
+use super::update::update_layout;
 
 /// Borde superior de la tarjeta de desinstalar.
 pub(crate) fn uninstall_top(scroll: f32) -> f32 {
-    update_top(scroll)
-        + measures::CONTENT_ROW_HEIGHT
-        + measures::GROUP_GAP
-        + measures::ABOUT_SECTION_TITLE_HEIGHT
-        + measures::GROUP_GAP
+    update_layout(scroll).uninstall
 }
 
 /// Borde superior del aviso bajo el botón.

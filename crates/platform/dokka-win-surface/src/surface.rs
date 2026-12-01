@@ -6,7 +6,7 @@ use dokka_model::DockPosition;
 use crate::SurfaceError;
 use crate::create_window::{
     create_launchpad_window, create_menubar_window, create_preview_window, create_settings_window,
-    create_window,
+    create_update_window, create_window,
 };
 use crate::place_window::{fullscreen_size, place_dock_window, place_fullscreen};
 
@@ -60,6 +60,14 @@ pub struct Surface {
     pub(crate) settings_placed: bool,
     /// Escala de la ventana de Preferencias para pasar a píxeles.
     pub(crate) settings_scale: f32,
+    /// Ventana de actualización, oculta hasta que se abre.
+    pub(crate) update: HWND,
+    /// `true` mientras la actualización está visible.
+    pub(crate) update_visible: bool,
+    /// `true` cuando la actualización ya se centró en su sitio.
+    pub(crate) update_placed: bool,
+    /// Escala de la ventana de actualización para pasar a píxeles.
+    pub(crate) update_scale: f32,
     /// Posición en pantalla de la superpuesta mientras está visible.
     pub(crate) above_position: Option<[i32; 4]>,
     pub(crate) scale: f32,
@@ -96,6 +104,7 @@ impl Surface {
         let launchpad_size = fullscreen_size(launchpad, launchpad_scale);
         let settings = create_settings_window()?;
         let menubar = create_menubar_window()?;
+        let update = create_update_window()?;
         Ok(Self {
             window,
             above: create_window(Some(window))?,
@@ -108,6 +117,10 @@ impl Surface {
             settings_visible: false,
             settings_placed: false,
             settings_scale: 1.0,
+            update,
+            update_visible: false,
+            update_placed: false,
+            update_scale: 1.0,
             above_position: None,
             scale,
             active_areas: Vec::new(),

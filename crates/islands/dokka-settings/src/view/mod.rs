@@ -24,5 +24,6 @@ mod storage_disks;
 mod storage_rows;
 mod uninstall_button;
 mod update_content;
+mod update_switches;
 
 pub use settings_scene::settings_scene;

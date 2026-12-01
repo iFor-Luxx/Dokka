@@ -19,6 +19,7 @@ mod slider_pointer;
 mod state;
 mod storage_state;
 mod uninstall_state;
+mod update_state;
 mod values;
 mod view;
 

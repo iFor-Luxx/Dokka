@@ -37,6 +37,8 @@ mod settings_keyboard;
 mod settings_system;
 mod settings_uninstall;
 mod taskbar_mode;
+mod update_window;
+mod updates;
 mod window_activation;
 
 use std::error::Error;
@@ -74,6 +76,17 @@ fn main() -> Result<(), Box<dyn Error>> {
         dokka_theme::settings::HEIGHT,
         dokka_theme::settings::SHADOW_MARGIN,
     )?;
+    // La ventana blanca se coloca igual que Preferencias; si falla, Dokka sigue.
+    if surface
+        .update_place(
+            dokka_theme::updates::WIDTH,
+            dokka_theme::updates::HEIGHT,
+            dokka_theme::updates::SHADOW_MARGIN,
+        )
+        .is_err()
+    {
+        eprintln!("Dokka no pudo colocar la ventana de actualización");
+    }
     // Sin barra superior Dokka sigue funcionando.
     if let Err(error) = crate::menubar::setup_menubar(&mut surface) {
         eprintln!("Dokka no pudo mostrar la barra superior: {error}");
@@ -86,9 +99,11 @@ fn main() -> Result<(), Box<dyn Error>> {
             preview: surface.preview_handle(),
             settings: surface.settings_handle(),
             menubar: surface.menubar_handle(),
+            update: surface.update_handle(),
         },
         surface.scale(),
         surface.settings_scale(),
+        surface.update_scale(),
         typography::FONT_FAMILY,
         dokka_icons::LUCIDE_FONT_BYTES,
     )?;
@@ -104,6 +119,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         set_taskbar_visible(false);
     }
     crate::apply_preferences::load_preferences(&mut session);
+    crate::updates::setup_updates(&mut session);
     session.sync()?;
     session.update_clock_and_trash();
     crate::menubar::refresh_foreground(&mut session);
@@ -128,7 +144,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         session.is_animating()
     });
     // La barra siempre vuelve, también si `run` terminó con error.
+    // La ventana de actualización comparte clase e hilo: el WM_QUIT del
+    // instalador llega igual a la cola del hilo y Dokka sale por aquí.
     surface.menubar_hide();
+    surface.update_hide();
     set_taskbar_visible(true);
     result?;
     Ok(())

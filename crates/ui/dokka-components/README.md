@@ -82,6 +82,12 @@ centro atenuados—, y pie fijo con aviso y botón azul "Aceptar"; sin lógica:
 categoría, búsqueda, desplazamientos y el golpe `GalleryHit` los da el
 componente y la isla decide) y panel de batería (`battery_panel`: cristal único Tahoe de 320 con título
 "Batería", rejilla de tres columnas con anillo de 64 y porcentaje más tipo/"Cargando"/"Hace N min" o filas
-con círculo de 34, nombre, porcentaje y batería; tamaño por estilo y aparatos, sin interacción).
+con círculo de 34, nombre, porcentaje y batería; tamaño por estilo y aparatos, sin interacción) y tarjeta
+de actualización (`update_card`: cristal claro de 360 × 136 con radio de 26,
+insignia azul de 52 arriba a la izquierda centrada con los textos, título
+en negrita a 13 ("Actualizar a Dokka X" o "Probar Dokka X"), descripción en
+dos líneas a 13 y dos botones grises abajo del mismo ancho ("Más tarde" e
+"Instalar"/"Probar", radio concéntrico de 10 con resaltado al pasar);
+clic fuera de los botones no hace nada).
 
 **No hace:** no conoce ninguna isla ni contiene lógica de negocio. No dibuja: describe qué dibujar.

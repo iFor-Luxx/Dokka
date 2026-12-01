@@ -2,6 +2,9 @@
 
 use dokka_scene::Color;
 
+use crate::theme_installer::InstallerColors;
+use crate::theme_updates::UpdateColors;
+
 #[derive(Debug, Clone)]
 pub struct Theme {
     pub dock: DockColors,
@@ -16,6 +19,7 @@ pub struct Theme {
     pub tray: TrayColors,
     pub icons: IconColors,
     pub installer: InstallerColors,
+    pub updates: UpdateColors,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -142,6 +146,8 @@ pub struct TrayColors {
     pub battery_low: Color,
     /// Pista del anillo de batería: negro al 10%.
     pub battery_track: Color,
+    /// Punto sobre el icono de actualización pendiente: el naranja del tema.
+    pub update_dot: Color,
 }
 
 /// Colores de la ventana de Preferencias en tema claro.
@@ -236,26 +242,4 @@ pub struct IconColors {
     pub macbook_screen: Color,
     /// Labio bajo la pantalla del MacBook y marcas bajo su base.
     pub macbook_lip: Color,
-}
-
-/// Colores de la ventana del instalador propio, estilo iPhone.
-#[derive(Debug, Clone, Copy)]
-pub struct InstallerColors {
-    pub text: Color,
-    pub secondary: Color,
-    pub accent: Color,
-    pub accent_hover: Color,
-    pub accent_pressed: Color,
-    pub danger: Color,
-    pub danger_hover: Color,
-    pub danger_pressed: Color,
-    pub switch_on: Color,
-    pub switch_off: Color,
-    pub switch_knob: Color,
-    pub card: Color,
-    pub card_border: Color,
-    /// Crema de respaldo si la foto no se puede decodificar.
-    pub fallback: Color,
-    pub close: Color,
-    pub close_border: Color,
 }

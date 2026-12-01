@@ -16,6 +16,8 @@ use crate::dock_session::DockSession;
 /// Cierra el menú, el calendario o la fila. El centro sale por piezas y el
 /// foco vuelve ya; lo demás se cierra al instante como hoy.
 pub(crate) fn dismiss_menubar(session: &mut DockSession, surface: &mut Surface) {
+    // La tarjeta de actualización también se cierra con Esc o clic fuera.
+    session.menubar.close_update_card();
     if session.menubar.is_menu_open() {
         session.menubar.close_menu();
         surface.menubar_menu_closed();

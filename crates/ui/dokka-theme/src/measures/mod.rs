@@ -21,4 +21,6 @@ pub mod settings;
 mod settings_content;
 pub mod tooltip;
 pub mod tray_glass;
+pub mod update_card;
+pub mod updates;
 pub mod volume;

@@ -65,6 +65,7 @@ impl crate::Menubar {
         self.nav_hovered = None;
         self.clock_hovered = false;
         self.close_tray();
+        self.close_update_card();
         self.icon_hovered = true;
     }
 
@@ -73,6 +74,7 @@ impl crate::Menubar {
         self.menu = None;
         self.icon_hovered = false;
         self.close_tray();
+        self.close_update_card();
         self.nav_hovered = None;
         self.clock_hovered = true;
     }
@@ -99,6 +101,7 @@ impl crate::Menubar {
 
     /// Cierra menú y calendario y marca la fila como abierta.
     /// Solo el centro edita: al cambiar de panel se sale del modo editar.
+    /// También cierra la tarjeta de actualización.
     pub(crate) fn show_tray(&mut self, kind: super::TrayKind, panel: Rect) {
         self.tray = Some(super::OpenTray { kind, panel });
         self.control_dismiss = None;
@@ -110,6 +113,7 @@ impl crate::Menubar {
         self.tray_hovered = Some(kind);
         self.dragging_slider = false;
         self.dragging_brightness = false;
+        self.close_update_card();
         if kind != super::TrayKind::ControlCenter {
             self.control_editing = false;
         }

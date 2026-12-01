@@ -167,3 +167,33 @@ pub const UNINSTALL_NOTE_SIZE: f32 = REORDER_HINT_SIZE;
 pub const UNINSTALL_LABEL: &str = "Desinstalar Dokka…";
 /// Aviso cuando Dokka no está instalado.
 pub const UNINSTALL_DISABLED_NOTE: &str = "Solo disponible en la versión instalada";
+
+/// Apartado "Actualización de Dokka": estado, interruptores y búsqueda.
+///
+/// La tarjeta de estado trae "Dokka X" con su situación en dos líneas y la
+/// píldora "Ver" a la derecha cuando hay versión nueva; la de hábitos trae
+/// dos filas con su nota en dos líneas y su interruptor; la de búsqueda trae
+/// la fila "Buscar ahora" y debajo su nota. Todo con scroll si no cabe.
+pub const UPDATE_STATUS_ROW_HEIGHT: f32 = 64.0;
+/// Alto de cada fila de hábitos (título con su nota y su interruptor).
+pub const UPDATE_SWITCH_ROW_HEIGHT: f32 = 56.0;
+/// Alto de la fila "Buscar ahora".
+pub const UPDATE_CHECK_ROW_HEIGHT: f32 = CONTENT_ROW_HEIGHT;
+/// Distancia del centro de la fila a cada línea (título arriba, nota abajo).
+pub const UPDATE_LINE_OFFSET: f32 = 10.0;
+/// Tamaño de la nota bajo cada título.
+pub const UPDATE_NOTE_SIZE: f32 = REORDER_HINT_SIZE;
+/// Alto de la píldora "Ver", centrada en su fila de estado.
+pub const UPDATE_VIEW_HEIGHT: f32 = 32.0;
+/// Ancho de la píldora "Ver".
+pub const UPDATE_VIEW_WIDTH: f32 = 88.0;
+/// Radio de la píldora "Ver", concéntrico con las tarjetas.
+pub const UPDATE_VIEW_RADIUS: f32 = 16.0;
+/// Texto de la píldora que abre las novedades.
+pub const UPDATE_VIEW_LABEL: &str = "Ver";
+/// Texto de la fila que pide una búsqueda.
+pub const UPDATE_CHECK_LABEL: &str = "Buscar ahora";
+/// Nota bajo la tarjeta de búsqueda.
+pub const UPDATE_FOOTNOTE: &str = "Para buscar, Dokka consulta las publicaciones en GitHub.";
+/// Alto de la nota bajo la tarjeta de búsqueda.
+pub const UPDATE_FOOTNOTE_HEIGHT: f32 = ABOUT_SECTION_TITLE_HEIGHT;

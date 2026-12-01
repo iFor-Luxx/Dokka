@@ -27,8 +27,12 @@ impl Menubar {
         flat_panels.extend(self.tray_hover_panels(bar_width));
         // El recuadro del idioma va sobre su hover.
         flat_panels.push(self.tray_language_box(bar_width));
+        flat_panels.push(self.update_hover_panel(bar_width));
         let mut icons = vec![self.mark_icon()];
         icons.extend(self.tray_bar_icons(bar_width));
+        if let Some(icon) = self.update_bar_icon(bar_width) {
+            icons.push(icon);
+        }
         Scene {
             panel: Panel {
                 bounds: bar,
@@ -40,7 +44,7 @@ impl Menubar {
             panels: Vec::new(),
             flat_panels,
             icons,
-            dots: Vec::new(),
+            dots: self.update_dot(bar_width).into_iter().collect(),
             dividers: Vec::new(),
             cursors: Vec::new(),
             thumbnails: Vec::new(),
@@ -50,7 +54,8 @@ impl Menubar {
             overlay: self
                 .menu_overlay()
                 .or_else(|| self.calendar_overlay(bar_width))
-                .or_else(|| self.tray_overlay()),
+                .or_else(|| self.tray_overlay())
+                .or_else(|| self.update_overlay()),
             submenu: self.gallery_overlay(bar_width, screen_height),
             panel_shadow: None,
             opacity: 1.0,
@@ -127,6 +132,13 @@ impl Menubar {
                     margin,
                 ));
             }
+        } else if let Some(bounds) = self.update_bounds() {
+            areas.push(Rect {
+                x: bounds.x,
+                y: measures::HEIGHT,
+                width: bounds.width,
+                height: bounds.y - measures::HEIGHT + bounds.height,
+            });
         }
         areas
     }

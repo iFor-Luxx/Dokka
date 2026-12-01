@@ -24,10 +24,26 @@ pub(crate) fn handle_event(
     surface: &mut Surface,
     event: SurfaceEvent,
 ) -> Result<(), Box<dyn Error>> {
+    if crate::update_window::handle_update_event(session, surface, event)? {
+        return preview_safety::render_and_watch(session, surface);
+    }
     if handle_settings_event(session, surface, event)? {
         return preview_safety::render_and_watch(session, surface);
     }
     if crate::menubar::handle_menubar_event(session, surface, event)? {
+        // El icono abre la ventana; "Instalar"/"Probar" instala y la abre.
+        match session.menubar.take_update_request() {
+            Some(dokka_menubar::UpdateRequest::Open) => {
+                crate::update_window::open_or_focus_updates(session, surface);
+            }
+            Some(dokka_menubar::UpdateRequest::Install) => {
+                if let Some(updater) = session.updater.as_ref() {
+                    dokka_contracts::Updates::install(updater);
+                }
+                crate::update_window::open_or_focus_updates(session, surface);
+            }
+            None => {}
+        }
         return preview_safety::render_and_watch(session, surface);
     }
     match event {
@@ -44,6 +60,13 @@ pub(crate) fn handle_event(
         | SurfaceEvent::SettingsEnter
         | SurfaceEvent::SettingsEscape
         | SurfaceEvent::SettingsWheel { .. }
+        | SurfaceEvent::UpdateMoved { .. }
+        | SurfaceEvent::UpdateLeft
+        | SurfaceEvent::UpdatePressed { .. }
+        | SurfaceEvent::UpdateClicked { .. }
+        | SurfaceEvent::UpdateDismissed
+        | SurfaceEvent::UpdateEscape
+        | SurfaceEvent::UpdateWheel { .. }
         | SurfaceEvent::MenubarMoved { .. }
         | SurfaceEvent::MenubarLeft
         | SurfaceEvent::MenubarPressed { .. }
@@ -175,6 +198,7 @@ pub(crate) fn handle_event(
             crate::taskbar_mode::keep_taskbar_hidden(session);
             session.update_clock_and_trash();
             crate::settings_system::tick_datetime(session);
+            crate::updates::tick_updates(session, surface);
             preview_safety::check_preview_cursor(session, surface);
             if session.refresh_occlusion() {
                 session.resize(surface)?;
