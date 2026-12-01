@@ -20,6 +20,8 @@ mod tile_paint;
 mod tile_pixels;
 mod tile_square;
 mod trash;
+pub mod update_tray;
+pub mod update_window;
 mod volume;
 
 pub use app_tile::app_tile;

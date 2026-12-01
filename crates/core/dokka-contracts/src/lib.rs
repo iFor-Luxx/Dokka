@@ -15,6 +15,7 @@ mod system_info;
 mod system_status;
 mod system_tray;
 mod uninstall_control;
+mod updates;
 mod window_control;
 mod window_source;
 
@@ -35,5 +36,6 @@ pub use system_status::{
 };
 pub use system_tray::SystemTray;
 pub use uninstall_control::UninstallControl;
+pub use updates::{UpdateSource, Updates};
 pub use window_control::WindowControl;
 pub use window_source::WindowSource;

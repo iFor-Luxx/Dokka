@@ -33,6 +33,8 @@ dokka-settings = { path = "crates/islands/dokka-settings" }
 dokka-setup = { path = "crates/islands/dokka-setup" }
 dokka-state = { path = "crates/core/dokka-state" }
 dokka-theme = { path = "crates/ui/dokka-theme" }
+dokka-updater = { path = "crates/services/dokka-updater" }
+dokka-updates = { path = "crates/islands/dokka-updates" }
 dokka-win-apps = { path = "crates/platform/dokka-win-apps" }
 dokka-win-audio-output = { path = "crates/platform/dokka-win-audio-output" }
 dokka-win-battery = { path = "crates/platform/dokka-win-battery" }
@@ -44,6 +46,7 @@ dokka-win-surface = { path = "crates/platform/dokka-win-surface" }
 dokka-win-system = { path = "crates/platform/dokka-win-system" }
 dokka-win-text = { path = "crates/platform/dokka-win-text" }
 dokka-win-tracking = { path = "crates/platform/dokka-win-tracking" }
+dokka-win-update = { path = "crates/platform/dokka-win-update" }
 dokka-win-tray = { path = "crates/platform/dokka-win-tray" }
 dokka-win-webview = { path = "crates/platform/dokka-win-webview" }
 lucide-icons = { version = "1.81", default-features = false }

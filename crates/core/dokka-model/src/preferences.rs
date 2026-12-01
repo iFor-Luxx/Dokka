@@ -12,6 +12,25 @@ pub struct Preferences {
     pub dock: DockPreferences,
     pub menubar: MenubarPreferences,
     pub general: GeneralPreferences,
+    pub updates: UpdatePreferences,
+}
+
+/// Cómo busca Dokka sus versiones nuevas.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct UpdatePreferences {
+    /// Buscar al abrir Dokka y una vez al día.
+    pub automatic: bool,
+    /// Ofrecer también las versiones de prueba.
+    pub test_versions: bool,
+}
+
+impl Default for UpdatePreferences {
+    fn default() -> Self {
+        Self {
+            automatic: true,
+            test_versions: false,
+        }
+    }
 }
 
 /// Ajustes propios de Dokka de fecha, hora e idioma: lo que cambia Windows
