@@ -134,6 +134,11 @@ pub(crate) fn run_menubar_action(
         MenubarAction::HiddenControlsChanged(hidden) => {
             crate::apply_preferences::apply_hidden_controls(session, hidden);
         }
+        // Encender el icono de un control en la barra: se guarda por el mismo
+        // camino que Preferencias sin tocar el orden; ya encendido no hace nada.
+        MenubarAction::ShowInMenubar(item) => {
+            crate::apply_preferences::apply_show_in_menubar(session, item);
+        }
     }
     Ok(())
 }

@@ -79,7 +79,11 @@ al arrancar antes de dibujar; sin previas no se abre ninguna y se cierra la abie
 un error al leer o guardar se registra y se sigue). Lo ocultado desde el modo
 editar del centro (`HiddenControlsChanged`) se guarda por ese mismo camino
 (`apply_hidden_controls`: mismo archivo, `set_shown` en la barra y copia de
-Preferencias sincronizada aunque esté abierta) y el panel sigue en modo editar. `preview_safety` recupera la salida del panel con el
+Preferencias sincronizada aunque esté abierta) y el panel sigue en modo editar. Encender
+el icono de un control en la barra (`ShowInMenubar`, desde `ControlItem::bar_item`)
+se guarda igual (`apply_show_in_menubar`: sin tocar el orden, ya encendido no
+hace nada). Volver el centro a fábrica desde Preferencias (`ResetControlCenter`)
+también (`apply_reset_controls`). `preview_safety` recupera la salida del panel con el
 cursor real (cada fotograma, cada segundo y cada 200 ms solo con panel) y
 cierra el panel si otro primer plano llega por `Refresh` sin el cursor
 encima, sin quitarlo de debajo del cursor. `dock_fit.rs` pega la ventana

@@ -61,7 +61,11 @@ cada una con agarre a la izquierda (seis puntos verticales en color
 secundario), nombre e interruptor; debajo, el grupo "Batería" con dos
 segmentados ("Solo icono" o "Con porcentaje" y "Anillos" o "Lista") y el
 interruptor "Leer accesorios con receptor USB"; debajo, texto pequeño secundario que
-explica el arrastre. Arrastrar desde cualquier punto de la fila salvo el
+explica el arrastre y la fila propia "Restablecer Centro de control"
+(tarjeta clara con el texto centrado, como la de desinstalar): devuelve
+orden, tamaños y ocultos a fábrica (`ControlArrangement::factory`) con el
+evento nuevo `ResetControlCenter`, que el shell aplica y guarda como los
+demás ajustes; de fábrica va atenuada y no responde. Arrastrar desde cualquier punto de la fila salvo el
 interruptor cambia el orden: tras unos 4 px la fila sigue al cursor en
 vertical, resaltada en plano, sin salirse de la tarjeta y dejando el hueco
 donde caerá; al soltar emite `Changed` una sola vez y solo si cambió. Barra de tareas: ocultar automáticamente la
@@ -70,7 +74,8 @@ el historial, la búsqueda y su foco, la fila y la mitad de la píldora bajo el
 cursor, el hover de los semáforos, los valores reales (`set_values` los fija al
 abrir), el deslizador a medias y la fila a medias, con los dibujos creados una vez
 (agarre incluido); decide qué
-hace cada clic (`SettingsAction`: `Changed`, `TaskbarAuto` solo al soltar, para
+hace cada clic (`SettingsAction`: `Changed`, `ResetControlCenter` para
+volver el centro a fábrica, `TaskbarAuto` solo al soltar, para
 no guardar ni redimensionar a cada píxel, `CheckForUpdates` con "Buscar ahora"
 y `OpenUpdate` con la píldora "Ver") y qué puntos arrastran la ventana
 (`drag_zone`, que nunca incluye un control del contenido), y resume lo dibujado
@@ -100,7 +105,8 @@ solo se mueven, sin reconstruir. La lógica vive dividida (`content.rs` geometr�
 `storage.rs` y `update.rs` sus apartados (geometría, golpe y textos de estado),
 `uninstall.rs` su botón,
 `list_counts.rs` cuentas variables,
-`menubar_order.rs` orden, huecos y batería, `slider_map.rs` conversión 0-1, `dock_position.rs` índice de posición,
+`menubar_order.rs` orden, huecos y batería, `menubar_reset.rs` botón de
+restablecer (bordes y golpe), `slider_map.rs` conversión 0-1, `dock_position.rs` índice de posición,
 `content_hit.rs` golpe, `menubar_drag.rs` arrastre, `reorder_pointer.rs` gesto y
 `slider_pointer.rs` pista); la vista vive dividida (`content.rs` ayudantes,
 `general_content.rs` y `general_rows.rs` lista, `about_content.rs`, `about_cards.rs`,
@@ -109,7 +115,8 @@ solo se mueven, sin reconstruir. La lógica vive dividida (`content.rs` geometr�
 (`storage_cards.rs`, `storage_rows.rs`, `storage_disks.rs`) y su barra
 (`storage_bar.rs`), `update_content.rs` (estado con su píldora y la fila de
 buscar) y `update_switches.rs` (hábitos) con su botón (`uninstall_button.rs`),
-`dock_content.rs` Dock, `menubar_content.rs` barra, `other_content.rs` resto);
+`dock_content.rs` Dock, `menubar_content.rs` barra con su botón de
+restablecer (`menubar_reset.rs`), `other_content.rs` resto);
 el historial vive en `selection.rs` y el apartado en `general.rs`. El desglose
 de almacenamiento y la versión de Dokka viven en `storage_state.rs`; en qué
 punto está la actualización vive en `update_state.rs` (`set_update_status` la

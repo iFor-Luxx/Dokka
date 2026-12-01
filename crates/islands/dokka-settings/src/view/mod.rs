@@ -15,6 +15,7 @@ mod general_rows;
 mod header_veil;
 mod language_content;
 mod menubar_content;
+mod menubar_reset;
 mod other_content;
 mod settings_scene;
 mod storage_bar;

@@ -10,6 +10,8 @@ pub enum PaintedControl {
     DockSwitch(usize),
     /// Interruptor de la barra superior (fila 0-7).
     MenubarSwitch(usize),
+    /// Botón "Restablecer Centro de control" de la barra superior.
+    ResetControls,
     /// Segmentado de batería (fila 0 barra, 1 panel).
     BatterySegment(usize),
     /// Interruptor de receptores USB de la batería.
