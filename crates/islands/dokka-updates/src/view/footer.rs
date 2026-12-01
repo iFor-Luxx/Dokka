@@ -3,9 +3,9 @@
 use dokka_scene::{Text, TextAlign};
 use dokka_theme::{Theme, updates as measures};
 
+use super::super::UpdateWindow;
 use super::super::state::UpdateControl;
 use super::super::texts::{hint, primary_label, secondary_label};
-use super::super::UpdateWindow;
 use super::chrome::{ButtonStyle, button};
 
 /// Aviso pequeño a la izquierda del pie, vacío cuando no hay.

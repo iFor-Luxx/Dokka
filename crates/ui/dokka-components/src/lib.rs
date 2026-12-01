@@ -23,5 +23,6 @@ pub mod settings_list;
 pub mod slider;
 pub mod switch;
 pub mod tooltip;
+pub mod update_card;
 pub mod volume_panel;
 pub mod window_controls;

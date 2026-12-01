@@ -42,8 +42,10 @@ fn header(theme: &Theme, window: &UpdateWindow, scene: &mut Scene) {
         color: theme.updates.text,
         align: TextAlign::Left,
     });
-    let subtitle_center =
-        title_center + measures::TITLE_SIZE / 2.0 + measures::TITLE_GAP + measures::SUBTITLE_SIZE / 2.0;
+    let subtitle_center = title_center
+        + measures::TITLE_SIZE / 2.0
+        + measures::TITLE_GAP
+        + measures::SUBTITLE_SIZE / 2.0;
     scene.texts.push(Text {
         x: text_x,
         center_y: subtitle_center,

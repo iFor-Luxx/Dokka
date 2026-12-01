@@ -11,19 +11,20 @@ use dokka_components::nav_pill::{NavHalf, NavPillIcons};
 use dokka_components::network_panel::NetworkHit;
 use dokka_components::network_panel::NetworkIcons;
 use dokka_components::search_panel::{SearchPanelIcons, SearchPanelItem};
+use dokka_components::update_card::UpdateCardIcons;
 use dokka_components::volume_panel::VolumePanelHit;
 use dokka_components::volume_panel::VolumePanelIcons;
 use dokka_icons::{
     TrayIcons, control_center_calculator_icon, control_center_clock_icon,
     control_center_desktop_icon, control_center_lock_icon, control_center_play_icon,
     control_center_screen_clip_icon, control_center_sun_icon, control_center_task_view_icon,
-    control_center_volume_icon, control_center_wifi_icon, menubar_icon,
+    control_center_volume_icon, control_center_wifi_icon, menubar_icon, update_tray_icon,
 };
 use dokka_model::{
     AudioOutput, DeviceBattery, MenubarPreferences, NetworkKind, NetworkState, NowPlayingInfo,
-    VolumeState,
+    UpdateNotice, VolumeState,
 };
-use dokka_scene::{Bitmap, Drawing};
+use dokka_scene::{Bitmap, Drawing, Rect};
 use dokka_theme::Theme;
 
 use super::logic::{OpenCalendar, OpenMenu, TrayKind};
@@ -100,6 +101,24 @@ pub struct Menubar {
     /// para el cierre real. Mientras existe el panel sigue abierto y la
     /// plataforma lo anima sin repintar.
     pub(crate) control_dismiss: Option<super::logic::ClosingCenter>,
+    /// Aviso de actualización pendiente, si hay alguno. Su icono no es
+    /// ordenable ni sale en Preferencias: va a la izquierda de la fila.
+    pub(crate) update_notice: Option<UpdateNotice>,
+    /// Tarjeta "Dokka X disponible" bajo el icono, si está abierta.
+    pub(crate) update_panel: Option<Rect>,
+    /// `true` si la tarjeta ya se mostró una vez para este aviso.
+    pub(crate) update_seen: bool,
+    /// `Tick` seguidos con la tarjeta abierta; se cierra sola a los 12 s.
+    pub(crate) update_ticks: u32,
+    /// `true` si el cursor está sobre el icono de actualización.
+    pub(crate) update_hovered: bool,
+    /// Dibujo del icono de la barra, creado una vez.
+    pub(crate) update_icon: Arc<Drawing>,
+    /// Insignia blanca de la tarjeta, creada una vez.
+    pub(crate) update_card_icons: UpdateCardIcons,
+    /// `true` si se pulsó el icono o "Ver": el shell lo recoge una vez con
+    /// `take_update_request`.
+    pub(crate) update_requested: bool,
     /// La semana del calendario empieza en lunes; si no, en domingo.
     pub(crate) week_monday: bool,
 }
@@ -137,6 +156,8 @@ impl Menubar {
             checks: MenuChecks::new(&theme),
             nav_pill: NavPillIcons::new(&theme),
             tray_icons: TrayIcons::new(&theme),
+            update_icon: Arc::new(update_tray_icon(theme.menubar.text)),
+            update_card_icons: UpdateCardIcons::new(&theme),
             theme,
             icon,
             app_name: String::new(),
@@ -192,6 +213,12 @@ impl Menubar {
             gallery_cursor: false,
             shown: MenubarPreferences::default(),
             control_dismiss: None,
+            update_notice: None,
+            update_panel: None,
+            update_seen: false,
+            update_ticks: 0,
+            update_hovered: false,
+            update_requested: false,
             week_monday: false,
         }
     }

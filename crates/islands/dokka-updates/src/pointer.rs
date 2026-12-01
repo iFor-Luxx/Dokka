@@ -5,9 +5,9 @@
 
 use dokka_theme::updates as measures;
 
+use super::UpdateAction;
 use super::state::{UpdateControl, UpdateWindow};
 use super::texts::{primary_label, secondary_label};
-use super::UpdateAction;
 
 fn contains(x: f32, y: f32, rect: (f32, f32, f32, f32)) -> bool {
     x >= rect.0 && x < rect.0 + rect.2 && y >= rect.1 && y < rect.1 + rect.3
@@ -42,10 +42,7 @@ fn control_at(status: &dokka_model::UpdateStatus, x: f32, y: f32) -> Option<Upda
 }
 
 /// Acción del control pulsado en el estado actual.
-fn action_of(
-    status: &dokka_model::UpdateStatus,
-    control: UpdateControl,
-) -> Option<UpdateAction> {
+fn action_of(status: &dokka_model::UpdateStatus, control: UpdateControl) -> Option<UpdateAction> {
     match control {
         UpdateControl::TrafficClose => Some(UpdateAction::Close),
         UpdateControl::Primary => match status {
@@ -58,8 +55,9 @@ fn action_of(
             | dokka_model::UpdateStatus::Installing(_) => None,
         },
         UpdateControl::Secondary => match status {
-            dokka_model::UpdateStatus::Available(_)
-            | dokka_model::UpdateStatus::Failed { .. } => Some(UpdateAction::Close),
+            dokka_model::UpdateStatus::Available(_) | dokka_model::UpdateStatus::Failed { .. } => {
+                Some(UpdateAction::Close)
+            }
             dokka_model::UpdateStatus::Idle
             | dokka_model::UpdateStatus::Checking
             | dokka_model::UpdateStatus::UpToDate

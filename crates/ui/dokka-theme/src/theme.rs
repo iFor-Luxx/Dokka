@@ -143,6 +143,8 @@ pub struct TrayColors {
     pub battery_low: Color,
     /// Pista del anillo de batería: negro al 10%.
     pub battery_track: Color,
+    /// Punto sobre el icono de actualización pendiente: el naranja del tema.
+    pub update_dot: Color,
 }
 
 /// Colores de la ventana de Preferencias en tema claro.

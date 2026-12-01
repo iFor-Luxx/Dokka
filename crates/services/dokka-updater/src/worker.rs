@@ -213,9 +213,7 @@ fn is_busy(state: &Arc<Mutex<UpdateStatus>>) -> bool {
     match state.lock() {
         Ok(status) => matches!(
             *status,
-            UpdateStatus::Checking
-                | UpdateStatus::Downloading { .. }
-                | UpdateStatus::Installing(_)
+            UpdateStatus::Checking | UpdateStatus::Downloading { .. } | UpdateStatus::Installing(_)
         ),
         Err(_) => false,
     }

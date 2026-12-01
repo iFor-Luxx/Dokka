@@ -55,15 +55,22 @@ fn downloading(theme: &Theme, window: &UpdateWindow, scene: &mut Scene, done: u6
         measures::BADGE_RADIUS,
     ));
     let bottom = centered_title(theme, scene, &title(window.status()));
-    let bottom = centered_detail(theme, scene, bottom, &subtitle(window.status(), window.current()));
+    let bottom = centered_detail(
+        theme,
+        scene,
+        bottom,
+        &subtitle(window.status(), window.current()),
+    );
     let fraction = if total == 0 {
         0.0
     } else {
         done as f32 / total as f32
     };
-    scene
-        .flat_panels
-        .extend(bar_panels(theme, bottom + measures::BAR_GAP, fraction.clamp(0.0, 1.0)));
+    scene.flat_panels.extend(bar_panels(
+        theme,
+        bottom + measures::BAR_GAP,
+        fraction.clamp(0.0, 1.0),
+    ));
 }
 
 /// Azulejo grande, título y las dos líneas de aviso.
@@ -80,16 +87,23 @@ fn installing(theme: &Theme, scene: &mut Scene) {
     for line in installing_lines() {
         bottom = centered_detail(theme, scene, bottom, line);
     }
-    scene
-        .flat_panels
-        .extend(bar_panels(theme, bottom + measures::BAR_GAP, INSTALLING_FRACTION));
+    scene.flat_panels.extend(bar_panels(
+        theme,
+        bottom + measures::BAR_GAP,
+        INSTALLING_FRACTION,
+    ));
 }
 
 /// Marca verde, título y versión instalada.
 fn up_to_date(theme: &Theme, window: &UpdateWindow, scene: &mut Scene) {
     status_icon(theme, scene, true);
     let bottom = centered_title(theme, scene, "Dokka está al día");
-    centered_detail(theme, scene, bottom, &subtitle(window.status(), window.current()));
+    centered_detail(
+        theme,
+        scene,
+        bottom,
+        &subtitle(window.status(), window.current()),
+    );
 }
 
 /// Marca roja, motivo y "No se cambió nada: sigues en la Y".

@@ -17,6 +17,7 @@ mod pointer;
 mod search;
 mod shown;
 mod tray;
+mod update;
 mod volume;
 
 pub(crate) use calendar::{OpenCalendar, calendar_panel_for};

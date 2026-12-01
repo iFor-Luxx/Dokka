@@ -136,7 +136,12 @@ pub fn notes_visible_height() -> f32 {
 /// Rectángulo del botón principal, pegado a la derecha del pie.
 pub fn primary_rect() -> (f32, f32, f32, f32) {
     let y = footer_top() + FOOTER_GAP;
-    (WIDTH - FOOTER_MARGIN - PRIMARY_WIDTH, y, PRIMARY_WIDTH, BUTTON_HEIGHT)
+    (
+        WIDTH - FOOTER_MARGIN - PRIMARY_WIDTH,
+        y,
+        PRIMARY_WIDTH,
+        BUTTON_HEIGHT,
+    )
 }
 
 /// Rectángulo del botón secundario, a la izquierda del principal.

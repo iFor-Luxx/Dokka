@@ -7,7 +7,7 @@ mod footer;
 mod notes;
 
 use dokka_scene::Scene;
-use dokka_theme::{updates as measures, Theme};
+use dokka_theme::{Theme, updates as measures};
 
 use super::state::UpdateWindow;
 

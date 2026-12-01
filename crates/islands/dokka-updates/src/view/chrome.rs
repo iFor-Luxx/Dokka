@@ -3,8 +3,8 @@
 use dokka_scene::{Icon, IconImage, Panel, Rect, Text, TextAlign};
 use dokka_theme::{Theme, updates as measures};
 
-use super::super::state::UpdateControl;
 use super::super::UpdateWindow;
+use super::super::state::UpdateControl;
 
 /// Fondo común: ventana blanca con borde fino y sombra suave.
 pub(super) fn base_scene(theme: &Theme) -> dokka_scene::Scene {
@@ -49,26 +49,27 @@ pub(super) fn base_scene(theme: &Theme) -> dokka_scene::Scene {
 pub(super) fn traffic(theme: &Theme, window: &UpdateWindow) -> Vec<Icon> {
     let hovered = window.hovered() == Some(UpdateControl::TrafficClose);
     let red = if hovered {
-        dokka_icons::traffic_close_dot(
-            theme.updates.traffic_close,
-            theme.updates.traffic_symbol,
-        )
+        dokka_icons::traffic_close_dot(theme.updates.traffic_close, theme.updates.traffic_symbol)
     } else {
         dokka_icons::traffic_dot(theme.updates.traffic_close)
     };
     let idle = dokka_icons::traffic_dot(theme.updates.traffic_idle);
-    [(red, theme.updates.traffic_close), (idle.clone(), theme.updates.traffic_idle), (idle, theme.updates.traffic_idle)]
-        .into_iter()
-        .enumerate()
-        .map(|(index, (drawing, placeholder))| Icon {
-            x: measures::TRAFFIC_LEFT + index as f32 * measures::TRAFFIC_PITCH,
-            y: measures::TRAFFIC_TOP,
-            side: measures::TRAFFIC_DIAMETER,
-            image: Some(IconImage::Drawing(std::sync::Arc::new(drawing))),
-            placeholder,
-            placeholder_radius: 0.0,
-        })
-        .collect()
+    [
+        (red, theme.updates.traffic_close),
+        (idle.clone(), theme.updates.traffic_idle),
+        (idle, theme.updates.traffic_idle),
+    ]
+    .into_iter()
+    .enumerate()
+    .map(|(index, (drawing, placeholder))| Icon {
+        x: measures::TRAFFIC_LEFT + index as f32 * measures::TRAFFIC_PITCH,
+        y: measures::TRAFFIC_TOP,
+        side: measures::TRAFFIC_DIAMETER,
+        image: Some(IconImage::Drawing(std::sync::Arc::new(drawing))),
+        placeholder,
+        placeholder_radius: 0.0,
+    })
+    .collect()
 }
 
 /// Azulejo azul de la app a su lado y posición.

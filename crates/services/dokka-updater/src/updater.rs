@@ -15,7 +15,10 @@ use crate::worker;
 /// Orden que el hilo atiende por orden de llegada.
 pub(crate) enum Command {
     Check,
-    SetPreferences { automatic: bool, test_versions: bool },
+    SetPreferences {
+        automatic: bool,
+        test_versions: bool,
+    },
     Install,
 }
 
