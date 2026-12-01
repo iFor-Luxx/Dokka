@@ -2,7 +2,10 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod entry;
 mod run;
+mod update_mode;
+mod work;
 mod worker;
 
 use std::error::Error;

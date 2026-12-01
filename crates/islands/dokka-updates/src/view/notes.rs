@@ -83,6 +83,7 @@ pub(super) fn note_texts(
 }
 
 /// Añade la línea solo si su centro cae dentro de la tarjeta.
+#[allow(clippy::too_many_arguments)] // Son los campos sueltos de un texto.
 fn push_if_visible(
     texts: &mut Vec<Text>,
     x: f32,

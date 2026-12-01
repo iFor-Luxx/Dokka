@@ -3,7 +3,7 @@
 use dokka_model::{NoteLine, UpdateFailure, UpdateStatus, Version};
 
 /// Tamaño en MB o KB con coma decimal ("8,8 MB").
-pub fn format_size(bytes: u64) -> String {
+pub(crate) fn format_size(bytes: u64) -> String {
     const MB: u64 = 1_048_576;
     const KB: u64 = 1024;
     if bytes >= MB {
@@ -20,7 +20,7 @@ pub fn format_size(bytes: u64) -> String {
 }
 
 /// Recorta a `max` letras con "…" para no salirse de la tarjeta.
-pub fn truncate(text: &str, max: usize) -> String {
+pub(crate) fn truncate(text: &str, max: usize) -> String {
     let chars: Vec<char> = text.chars().collect();
     if chars.len() <= max {
         return text.to_owned();
@@ -32,7 +32,7 @@ pub fn truncate(text: &str, max: usize) -> String {
 }
 
 /// Título grande según el estado.
-pub fn title(status: &UpdateStatus) -> String {
+pub(crate) fn title(status: &UpdateStatus) -> String {
     match status {
         UpdateStatus::Idle | UpdateStatus::Checking => "Buscando actualizaciones…".to_owned(),
         UpdateStatus::UpToDate => "Dokka está al día".to_owned(),
@@ -52,7 +52,7 @@ pub fn title(status: &UpdateStatus) -> String {
 }
 
 /// Subtítulo bajo el título, vacío cuando no hay nada que decir.
-pub fn subtitle(status: &UpdateStatus, current: Version) -> String {
+pub(crate) fn subtitle(status: &UpdateStatus, current: Version) -> String {
     match status {
         UpdateStatus::Available(release) => {
             format!("Tienes la {current} · {}", format_size(release.size_bytes))
@@ -69,7 +69,7 @@ pub fn subtitle(status: &UpdateStatus, current: Version) -> String {
 }
 
 /// Aviso a la izquierda del pie, vacío cuando no hay.
-pub fn hint(status: &UpdateStatus) -> &'static str {
+pub(crate) fn hint(status: &UpdateStatus) -> &'static str {
     match status {
         UpdateStatus::Available(release) if !release.is_test => "Se abrirá de nuevo al terminar",
         UpdateStatus::Downloading { .. } => "Puedes seguir usando tu PC",
@@ -83,7 +83,7 @@ pub fn hint(status: &UpdateStatus) -> &'static str {
 }
 
 /// Botón principal del pie, si el estado tiene.
-pub fn primary_label(status: &UpdateStatus) -> Option<&'static str> {
+pub(crate) fn primary_label(status: &UpdateStatus) -> Option<&'static str> {
     match status {
         UpdateStatus::Available(release) => {
             if release.is_test {
@@ -100,7 +100,7 @@ pub fn primary_label(status: &UpdateStatus) -> Option<&'static str> {
 }
 
 /// Botón secundario del pie, si el estado tiene.
-pub fn secondary_label(status: &UpdateStatus) -> Option<&'static str> {
+pub(crate) fn secondary_label(status: &UpdateStatus) -> Option<&'static str> {
     match status {
         UpdateStatus::Available(release) => {
             if release.is_test {
@@ -119,7 +119,7 @@ pub fn secondary_label(status: &UpdateStatus) -> Option<&'static str> {
 }
 
 /// Motivo del fallo en una línea.
-pub fn failure_reason(failure: &UpdateFailure) -> String {
+pub(crate) fn failure_reason(failure: &UpdateFailure) -> String {
     match failure {
         UpdateFailure::Network => "No hay conexión a la red.".to_owned(),
         UpdateFailure::Signature => "La descarga no pasó la comprobación de seguridad.".to_owned(),
@@ -136,12 +136,12 @@ pub fn failure_reason(failure: &UpdateFailure) -> String {
 }
 
 /// Aviso dentro de la tarjeta cuando la versión es de prueba.
-pub fn test_warning() -> &'static str {
+pub(crate) fn test_warning() -> &'static str {
     "Puede tener fallos. La ves porque activaste las versiones de prueba en Preferencias."
 }
 
 /// Líneas del centro al instalar.
-pub fn installing_lines() -> [&'static str; 2] {
+pub(crate) fn installing_lines() -> [&'static str; 2] {
     [
         "Firma comprobada. Si Windows pide permiso, acéptalo.",
         "Dokka se cerrará y volverá a abrirse solo.",
@@ -149,7 +149,7 @@ pub fn installing_lines() -> [&'static str; 2] {
 }
 
 /// Altura que ocupan las novedades sin recortar, en lógicas.
-pub fn notes_height(notes: &[NoteLine], line: f32, section_gap: f32, title_gap: f32) -> f32 {
+pub(crate) fn notes_height(notes: &[NoteLine], line: f32, section_gap: f32, title_gap: f32) -> f32 {
     let mut height = 0.0;
     let mut started = false;
     for note in notes {

@@ -1,8 +1,8 @@
 use super::light_icons::light_icons;
 use crate::palette;
 use crate::{
-    DockColors, InstallerColors, LaunchpadColors, MediaColors, MenuColors, MenubarColors,
-    NavPillColors, PanelColors, SettingsColors, Theme, TooltipColors, TrayColors, UpdateColors,
+    DockColors, LaunchpadColors, MediaColors, MenuColors, MenubarColors, NavPillColors,
+    PanelColors, SettingsColors, Theme, TooltipColors, TrayColors, UpdateColors,
 };
 
 /// Tema claro de cristal: el actual de Dokka.

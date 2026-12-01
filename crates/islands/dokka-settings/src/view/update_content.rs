@@ -19,10 +19,10 @@ use super::super::painted::PaintedControl;
 use super::super::state::Settings;
 use super::about_cards::section_header;
 use super::content::ContentScene;
-use super::general_rows::{hide_above, hidden_icon, hidden_panel};
+use super::general_rows::{hidden_icon, hidden_panel, hide_above};
 use super::uninstall_button::uninstall_pieces;
 use super::update_switches::{
-    check_hover, check_pieces, switch_texts_at, switches_card, switches_at,
+    check_hover, check_pieces, switch_texts_at, switches_at, switches_card,
 };
 
 /// Ficha completa del apartado.
@@ -209,42 +209,6 @@ fn update_hover(theme: &Theme, settings: &Settings, width: f32) -> Panel {
     Panel {
         bounds,
         corner_radius: measures::UPDATE_VIEW_RADIUS,
-        border_width: 0.0,
-        tint: theme.settings.hover,
-        border: theme.settings.hover,
-    }
-}
-
-/// Resaltado de la fila "Buscar ahora" bajo el cursor.
-fn check_hover(
-    theme: &Theme,
-    settings: &Settings,
-    width: f32,
-    layout: &super::super::logic::UpdateLayout,
-) -> Panel {
-    let hidden = Panel {
-        bounds: Rect {
-            x: 0.0,
-            y: 0.0,
-            width: 0.0,
-            height: 0.0,
-        },
-        corner_radius: measures::REORDER_HIGHLIGHT_RADIUS,
-        border_width: 0.0,
-        tint: theme.settings.hover,
-        border: theme.settings.hover,
-    };
-    if settings.values().control != Some(PaintedControl::UpdateCheck) {
-        return hidden;
-    }
-    Panel {
-        bounds: Rect {
-            x: measures::CONTENT_LEFT,
-            y: layout.check,
-            width,
-            height: measures::UPDATE_CHECK_ROW_HEIGHT,
-        },
-        corner_radius: measures::REORDER_HIGHLIGHT_RADIUS,
         border_width: 0.0,
         tint: theme.settings.hover,
         border: theme.settings.hover,

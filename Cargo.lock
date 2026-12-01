@@ -198,7 +198,6 @@ dependencies = [
 name = "dokka-updates"
 version = "0.0.2"
 dependencies = [
- "dokka-components",
  "dokka-icons",
  "dokka-model",
  "dokka-scene",

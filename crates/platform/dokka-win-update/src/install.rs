@@ -5,10 +5,10 @@ use std::ffi::OsStr;
 use std::os::windows::ffi::OsStrExt;
 
 use dokka_model::UpdateFailure;
-use windows::Win32::Foundation::{ERROR_CANCELLED, GetLastError, HWND};
+use windows::Win32::Foundation::{ERROR_CANCELLED, HWND};
 use windows::Win32::UI::Shell::{SEE_MASK_DEFAULT, SHELLEXECUTEINFOW, ShellExecuteExW};
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
-use windows::core::PCWSTR;
+use windows::core::{HRESULT, PCWSTR};
 
 use crate::download::VerifiedInstaller;
 
@@ -34,16 +34,15 @@ pub(crate) fn launch_update(installer: &VerifiedInstaller) -> Result<(), UpdateF
         ..Default::default()
     };
     // SAFETY: los vectores viven hasta después de la llamada y solo se apuntan.
-    if unsafe { ShellExecuteExW(&mut info) }.is_ok() {
-        return Ok(());
-    }
-    // SAFETY: se lee el error justo después de la llamada fallida.
-    if unsafe { GetLastError() }.0 == ERROR_CANCELLED.0 {
-        return Err(UpdateFailure::PermissionDenied);
-    }
-    Err(UpdateFailure::Other(
-        "no se pudo abrir el instalador".into(),
-    ))
+    let launched = unsafe { ShellExecuteExW(&mut info) };
+    // El código va dentro del error: leer `GetLastError` después sería tarde.
+    launched.map_err(|error| {
+        if error.code() == HRESULT::from_win32(ERROR_CANCELLED.0) {
+            UpdateFailure::PermissionDenied
+        } else {
+            UpdateFailure::Other("no se pudo abrir el instalador".into())
+        }
+    })
 }
 
 /// Texto en UTF-16 terminado en cero, como pide Windows.

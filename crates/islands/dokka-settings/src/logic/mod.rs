@@ -63,6 +63,6 @@ pub(crate) use storage::{
 };
 pub(crate) use uninstall::{uninstall_button_at, uninstall_note_top, uninstall_top};
 pub(crate) use update::{
-    UpdateLayout, has_update, update_check_at, update_control_at, update_layout, update_status_line,
-    update_switch_at, update_title, update_view_at, update_view_rect,
+    UpdateLayout, has_update, update_check_at, update_layout, update_status_line, update_switch_at,
+    update_title, update_view_at, update_view_rect,
 };

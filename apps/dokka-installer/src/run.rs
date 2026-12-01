@@ -12,13 +12,13 @@ use dokka_theme::{installer as measures, typography};
 use dokka_win_composition::{InstallerEntryData, InstallerPhoto, InstallerRenderer};
 use dokka_win_surface::{InstallerEvent, InstallerWindow};
 
-use crate::worker::{WorkerMsg, spawn_install, spawn_uninstall};
+use crate::entry::{entry_blocked, retire_entry_if_done};
+use crate::update_mode::{relaunch_after_failed_update, update_finished};
+use crate::work::{launch_work, start_work};
+use crate::worker::WorkerMsg;
 
 /// Aviso propio para recoger el canal del hilo de trabajo.
-const WAKE_MESSAGE: u32 = 0x8101;
-
-/// Cuánto se muestra "Dokka se actualizó" antes de cerrar sola la ventana.
-const UPDATE_DONE_SECONDS: f32 = 1.5;
+pub(crate) const WAKE_MESSAGE: u32 = 0x8101;
 
 /// Foto de fondo embebida en el binario.
 static BEACH: &[u8] = include_bytes!("../../../assets/installer/playa.jpg");
@@ -30,16 +30,16 @@ static IZQUIERDA: &[u8] = include_bytes!("../../../assets/installer/izquierda.pn
 static DERECHA: &[u8] = include_bytes!("../../../assets/installer/derecha.png");
 
 /// Todo lo que la ventana necesita para atender un evento.
-struct Ui {
-    renderer: InstallerRenderer,
+pub(crate) struct Ui {
+    pub(crate) renderer: InstallerRenderer,
     theme: dokka_theme::Theme,
-    setup: Setup,
-    painted: Option<dokka_setup::PaintedSetup>,
-    sender: Sender<WorkerMsg>,
+    pub(crate) setup: Setup,
+    pub(crate) painted: Option<dokka_setup::PaintedSetup>,
+    pub(crate) sender: Sender<WorkerMsg>,
     receiver: Receiver<WorkerMsg>,
-    entry_start: std::time::Instant,
+    pub(crate) entry_start: std::time::Instant,
     /// Cuándo terminó la actualización, para cerrar sola tras un momento.
-    update_done_at: Option<std::time::Instant>,
+    pub(crate) update_done_at: Option<std::time::Instant>,
 }
 
 /// Arranca la ventana y la atiende hasta que se cierre.
@@ -103,7 +103,7 @@ pub(crate) fn run() -> Result<(), Box<dyn Error>> {
     window.show()?;
     if update {
         // Sin bienvenida ni opciones: instala solo desde el arranque.
-        launch_work(window, &mut ui);
+        launch_work(&mut window, &mut ui);
     }
     let result = window.run(WAKE_MESSAGE, |window, event| handle(window, event, &mut ui));
     result?;
@@ -111,7 +111,7 @@ pub(crate) fn run() -> Result<(), Box<dyn Error>> {
 }
 
 /// Dibuja si cambió lo dibujado.
-fn draw(ui: &mut Ui) {
+pub(crate) fn draw(ui: &mut Ui) {
     let painted = ui.setup.painted();
     if ui.painted.as_ref() == Some(&painted) {
         return;
@@ -224,46 +224,6 @@ fn handle(window: &mut InstallerWindow, event: InstallerEvent, ui: &mut Ui) -> b
     ui.setup.fade() < 1.0
 }
 
-/// `true` si la actualización terminó y ya pasó el momento de despedida.
-fn update_finished(ui: &Ui) -> bool {
-    if ui.setup.screen() != dokka_setup::Screen::UpdateDone {
-        return false;
-    }
-    match ui.update_done_at {
-        Some(done_at) => done_at.elapsed().as_secs_f32() >= UPDATE_DONE_SECONDS,
-        None => false,
-    }
-}
-
-/// Reabre Dokka tras una actualización fallida, sin hacer ruido si no puede.
-fn relaunch_after_failed_update() {
-    use dokka_contracts::Installer;
-    let installer = dokka_win_install::WindowsInstaller::new(crate::PAYLOAD);
-    let _ = installer.launch_dokka();
-}
-
-/// Fin de la entrada: lo último entre el fundido de la foto y el contenido.
-fn entry_total_seconds() -> f32 {
-    let photo_end = measures::ENTRY_MOUNTAINS_SECONDS + measures::ENTRY_PHOTO_FADE_SECONDS;
-    let content_end = measures::ENTRY_CONTENT_DELAY_SECONDS + measures::ENTRY_CONTENT_SECONDS;
-    photo_end.max(content_end).max(0.0)
-}
-
-/// `true` mientras el contenido aún no está visible ni responde a clics.
-fn entry_blocked(ui: &Ui) -> bool {
-    ui.renderer.entry_running() && ui.entry_start.elapsed().as_secs_f32() < entry_total_seconds()
-}
-
-/// Retira fondo y montañas al pasar el tiempo total, sin efectos activos.
-fn retire_entry_if_done(ui: &mut Ui) {
-    if ui.renderer.entry_running()
-        && ui.entry_start.elapsed().as_secs_f32() >= entry_total_seconds()
-        && ui.renderer.finish_entry().is_err()
-    {
-        ui.painted = None;
-    }
-}
-
 /// Ejecuta la acción que pide la isla.
 fn act(window: &mut InstallerWindow, action: Option<SetupAction>, ui: &mut Ui) {
     match action {
@@ -314,37 +274,5 @@ fn act(window: &mut InstallerWindow, action: Option<SetupAction>, ui: &mut Ui) {
             let _ = installer.launch_dokka();
             window.close();
         }
-    }
-}
-
-/// Empieza el trabajo elegido si no hay otro en curso.
-fn start_work(window: &mut InstallerWindow, ui: &mut Ui, uninstall: bool) {
-    if ui.setup.is_working() {
-        return;
-    }
-    if uninstall {
-        ui.setup.start_uninstall();
-    } else {
-        ui.setup.start_install();
-    }
-    draw(ui);
-    launch_work(window, ui);
-}
-
-/// Lanza el hilo del trabajo según la pantalla actual.
-fn launch_work(window: &mut InstallerWindow, ui: &mut Ui) {
-    if ui.setup.screen() == dokka_setup::Screen::Uninstalling {
-        spawn_uninstall(
-            ui.setup.remove_settings(),
-            ui.sender.clone(),
-            window.waker(WAKE_MESSAGE),
-        );
-    } else {
-        spawn_install(
-            ui.setup.start_with_windows(),
-            ui.setup.desktop_shortcut(),
-            ui.sender.clone(),
-            window.waker(WAKE_MESSAGE),
-        );
     }
 }

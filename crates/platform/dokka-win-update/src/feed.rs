@@ -132,4 +132,3 @@ fn named_bool(object: &JsonObject, name: &str) -> bool {
         .GetNamedBoolean(&HSTRING::from(name))
         .unwrap_or(false)
 }
-

@@ -48,8 +48,9 @@ pub(crate) fn download_verified(
 ) -> Result<Option<VerifiedInstaller>, UpdateFailure> {
     let dir = updates_dir()
         .ok_or_else(|| UpdateFailure::Other("no se encontró la carpeta local de Dokka".into()))?;
-    fs::create_dir_all(&dir)
-        .map_err(|_| UpdateFailure::Other("no se pudo preparar la carpeta de actualización".into()))?;
+    fs::create_dir_all(&dir).map_err(|_| {
+        UpdateFailure::Other("no se pudo preparar la carpeta de actualización".into())
+    })?;
     let path = dir.join(INSTALLER_FILE);
     let _ = fs::remove_file(&path);
 
@@ -136,21 +137,18 @@ fn download_file(
     let mut received: u64 = 0;
     let mut too_big = false;
     let mut broken = false;
-    let finished = crate::http::get(
-        url,
-        &mut |chunk: &[u8]| {
-            received = received.saturating_add(chunk.len() as u64);
-            if received > limit {
-                too_big = true;
-                return false;
-            }
-            if file.write_all(chunk).is_err() {
-                broken = true;
-                return false;
-            }
-            progress(received)
-        },
-    );
+    let finished = crate::http::get(url, &mut |chunk: &[u8]| {
+        received = received.saturating_add(chunk.len() as u64);
+        if received > limit {
+            too_big = true;
+            return false;
+        }
+        if file.write_all(chunk).is_err() {
+            broken = true;
+            return false;
+        }
+        progress(received)
+    });
     match finished {
         Err(failure) => DownloadOutcome::Failed(failure),
         Ok(done) => {

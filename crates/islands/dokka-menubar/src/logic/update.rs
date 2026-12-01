@@ -161,9 +161,7 @@ impl Menubar {
     /// dentro de la tarjeta se queda abierta; fuera se cierra y sigue el
     /// camino normal (abrir otro panel). Sin aviso no hace nada.
     pub(crate) fn update_click(&mut self, x: f32, y: f32, bar_width: f32) -> Option<MenubarClick> {
-        if self.update_notice.is_none() {
-            return None;
-        }
+        self.update_notice.as_ref()?;
         if self.update_hit(bar_width, x, y) {
             self.request_update();
             self.menu = None;
@@ -174,9 +172,7 @@ impl Menubar {
             self.close_tray();
             return Some(MenubarClick::Dismissed);
         }
-        let Some(panel) = self.update_panel else {
-            return None;
-        };
+        let panel = self.update_panel?;
         match update_card_hit(panel, x, y) {
             Some(UpdateCardHit::View) => {
                 self.request_update();

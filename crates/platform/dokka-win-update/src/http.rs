@@ -9,9 +9,9 @@ use dokka_model::UpdateFailure;
 use windows::Win32::Networking::WinHttp::{
     WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_DISABLE_REDIRECTS, WINHTTP_FLAG_SECURE,
     WINHTTP_OPTION_DISABLE_FEATURE, WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_QUERY_LOCATION,
-    WINHTTP_QUERY_STATUS_CODE, WinHttpCloseHandle, WinHttpConnect, WinHttpOpen,
-    WinHttpOpenRequest, WinHttpQueryHeaders, WinHttpReadData, WinHttpReceiveResponse,
-    WinHttpSendRequest, WinHttpSetOption, WinHttpSetTimeouts,
+    WINHTTP_QUERY_STATUS_CODE, WinHttpCloseHandle, WinHttpConnect, WinHttpOpen, WinHttpOpenRequest,
+    WinHttpQueryHeaders, WinHttpReadData, WinHttpReceiveResponse, WinHttpSendRequest,
+    WinHttpSetOption, WinHttpSetTimeouts,
 };
 use windows::core::{HSTRING, PCWSTR, w};
 
@@ -39,16 +39,13 @@ pub(crate) fn get(
 /// Descarga `url` entera. Falla si supera `max` bytes. Solo acepta `https`.
 pub(crate) fn get_bytes(url: &str, max: usize) -> Result<Vec<u8>, UpdateFailure> {
     let mut body = Vec::new();
-    let done = run_request(
-        url,
-        &mut |chunk: &[u8]| {
-            if body.len().saturating_add(chunk.len()) > max {
-                return false;
-            }
-            body.extend_from_slice(chunk);
-            true
-        },
-    )?;
+    let done = run_request(url, &mut |chunk: &[u8]| {
+        if body.len().saturating_add(chunk.len()) > max {
+            return false;
+        }
+        body.extend_from_slice(chunk);
+        true
+    })?;
     if done {
         Ok(body)
     } else {
@@ -84,10 +81,7 @@ struct UrlParts {
 }
 
 /// Pide `url` siguiendo redirecciones `https`. Vuelve `false` si se canceló.
-fn run_request(
-    url: &str,
-    on_chunk: &mut dyn FnMut(&[u8]) -> bool,
-) -> Result<bool, UpdateFailure> {
+fn run_request(url: &str, on_chunk: &mut dyn FnMut(&[u8]) -> bool) -> Result<bool, UpdateFailure> {
     // SAFETY: abrir la sesión solo lee el agente y el proxy del sistema.
     let session = Handle(unsafe {
         WinHttpOpen(
@@ -186,9 +180,7 @@ fn single_attempt(
 /// Separa una URL `https://...` en anfitrión, puerto y ruta. Lo demás se rechaza.
 fn split_url(url: &str) -> Option<UrlParts> {
     let rest = url.strip_prefix("https://")?;
-    let end = rest
-        .find(|cell| cell == '/' || cell == '?' || cell == '#')
-        .unwrap_or(rest.len());
+    let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
     let (authority, mut target) = rest.split_at(end);
     if authority.is_empty() || authority.contains('@') {
         return None;
@@ -300,4 +292,3 @@ fn read_body(
         }
     }
 }
-

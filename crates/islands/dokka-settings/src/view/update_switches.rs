@@ -100,7 +100,14 @@ pub(crate) fn switches_at(
     .into_iter()
     .enumerate()
     {
-        panels.extend(switch_pieces(theme, layout.switches, &heights, index, on, width));
+        panels.extend(switch_pieces(
+            theme,
+            layout.switches,
+            &heights,
+            index,
+            on,
+            width,
+        ));
     }
     panels
 }

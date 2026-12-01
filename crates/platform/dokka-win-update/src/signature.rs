@@ -66,8 +66,9 @@ fn verify_digest(digest: &[u8], signature: &[u8]) -> bool {
         None => return false,
     };
     // SAFETY: la clave es válida y el resumen y la firma viven durante la llamada.
-    unsafe { BCryptVerifySignature(key.handle, None, digest, signature, BCRYPT_FLAGS(0)) }
-        == STATUS_SUCCESS
+    let status =
+        unsafe { BCryptVerifySignature(key.handle, None, digest, signature, BCRYPT_FLAGS(0)) };
+    status == STATUS_SUCCESS
 }
 
 /// Proveedor CNG abierto; se cierra solo al salir.
@@ -122,7 +123,13 @@ impl OngoingHash {
         };
         // SAFETY: el objeto tiene el tamaño que pidió CNG y vive en `hash`.
         let status = unsafe {
-            BCryptCreateHash(provider.handle, &mut hash.handle, Some(&mut hash._object[..]), None, 0)
+            BCryptCreateHash(
+                provider.handle,
+                &mut hash.handle,
+                Some(&mut hash._object[..]),
+                None,
+                0,
+            )
         };
         if status != STATUS_SUCCESS || hash.handle.is_invalid() {
             return None;
@@ -200,7 +207,14 @@ impl PublicKey {
         let mut handle = BCRYPT_KEY_HANDLE(ptr::null_mut());
         // SAFETY: el blob sigue el formato `ECCPUBLICBLOB` y vive durante la llamada.
         let status = unsafe {
-            BCryptImportKeyPair(provider.handle, None, BCRYPT_ECCPUBLIC_BLOB, &mut handle, &blob, 0)
+            BCryptImportKeyPair(
+                provider.handle,
+                None,
+                BCRYPT_ECCPUBLIC_BLOB,
+                &mut handle,
+                &blob,
+                0,
+            )
         };
         if status == STATUS_SUCCESS && !handle.is_invalid() {
             Some(Self { handle })

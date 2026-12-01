@@ -49,14 +49,14 @@ pub(crate) fn run(
     };
     loop {
         if ctx.has_preferences && ctx.automatic {
-            if let Some(due) = ctx.next_auto {
-                if Instant::now() >= due {
-                    if !is_busy(&ctx.state) {
-                        ctx.do_check();
-                    }
-                    ctx.next_auto = Some(Instant::now() + AUTO_INTERVAL);
-                    continue;
+            if let Some(due) = ctx.next_auto
+                && Instant::now() >= due
+            {
+                if !is_busy(&ctx.state) {
+                    ctx.do_check();
                 }
+                ctx.next_auto = Some(Instant::now() + AUTO_INTERVAL);
+                continue;
             }
             let timeout = match ctx.next_auto {
                 Some(due) => due.saturating_duration_since(Instant::now()),

@@ -170,7 +170,7 @@ pub(super) fn bar_panels(theme: &Theme, top: f32, fraction: f32) -> [Panel; 2] {
     let full = (measures::BAR_WIDTH * fraction).clamp(0.0, measures::BAR_WIDTH);
     // Al menos un círculo: el radio nunca supera el ancho.
     let full = if full > 0.0 {
-        full.max(measures::BAR_HEIGHT).min(measures::BAR_WIDTH)
+        full.clamp(measures::BAR_HEIGHT, measures::BAR_WIDTH)
     } else {
         0.0
     };

@@ -28,9 +28,7 @@ pub(crate) struct UpdateLayout {
 pub(crate) fn update_layout(scroll: f32) -> UpdateLayout {
     let status = measures::CONTENT_TOP - scroll;
     let switches = status + measures::UPDATE_STATUS_ROW_HEIGHT + measures::GROUP_GAP;
-    let check = switches
-        + 2.0 * measures::UPDATE_SWITCH_ROW_HEIGHT
-        + measures::GROUP_GAP;
+    let check = switches + 2.0 * measures::UPDATE_SWITCH_ROW_HEIGHT + measures::GROUP_GAP;
     let footnote = check + measures::UPDATE_CHECK_ROW_HEIGHT + measures::GROUP_GAP;
     let uninstall = footnote + measures::UPDATE_FOOTNOTE_HEIGHT + measures::GROUP_GAP;
     let height = uninstall
@@ -70,7 +68,10 @@ pub(crate) fn update_status_line(status: &UpdateStatus) -> String {
             format!("Hay una versión nueva: {}", release.version)
         }
         UpdateStatus::Downloading { release, received } => {
-            format!("Descargando… {} %", download_percent(release.size_bytes, *received))
+            format!(
+                "Descargando… {} %",
+                download_percent(release.size_bytes, *received)
+            )
         }
         UpdateStatus::Installing(_) => "Instalando…".to_owned(),
         UpdateStatus::Failed { .. } => "No se pudo buscar".to_owned(),
@@ -113,9 +114,7 @@ fn switch_touch_at(switches_top: f32, index: usize, width: f32) -> Rect {
 pub(crate) fn update_view_rect(scroll: f32, width: f32) -> Rect {
     let top = update_layout(scroll).status;
     Rect {
-        x: measures::CONTENT_LEFT + width
-            - measures::CONTENT_PADDING
-            - measures::UPDATE_VIEW_WIDTH,
+        x: measures::CONTENT_LEFT + width - measures::CONTENT_PADDING - measures::UPDATE_VIEW_WIDTH,
         y: top + (measures::UPDATE_STATUS_ROW_HEIGHT - measures::UPDATE_VIEW_HEIGHT) / 2.0,
         width: measures::UPDATE_VIEW_WIDTH,
         height: measures::UPDATE_VIEW_HEIGHT,
