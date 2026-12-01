@@ -48,7 +48,12 @@ abierto, lo desplegado con su hueco; el buscador la casilla y la tarjeta con el
 aire de la sombra para no recortarla, sin los huecos vacíos; en modo editar
 el área cubre también lo que sobresalen los "−"; el clic en ese
 aire no hace nada y no cierra; con la galería las zonas son la galería y el
-centro). La galería (`logic/control_gallery.rs`) guarda categoría (0: todas),
+centro; con tarjeta de actualización abierta, su hueco bajo el icono). Con aviso pendiente
+(`UpdateNotice`) muestra además a la izquierda de la fila el icono de
+actualización con punto naranja y, una sola vez por aviso, su tarjeta
+(`update_card` con botón "Ver") bajo ese icono: el icono no es ordenable ni
+sale en Preferencias; la tarjeta se cierra como los demás paneles y sola a
+los 12 s. La galería (`logic/control_gallery.rs`) guarda categoría (0: todas),
 búsqueda y los dos desplazamientos: elige categoría, filtra por nombre sin
 tildes, añade el control quitado al momento con el mismo
 `HiddenControlsChanged` (los del centro salen atenuados sin responder),
@@ -85,6 +90,7 @@ Cada panel usa su pieza de `dokka-components` (una carpeta por panel con
 | `control_center_edit.rs` | modo editar (`control_editing`, `enter_control_edit`, `hide_control` que oculta al momento y reacomoda; al entrar resetea la galería) |
 | `control_gallery.rs` | galería del modo editar (`is_gallery_open`, `gallery_rect` centrada sin tapar el centro, `gallery_overlay` en el `submenu` sobre el centro, `gallery_click` con categoría/control/aceptar, `gallery_typed`/`gallery_erased` con el teclado de la barra, `gallery_scroll` con la rueda y `tick_gallery_cursor`; el control quitado se añade quitándolo de ocultos) |
 | `background.rs` | `open_background`, `set_background_apps` (recoloca el alto si está abierto), clic izquierdo `TrayActivate`, clic derecho `TrayMenu` y hover |
+| `update.rs` | aviso de actualización: `set_update_notice` (guarda el aviso o lo quita con su tarjeta y su pedido; un aviso nuevo rearma la tarjeta única), `show_update_card` (una sola vez, bajo el icono, cerrando lo demás), `tick_update_card` (cierra sola a los 12 s del tema; la cuenta no entra en la huella), `take_update_request` (pedido único tras pulsar el icono o "Ver"), `close_update_card` (para el Esc y el clic fuera por el camino normal) e `is_update_open` |
 | `open.rs` | cajas de la franja y `open_tray`, que reparte a cada `open_<panel>` |
 | `tray.rs` | `TrayKind`, celdas de la fila y colocación (`tray_place`, `tray_place_centered` del buscador estilo Spotlight con el alto del monitor) |
 | `click.rs` | `click` (suelta el arrastre), `pressed` (fija el nivel ya) y `pointer_moved` (lo sigue arrastrando) |
@@ -106,3 +112,4 @@ iconos nuevos, en un archivo propio de `dokka-icons` (no en `lucide.rs`, casi ll
 | Buscar | resultados filtrados (`set_search_results`) | `SearchOpen(index)` |
 | Centro de control | combinados de arriba, con la carátula en sus props y brillo (`set_brightness`) al abrir | delega en las variantes de cada panel y en `TaskView` / `Project` / `Calculator` / `ScreenClip` / `Clock`, con `BrightnessSetLevel(f32)` para la Pantalla; en modo editar avisa `HiddenControlsChanged(HiddenControls)` |
 | Segundo plano | `Vec<BackgroundApp>` (nombre limpio + icono) si cambia la revisión | `TrayActivate(id)` / `TrayMenu(id)` |
+| Actualización | `UpdateNotice` con `set_update_notice` (`None` lo quita todo); tarjeta única con `show_update_card(bar_width)` y cierre solo con `tick_update_card` cada `Tick` | pedido único con `take_update_request()` tras el icono o "Ver"; el shell abre la ventana blanca y cierra con `close_update_card` en el Esc |

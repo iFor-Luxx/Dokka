@@ -82,6 +82,9 @@ centro atenuados—, y pie fijo con aviso y botón azul "Aceptar"; sin lógica:
 categoría, búsqueda, desplazamientos y el golpe `GalleryHit` los da el
 componente y la isla decide) y panel de batería (`battery_panel`: cristal único Tahoe de 320 con título
 "Batería", rejilla de tres columnas con anillo de 64 y porcentaje más tipo/"Cargando"/"Hace N min" o filas
-con círculo de 34, nombre, porcentaje y batería; tamaño por estilo y aparatos, sin interacción).
+con círculo de 34, nombre, porcentaje y batería; tamaño por estilo y aparatos, sin interacción) y tarjeta
+de actualización (`update_card`: cristal único de 340 × 68 con insignia azul,
+título con la versión, subtítulo genérico y botón "Ver"; solo el botón
+responde, el resto mantiene la tarjeta abierta).
 
 **No hace:** no conoce ninguna isla ni contiene lógica de negocio. No dibuja: describe qué dibujar.

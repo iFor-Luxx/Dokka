@@ -15,7 +15,7 @@ pub use branding::{
 pub use measures::{
     background, battery_panel, control_center, control_gallery, dock, entrance, gradual_blur,
     installer, launchpad, menu, menubar, menubar_tray, music_panel, nav_pill, network_language,
-    popup, search, settings, tooltip, tray_glass, volume,
+    popup, search, settings, tooltip, tray_glass, update_card, volume,
 };
 pub use theme::{
     DockColors, IconColors, InstallerColors, LaunchpadColors, MediaColors, MenuColors,

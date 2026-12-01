@@ -22,7 +22,9 @@ para el brillo) y de batería estilo Tahoe (`battery`: barra con contorno fino,
 relleno interior concéntrico y rayo sólido, anillo con pista suave y arco proporcional;
 `battery_devices`: los seis dibujos propios de trazo uniforme —audífonos, mouse, teclado,
 mando, portátil y accesorio—; `battery_strokes` con los trazos comunes; el verde
-y el rojo salen del tema).
+y el rojo salen del tema). Y de actualización (`update_tray`: flecha de
+descarga blanca para la barra y marca de Dokka blanca para la insignia azul
+de la tarjeta; el punto naranja lo dibuja la isla con el color del tema).
 
 **No hace:** no pinta, no lee la hora ni la papelera: recibe esos datos. Los de color son diseños
 propios, no copias de Apple; los de interfaz son Lucide.

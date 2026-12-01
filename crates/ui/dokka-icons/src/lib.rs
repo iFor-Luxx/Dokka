@@ -65,6 +65,7 @@ pub use network_language::{
 };
 pub use search::{search_bar_icon, search_field_icon};
 pub use trash::trash_icon;
+pub use update_tray::{update_badge_icon, update_tray_icon};
 pub use volume::{
     volume_high_icon, volume_low_icon, volume_muted_icon, volume_off_icon, volume_settings_icon,
 };

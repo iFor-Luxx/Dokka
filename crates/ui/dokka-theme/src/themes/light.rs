@@ -94,6 +94,7 @@ pub fn light() -> Theme {
             battery_ok: palette::BATTERY_GREEN,
             battery_low: palette::INSTALLER_RED,
             battery_track: palette::BATTERY_TRACK,
+            update_dot: palette::ORANGE,
         },
         settings: settings_colors(border),
         installer: crate::InstallerColors {
