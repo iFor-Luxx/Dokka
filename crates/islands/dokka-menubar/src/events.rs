@@ -32,6 +32,10 @@ pub enum MenubarAction {
     /// Orden, tamaños y ocultos del centro: los guarda el shell por el mismo
     /// camino que Preferencias y actualiza su copia para no devolverlos.
     ControlsChanged(dokka_model::ControlArrangement),
+    /// Encender ese icono en la barra (viene de su control del centro, con
+    /// `ControlItem::bar_item`); si ya está encendido no hace nada y el orden
+    /// de la barra no cambia.
+    ShowInMenubar(dokka_model::MenubarItem),
     /// Abrir el resultado visible con este índice.
     SearchOpen(usize),
     /// Clic izquierdo en una app en segundo plano: activarla.

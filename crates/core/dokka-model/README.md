@@ -17,7 +17,8 @@ El volumen trae además la salida activa (`AudioOutput`). Los controles del cent
 (`ControlItem` en su orden de fábrica, `ControlArrangement` con orden, tamaños
 y `HiddenControls` como máscara de bits, todo de fábrica por defecto) viven en
 `control_item.rs` y `control_arrangement.rs`; `MenubarPreferences.controls` dice
-orden, tamaño y cuáles no se ven. La barra trae además la batería (`MenubarItem::Battery`, el
+orden, tamaño y cuáles no se ven. Cada control dice además si tiene icono en la barra
+(`control_bar_item.rs`: `bar_item` da red, sonido y música, el resto `None`). La barra trae además la batería (`MenubarItem::Battery`, el
 primero en `FACTORY_ORDER`, con `battery` encendido por defecto, `battery_bar`
 `Icon` o `IconAndPercent`, `battery_panel` `List` o `Rings` y `battery_receivers`;
 `DeviceBattery` con `BatteryKind` es el último dato de cada aparato).

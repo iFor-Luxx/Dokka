@@ -59,7 +59,10 @@ búsqueda y los dos desplazamientos: elige categoría, filtra por nombre sin
 tildes, añade el control quitado al momento con el mismo
 `ControlsChanged` (los del centro salen atenuados sin responder),
 "Aceptar" cierra galería y modo editar, la rueda desplaza su columna o sus
-secciones y el teclado de la barra escribe en su casilla. Expone `MenubarPainted` para repintar
+secciones y el teclado de la barra escribe en su casilla. Un control con
+icono en la barra (`ControlItem::bar_item`: red, sonido y música) avisa
+`ShowInMenubar` para encenderlo, que el shell guarda por el mismo camino
+que Preferencias sin tocar el orden. Expone `MenubarPainted` para repintar
 solo si cambia (datos de los paneles y progreso del fundido incluidos) y `TrayKind` para saber qué
 panel está abierto.
 

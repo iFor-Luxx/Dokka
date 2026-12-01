@@ -177,6 +177,9 @@ pub(crate) fn click_settings(
         SettingsAction::Changed(preferences) => {
             crate::apply_preferences::apply_preferences(session, surface, preferences);
         }
+        SettingsAction::ResetControlCenter => {
+            crate::apply_preferences::apply_reset_controls(session);
+        }
         SettingsAction::TaskbarAuto(auto) => {
             crate::apply_preferences::set_taskbar_auto(session, surface, auto);
         }

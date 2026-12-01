@@ -7,7 +7,7 @@
 
 use dokka_config::PreferencesFile;
 use dokka_contracts::PreferencesStore;
-use dokka_model::{ControlArrangement, Preferences};
+use dokka_model::{ControlArrangement, MenubarItem, Preferences};
 use dokka_win_surface::Surface;
 
 use crate::dock_session::DockSession;
@@ -99,6 +99,82 @@ pub(crate) fn apply_controls(session: &mut DockSession, controls: ControlArrange
     session
         .settings
         .set_values(preferences, session.taskbar_auto());
+}
+
+/// Enciende el icono de la barra de un control del centro
+/// (`ControlItem::bar_item`), por el mismo camino que Preferencias (mismo
+/// archivo) y en el acto: la barra lo muestra sin cerrar y la copia de la
+/// ventana de Preferencias (abierta o no) queda actualizada para que un cambio
+/// posterior allí no lo apague. Si ya está encendido no hace nada y el orden
+/// de la barra no cambia.
+pub(crate) fn apply_show_in_menubar(session: &mut DockSession, item: MenubarItem) {
+    if menubar_on(&session.preferences.menubar, item) {
+        return;
+    }
+    let mut preferences = session.preferences;
+    set_menubar_on(&mut preferences.menubar, item);
+    let saved = PreferencesFile::in_user_folder().and_then(|file| file.save(&preferences));
+    if let Err(error) = saved {
+        eprintln!("No se pudieron guardar las preferencias: {error}");
+    }
+    session.preferences = preferences;
+    session.menubar.set_shown(preferences.menubar);
+    // La isla de Preferencias guarda su propia copia al abrir; se sincroniza
+    // también si está abierta para no pisar lo encendido desde el centro.
+    session
+        .settings
+        .set_values(preferences, session.taskbar_auto());
+}
+
+/// Devuelve el Centro de control a fábrica (orden, tamaños y ocultos) por el
+/// mismo camino que Preferencias (mismo archivo) y en el acto: si el centro
+/// está abierto se reacomoda sin cerrar y la copia de la ventana de
+/// Preferencias queda actualizada. De fábrica no hace nada.
+pub(crate) fn apply_reset_controls(session: &mut DockSession) {
+    if session.preferences.menubar.controls.is_factory() {
+        return;
+    }
+    let mut preferences = session.preferences;
+    preferences.menubar.controls = ControlArrangement::factory();
+    let saved = PreferencesFile::in_user_folder().and_then(|file| file.save(&preferences));
+    if let Err(error) = saved {
+        eprintln!("No se pudieron guardar las preferencias: {error}");
+    }
+    session.preferences = preferences;
+    session.menubar.set_shown(preferences.menubar);
+    // La isla de Preferencias guarda su propia copia al abrir; se sincroniza
+    // también si está abierta para no pisar lo restablecido.
+    session
+        .settings
+        .set_values(preferences, session.taskbar_auto());
+}
+
+/// `true` si el icono está encendido en Preferencias.
+fn menubar_on(preferences: &dokka_model::MenubarPreferences, item: MenubarItem) -> bool {
+    match item {
+        MenubarItem::Battery => preferences.battery,
+        MenubarItem::Volume => preferences.volume,
+        MenubarItem::Network => preferences.network,
+        MenubarItem::Music => preferences.music,
+        MenubarItem::Language => preferences.language,
+        MenubarItem::Search => preferences.search,
+        MenubarItem::ControlCenter => preferences.control_center,
+        MenubarItem::BackgroundApps => preferences.background_apps,
+    }
+}
+
+/// Enciende el icono en estas preferencias, sin tocar el orden.
+fn set_menubar_on(preferences: &mut dokka_model::MenubarPreferences, item: MenubarItem) {
+    match item {
+        MenubarItem::Battery => preferences.battery = true,
+        MenubarItem::Volume => preferences.volume = true,
+        MenubarItem::Network => preferences.network = true,
+        MenubarItem::Music => preferences.music = true,
+        MenubarItem::Language => preferences.language = true,
+        MenubarItem::Search => preferences.search = true,
+        MenubarItem::ControlCenter => preferences.control_center = true,
+        MenubarItem::BackgroundApps => preferences.background_apps = true,
+    }
 }
 
 /// Guarda el modo de la barra y la oculta o muestra en el acto.

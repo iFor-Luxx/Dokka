@@ -4,6 +4,7 @@
 //! arrastre caigan donde se ve cada control.
 
 use super::content::{card_tops, content_segmented, content_slider_area, content_switch};
+use super::menubar_reset::reset_controls_control_at;
 use super::general::{about_button_at as about_hit, general_row_at as general_hit};
 use super::sections::{SECTION_DOCK, SECTION_GENERAL, SECTION_MENUBAR, SECTION_TASKBAR};
 
@@ -206,6 +207,7 @@ pub(crate) fn battery_switch_at(section: usize, width: f32, x: f32, y: f32) -> O
 pub(crate) fn content_control_at(section: usize, width: f32, x: f32, y: f32) -> bool {
     dock_switch_at(section, width, x, y).is_some()
         || menubar_switch_at(section, width, x, y).is_some()
+        || reset_controls_control_at(section, width, x, y)
         || battery_segment_at(section, width, x, y).is_some()
         || battery_switch_at(section, width, x, y).is_some()
         || taskbar_switch_at(section, width, x, y).is_some()

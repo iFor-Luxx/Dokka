@@ -169,6 +169,10 @@ pub(crate) fn menubar_content(
         color: theme.settings.card_text,
         align: TextAlign::Left,
     });
+    // Fila propia de restablecer, bajo la ayuda: devuelve el centro a fábrica.
+    let reset = super::menubar_reset::reset_controls_pieces(theme, settings, width);
+    flats.extend(reset.flats);
+    texts.extend(reset.texts);
     // Las líneas separan los huecos fijos de la tarjeta.
     ContentScene {
         flats,

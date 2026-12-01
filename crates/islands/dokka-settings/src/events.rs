@@ -18,6 +18,9 @@ pub enum SettingsAction {
     Stay,
     /// Guardar y aplicar los valores nuevos.
     Changed(Preferences),
+    /// Volver el Centro de control a fábrica (orden, tamaños y ocultos): el
+    /// shell lo aplica y lo guarda como los demás ajustes.
+    ResetControlCenter,
     /// Ocultar sola la barra de tareas de Windows, o dejar de hacerlo.
     TaskbarAuto(bool),
     /// Se entró en un apartado de General: el shell pide sus datos.

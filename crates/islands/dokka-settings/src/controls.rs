@@ -9,9 +9,9 @@ use super::logic::{
     DockSwitch, SliderTarget, about_button_at, battery_bar_from_index, battery_panel_from_index,
     battery_segment_at, battery_switch_at, datetime_button_at, dock_segment_at, dock_slider_at,
     dock_switch_at, general_row_at, icon_scale_from, language_button_at, language_segment_at,
-    magnification_from, menubar_switch_at, position_from_index, storage_button_at,
-    taskbar_switch_at, toggle_menubar, uninstall_button_at, update_check_at, update_switch_at,
-    update_view_at,
+    magnification_from, menubar_switch_at, position_from_index, reset_controls_button_at,
+    storage_button_at, taskbar_switch_at, toggle_menubar, uninstall_button_at, update_check_at,
+    update_switch_at, update_view_at,
 };
 use super::slider_pointer::clamped_slider_value;
 use super::state::Settings;
@@ -99,6 +99,17 @@ impl Settings {
             preferences.menubar.battery_receivers = !preferences.menubar.battery_receivers;
             self.values_mut().preferences = preferences;
             return SettingsAction::Changed(preferences);
+        }
+        // Botón de restablecer el Centro de control: vuelve a fábrica y se
+        // guarda por el camino nuevo; de fábrica no hace nada.
+        if reset_controls_button_at(selected, width, x, y).is_some() {
+            if self.values().preferences.menubar.controls.is_factory() {
+                return SettingsAction::Stay;
+            }
+            let mut preferences = self.values().preferences;
+            preferences.menubar.controls = dokka_model::ControlArrangement::factory();
+            self.values_mut().preferences = preferences;
+            return SettingsAction::ResetControlCenter;
         }
         // Interruptor de la barra de tareas.
         if taskbar_switch_at(selected, width, x, y).is_some() {

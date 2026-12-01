@@ -9,6 +9,7 @@ mod hit;
 mod language;
 mod list_counts;
 mod menubar_order;
+mod menubar_reset;
 mod search_filter;
 mod sections;
 mod slider_map;
@@ -48,6 +49,10 @@ pub(crate) use menubar_order::{
     battery_panel_from_index, battery_panel_options, battery_panel_to_index, battery_top,
     float_top, menubar_bottom, menubar_label, menubar_on, menubar_row_at, menubar_top,
     reorder_target, reordered, toggle_menubar,
+};
+pub(crate) use menubar_reset::{
+    RESET_CONTROLS_LABEL, reset_controls_button_at, reset_controls_control_at,
+    reset_controls_rect,
 };
 pub(crate) use search_filter::filter_sections;
 pub use sections::SECTION_NAMES;
