@@ -1,6 +1,7 @@
 //! Cápsulas del Centro de control: Red y Preferencias donde las ponga la
-//! rejilla. Estadio totalmente redondo con círculo interior, título y
-//! subtítulo. Lo oculto no se dibuja.
+//! rejilla. En ancho de cápsula (2x1) llevan círculo interior a la izquierda
+//! con título y subtítulo; en 1x1 solo el círculo con su icono, centrado.
+//! Lo oculto no se dibuja.
 
 use dokka_model::{ControlItem, NetworkKind};
 use dokka_scene::Rect;
@@ -10,6 +11,7 @@ use super::ControlCenterProps;
 use super::icons::ControlCenterIcons;
 use super::layout::{ControlLayout, capsule_circle, capsule_text_x};
 use super::paint::{Pieces, flat, picture, shorten_to, subtitle_sized, tile, title_sized};
+use super::sizes::capsule_shows_text;
 
 /// Suma las cápsulas visibles: cristal, círculo interior, textos e iconos.
 pub(crate) fn add_capsules(
@@ -43,6 +45,15 @@ fn add_network(
         measures::CAPSULE_CIRCLE_SIDE / 2.0,
         circle_tint(theme, connected),
     ));
+    pieces.icons.push(picture(
+        theme,
+        icons.network_glyph(&props.network, connected),
+        capsule_circle(network),
+        measures::CIRCLE_ICON_SIDE,
+    ));
+    if !capsule_shows_text(network) {
+        return;
+    }
     let middle = network.y + network.height / 2.0;
     pieces.texts.push(title_sized(
         theme,
@@ -58,12 +69,6 @@ fn add_network(
         shorten_to(&network_status(props), measures::CAPSULE_TEXT_CHARACTERS),
         measures::CAPSULE_SUBTITLE_SIZE,
     ));
-    pieces.icons.push(picture(
-        theme,
-        icons.network_glyph(&props.network, connected),
-        capsule_circle(network),
-        measures::CIRCLE_ICON_SIDE,
-    ));
 }
 
 fn add_prefs(pieces: &mut Pieces, theme: &Theme, prefs: Rect, icons: &ControlCenterIcons) {
@@ -73,6 +78,15 @@ fn add_prefs(pieces: &mut Pieces, theme: &Theme, prefs: Rect, icons: &ControlCen
         measures::CAPSULE_CIRCLE_SIDE / 2.0,
         theme.tray.circle,
     ));
+    pieces.icons.push(picture(
+        theme,
+        &icons.preferences,
+        capsule_circle(prefs),
+        measures::CIRCLE_ICON_SIDE,
+    ));
+    if !capsule_shows_text(prefs) {
+        return;
+    }
     let middle = prefs.y + prefs.height / 2.0;
     pieces.texts.push(title_sized(
         theme,
@@ -87,12 +101,6 @@ fn add_prefs(pieces: &mut Pieces, theme: &Theme, prefs: Rect, icons: &ControlCen
         middle + measures::CAPSULE_TEXT_HALF,
         shorten_to("Dokka", measures::CAPSULE_TEXT_CHARACTERS),
         measures::CAPSULE_SUBTITLE_SIZE,
-    ));
-    pieces.icons.push(picture(
-        theme,
-        &icons.preferences,
-        capsule_circle(prefs),
-        measures::CIRCLE_ICON_SIDE,
     ));
 }
 

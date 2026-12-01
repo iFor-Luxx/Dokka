@@ -1,7 +1,7 @@
-//! Tarjeta ancha de Pantalla donde la ponga la rejilla: título arriba a la
-//! izquierda, pista fina del componente `slider` con relleno blanco y
-//! tirador en cápsula en la parte baja y un sol pequeño a cada extremo
-//! (tenue a la izquierda, pleno a la derecha), alineados con la barra.
+//! Tarjeta de Pantalla donde la ponga la rejilla: título arriba a la
+//! izquierda y pista fina del componente `slider` en la parte baja, con un
+//! sol tenue a la izquierda y, si cabe, otro pleno a la derecha, alineados
+//! con la barra. En 2x1 la pista es más corta y sin icono derecho.
 //! Solo existe visible y con brillo DDC.
 
 use dokka_model::ControlItem;
@@ -11,6 +11,7 @@ use super::ControlCenterProps;
 use super::icons::ControlCenterIcons;
 use super::layout::{ControlLayout, slider_area, sound_left_icon, sound_mute_icon};
 use super::paint::{Pieces, picture, tile, title};
+use super::sizes::slider_shows_end_icon;
 use crate::slider::{SliderColors, SliderProps, slider_panels, slider_track_bounds};
 
 /// Suma la Pantalla si se ve y hay brillo; si no, no añade nada.
@@ -50,10 +51,12 @@ pub(crate) fn add_brightness(
         sound_left_icon(card),
         measures::END_ICON_SIDE,
     ));
-    pieces.icons.push(picture(
-        theme,
-        &icons.sun,
-        sound_mute_icon(card),
-        measures::END_ICON_SIDE,
-    ));
+    if slider_shows_end_icon(card) {
+        pieces.icons.push(picture(
+            theme,
+            &icons.sun,
+            sound_mute_icon(card),
+            measures::END_ICON_SIDE,
+        ));
+    }
 }
