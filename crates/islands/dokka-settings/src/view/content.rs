@@ -83,11 +83,7 @@ fn general_scene(theme: &Theme, settings: &mut Settings) -> ContentScene {
             }
             super::storage_content::storage_content(theme, settings, &badges, &glyphs)
         }
-        Page::Update => {
-            let badge = settings.general_badge_drawing(theme, 1);
-            let glyph = settings.general_row_drawing(theme, 1);
-            super::update_content::update_content(theme, settings, &badge, &glyph)
-        }
+        Page::Update => super::update_content::update_content(theme, settings),
     }
 }
 

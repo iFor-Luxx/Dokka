@@ -30,6 +30,10 @@ pub enum SettingsAction {
     EmptyTrash,
     /// Botón "Desinstalar Dokka…": el shell abre el desinstalador.
     Uninstall,
+    /// Fila "Buscar ahora": el shell busca versiones nuevas.
+    CheckForUpdates,
+    /// Píldora "Ver": el shell abre las novedades de la versión nueva.
+    OpenUpdate,
     /// Automáticas de Windows (`NTP` o `NoSync`).
     DateTimeAutoTime(bool),
     /// Servidor NTP validado.
