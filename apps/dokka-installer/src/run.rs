@@ -17,6 +17,9 @@ use crate::worker::{WorkerMsg, spawn_install, spawn_uninstall};
 /// Aviso propio para recoger el canal del hilo de trabajo.
 const WAKE_MESSAGE: u32 = 0x8101;
 
+/// Cuánto se muestra "Dokka se actualizó" antes de cerrar sola la ventana.
+const UPDATE_DONE_SECONDS: f32 = 1.5;
+
 /// Foto de fondo embebida en el binario.
 static BEACH: &[u8] = include_bytes!("../../../assets/installer/playa.jpg");
 /// Cielo, mar y arena sin montañas: base de la entrada.
@@ -35,11 +38,15 @@ struct Ui {
     sender: Sender<WorkerMsg>,
     receiver: Receiver<WorkerMsg>,
     entry_start: std::time::Instant,
+    /// Cuándo terminó la actualización, para cerrar sola tras un momento.
+    update_done_at: Option<std::time::Instant>,
 }
 
 /// Arranca la ventana y la atiende hasta que se cierre.
 pub(crate) fn run() -> Result<(), Box<dyn Error>> {
+    // `--uninstall` manda si viene junto a `--update`: borrar es lo explícito.
     let uninstall = std::env::args().any(|arg| arg == "--uninstall");
+    let update = !uninstall && std::env::args().any(|arg| arg == "--update");
     let mut window = InstallerWindow::create()?;
     window.place(measures::WIDTH, measures::HEIGHT, measures::SHADOW_MARGIN)?;
     let theme = dokka_theme::light();
@@ -76,17 +83,28 @@ pub(crate) fn run() -> Result<(), Box<dyn Error>> {
         &entry,
     )?;
     let (sender, receiver) = channel::<WorkerMsg>();
+    let setup = if update {
+        let previous = dokka_win_install::previous_install_options();
+        Setup::new_update(previous.start_with_windows, previous.desktop_shortcut)
+    } else {
+        Setup::new(uninstall)
+    };
     let mut ui = Ui {
         renderer,
         theme,
-        setup: Setup::new(uninstall),
+        setup,
         painted: None,
         sender,
         receiver,
         entry_start: std::time::Instant::now(),
+        update_done_at: None,
     };
     draw(&mut ui);
     window.show()?;
+    if update {
+        // Sin bienvenida ni opciones: instala solo desde el arranque.
+        launch_work(window, &mut ui);
+    }
     let result = window.run(WAKE_MESSAGE, |window, event| handle(window, event, &mut ui));
     result?;
     Ok(())
@@ -149,6 +167,10 @@ fn handle(window: &mut InstallerWindow, event: InstallerEvent, ui: &mut Ui) -> b
         }
         InstallerEvent::Dismissed => {
             if !ui.setup.is_working() {
+                if ui.setup.screen() == dokka_setup::Screen::UpdateError {
+                    // El rollback ya devolvió los archivos: reabre el Dokka que estaba.
+                    relaunch_after_failed_update();
+                }
                 window.close();
             } else if window.show().is_err() {
                 // Windows ya la ocultó (Alt+F4): sin poder volver, sigue el trabajo.
@@ -167,17 +189,30 @@ fn handle(window: &mut InstallerWindow, event: InstallerEvent, ui: &mut Ui) -> b
                         if let Some(detail) = detail {
                             let title = if ui.setup.is_uninstall() {
                                 "No se pudo desinstalar"
+                            } else if ui.setup.is_update() {
+                                "No se pudo actualizar"
                             } else {
                                 "No se pudo instalar"
                             };
                             ui.setup.fail(title, &detail);
                         } else {
                             ui.setup.finish();
+                            if ui.setup.is_update() {
+                                // Al terminar bien abre Dokka y se cierra solo tras un momento.
+                                use dokka_contracts::Installer;
+                                let installer =
+                                    dokka_win_install::WindowsInstaller::new(crate::PAYLOAD);
+                                let _ = installer.launch_dokka();
+                                ui.update_done_at = Some(std::time::Instant::now());
+                            }
                         }
                     }
                 }
             }
             draw(ui);
+            if update_finished(ui) {
+                window.close();
+            }
         }
         InstallerEvent::Frame { seconds } => {
             if ui.setup.advance(seconds) {
@@ -187,6 +222,24 @@ fn handle(window: &mut InstallerWindow, event: InstallerEvent, ui: &mut Ui) -> b
         }
     }
     ui.setup.fade() < 1.0
+}
+
+/// `true` si la actualización terminó y ya pasó el momento de despedida.
+fn update_finished(ui: &Ui) -> bool {
+    if ui.setup.screen() != dokka_setup::Screen::UpdateDone {
+        return false;
+    }
+    match ui.update_done_at {
+        Some(done_at) => done_at.elapsed().as_secs_f32() >= UPDATE_DONE_SECONDS,
+        None => false,
+    }
+}
+
+/// Reabre Dokka tras una actualización fallida, sin hacer ruido si no puede.
+fn relaunch_after_failed_update() {
+    use dokka_contracts::Installer;
+    let installer = dokka_win_install::WindowsInstaller::new(crate::PAYLOAD);
+    let _ = installer.launch_dokka();
 }
 
 /// Fin de la entrada: lo último entre el fundido de la foto y el contenido.
@@ -217,6 +270,10 @@ fn act(window: &mut InstallerWindow, action: Option<SetupAction>, ui: &mut Ui) {
         None => {}
         Some(SetupAction::Close) => {
             if !ui.setup.is_working() {
+                if ui.setup.screen() == dokka_setup::Screen::UpdateError {
+                    // El rollback ya devolvió los archivos: reabre el Dokka que estaba.
+                    relaunch_after_failed_update();
+                }
                 window.close();
             }
         }

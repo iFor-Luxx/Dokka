@@ -17,6 +17,8 @@ pub(super) fn scene(theme: &Theme, setup: &Setup, uninstall: bool) -> Scene {
     let title = if setup.error_title().is_empty() {
         if uninstall {
             "No se pudo desinstalar"
+        } else if setup.is_update() {
+            "No se pudo actualizar"
         } else {
             "No se pudo instalar"
         }

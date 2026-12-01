@@ -28,6 +28,9 @@ pub fn setup_scene(theme: &Theme, setup: &mut Setup) -> Scene {
         Screen::Uninstalling => progress::scene(theme, setup, true),
         Screen::UninstallDone => finish::scene(theme, setup, true),
         Screen::UninstallError => error::scene(theme, setup, true),
+        Screen::Updating => progress::scene(theme, setup, false),
+        Screen::UpdateDone => finish::update_scene(theme),
+        Screen::UpdateError => error::scene(theme, setup, false),
     };
     scene.opacity = setup.fade().clamp(0.0, 1.0);
     scene.scale = 1.0;

@@ -10,6 +10,19 @@ use super::chrome::{primary_button, title_texts};
 
 const TITLE_TOP: f32 = 200.0;
 
+/// Actualización lista: Dokka ya se abrió y la ventana se cierra sola.
+pub(super) fn update_scene(theme: &Theme) -> Scene {
+    let mut scene = base_scene(theme);
+    badge_scene(theme, &mut scene);
+    scene.texts.extend(title_texts(
+        theme,
+        "Dokka se actualizó",
+        "Abriendo Dokka…",
+        TITLE_TOP,
+    ));
+    scene
+}
+
 /// Todo listo o desinstalado: check y un solo botón.
 pub(super) fn scene(theme: &Theme, setup: &Setup, uninstall: bool) -> Scene {
     let mut scene = base_scene(theme);
