@@ -68,6 +68,11 @@ pub(crate) struct DockSession {
     pub(crate) update_painted: Option<dokka_updates::PaintedUpdate>,
     /// `true` con `--update-demo` en depuración: fuente falsa sin marcador.
     pub(crate) update_demo: bool,
+    /// Cuándo toca volver a mirar el marcador (segundos Unix): evita leer
+    /// el archivo en cada `Tick`.
+    pub(crate) update_next_check: u64,
+    /// Versión ya evaluada contra el marcador, para reevaluar al cambiar.
+    pub(crate) update_card_version: Option<Version>,
     pub(crate) settings: Settings,
     /// Valores vigentes de Preferencias.
     pub(crate) preferences: Preferences,
@@ -130,6 +135,8 @@ impl DockSession {
             update_pressed: false,
             update_painted: None,
             update_demo: false,
+            update_next_check: 0,
+            update_card_version: None,
             settings: Settings::new(),
             preferences: Preferences::default(),
             settings_pressed: false,

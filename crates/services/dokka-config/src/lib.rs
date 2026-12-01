@@ -14,4 +14,4 @@ pub use onboarding_marker::OnboardingMarker;
 pub use pinned_apps_file::PinnedAppsFile;
 pub use preferences_file::{PreferencesFile, apply_preference_lines};
 pub use taskbar_mode::{TaskbarMode, TaskbarModeFile};
-pub use update_notice_marker::UpdateNoticeMarker;
+pub use update_notice_marker::{SNOOZE_SECS as UPDATE_SNOOZE_SECS, UpdateNoticeMarker};

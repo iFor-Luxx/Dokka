@@ -27,7 +27,9 @@ limitan a su rango y la escritura es atómica (borrador y renombre). El detalle
 vive dividido: `preferences_dock.rs` (dock), `preferences_general.rs` (fecha e
 idioma), `preferences_updates.rs` (actualizaciones) y `preferences_menubar.rs` (barra).
 Guarda además en `%APPDATA%\Dokka\update_notice.txt` la última versión nueva
-de la que ya se avisó (`UpdateNoticeMarker`): con una versión distinta vuelve
-a avisar una sola vez; no toca el recorrido inicial.
+de la que se avisó con la hora en que se mostró (`UpdateNoticeMarker`):
+`is_due(version, ahora)` dice si toca avisar (otra versión, nunca avisada o
+pasadas 24 h) y `remember(version, ahora)` lo guarda; un archivo ilegible o
+con el formato viejo cuenta como pendiente. No toca el recorrido inicial.
 
 **No hace:** no decide qué se fija.

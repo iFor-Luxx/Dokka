@@ -27,3 +27,4 @@ pub(crate) use menu::{OpenMenu, menu_actions, menu_panel_for, menu_rows};
 pub(crate) use network::network_type;
 pub(crate) use tray::OpenTray;
 pub use tray::TrayKind;
+pub use update::UpdateRequest;

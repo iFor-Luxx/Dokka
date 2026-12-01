@@ -12,6 +12,7 @@ impl Menubar {
         self.nav_hovered = None;
         self.tray_hovered = None;
         self.update_hovered = false;
+        self.update_button = None;
         self.volume_hovered = None;
         self.network_hovered = None;
         self.language_hovered = None;
@@ -39,6 +40,7 @@ impl Menubar {
         self.clock_hovered = hit(x, y, &self.clock_hit(bar_width));
         self.tray_hovered = self.tray_kind_at(bar_width, x, y);
         self.update_hovered = self.update_hit(bar_width, x, y);
+        self.update_button = None;
     }
 
     pub(super) fn move_over_calendar(&mut self, x: f32, y: f32, bar_width: f32) {
@@ -46,6 +48,7 @@ impl Menubar {
         self.clock_hovered = hit(x, y, &self.clock_hit(bar_width));
         self.tray_hovered = self.tray_kind_at(bar_width, x, y);
         self.update_hovered = self.update_hit(bar_width, x, y);
+        self.update_button = None;
         self.nav_hovered = self
             .calendar_bounds(bar_width)
             .and_then(|bounds| calendar_hovered(bounds, x, y));
@@ -56,6 +59,7 @@ impl Menubar {
         self.clock_hovered = hit(x, y, &self.clock_hit(bar_width));
         self.tray_hovered = self.tray_kind_at(bar_width, x, y);
         self.update_hovered = self.update_hit(bar_width, x, y);
+        self.update_button = None;
         match self.tray_kind() {
             Some(super::TrayKind::Volume) => self.volume_hover(x, y),
             Some(super::TrayKind::Network) => self.network_hover(x, y),

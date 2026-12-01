@@ -31,9 +31,18 @@ pub(crate) fn handle_event(
         return preview_safety::render_and_watch(session, surface);
     }
     if crate::menubar::handle_menubar_event(session, surface, event)? {
-        // El icono o "Ver" dejan el pedido: se abre la ventana blanca.
-        if session.menubar.take_update_request() {
-            crate::update_window::open_or_focus_updates(session, surface);
+        // El icono abre la ventana; "Instalar"/"Probar" instala y la abre.
+        match session.menubar.take_update_request() {
+            Some(dokka_menubar::UpdateRequest::Open) => {
+                crate::update_window::open_or_focus_updates(session, surface);
+            }
+            Some(dokka_menubar::UpdateRequest::Install) => {
+                if let Some(updater) = session.updater.as_ref() {
+                    dokka_contracts::Updates::install(updater);
+                }
+                crate::update_window::open_or_focus_updates(session, surface);
+            }
+            None => {}
         }
         return preview_safety::render_and_watch(session, surface);
     }

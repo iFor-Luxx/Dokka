@@ -59,7 +59,7 @@ impl Menubar {
         })
     }
 
-    /// Tarjeta "Dokka X disponible" bajo el icono, si está abierta.
+    /// Tarjeta de aviso estilo notificación bajo el icono, si está abierta.
     pub(crate) fn update_overlay(&self) -> Option<Overlay> {
         let bounds = self.update_bounds()?;
         let props = self.update_props()?;
@@ -68,6 +68,7 @@ impl Menubar {
             &self.update_card_icons,
             bounds,
             &props,
+            self.update_button,
         ))
     }
 }

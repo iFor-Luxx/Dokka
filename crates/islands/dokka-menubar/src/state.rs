@@ -103,21 +103,20 @@ pub struct Menubar {
     /// Aviso de actualización pendiente, si hay alguno. Su icono no es
     /// ordenable ni sale en Preferencias: va a la izquierda de la fila.
     pub(crate) update_notice: Option<UpdateNotice>,
-    /// Tarjeta "Dokka X disponible" bajo el icono, si está abierta.
+    /// Tarjeta de aviso bajo el icono, si está abierta.
     pub(crate) update_panel: Option<Rect>,
     /// `true` si la tarjeta ya se mostró una vez para este aviso.
     pub(crate) update_seen: bool,
-    /// `Tick` seguidos con la tarjeta abierta; se cierra sola a los 12 s.
-    pub(crate) update_ticks: u32,
+    /// Botón de la tarjeta bajo el cursor, si lo hay.
+    pub(crate) update_button: Option<dokka_components::update_card::UpdateCardHit>,
     /// `true` si el cursor está sobre el icono de actualización.
     pub(crate) update_hovered: bool,
     /// Dibujo del icono de la barra, creado una vez.
     pub(crate) update_icon: Arc<Drawing>,
     /// Insignia blanca de la tarjeta, creada una vez.
     pub(crate) update_card_icons: UpdateCardIcons,
-    /// `true` si se pulsó el icono o "Ver": el shell lo recoge una vez con
-    /// `take_update_request`.
-    pub(crate) update_requested: bool,
+    /// Pedido pendiente de la tarjeta o del icono, si lo hay.
+    pub(crate) update_requested: Option<super::logic::UpdateRequest>,
     /// La semana del calendario empieza en lunes; si no, en domingo.
     pub(crate) week_monday: bool,
 }
@@ -215,9 +214,9 @@ impl Menubar {
             update_notice: None,
             update_panel: None,
             update_seen: false,
-            update_ticks: 0,
+            update_button: None,
             update_hovered: false,
-            update_requested: false,
+            update_requested: None,
             week_monday: false,
         }
     }

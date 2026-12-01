@@ -1,28 +1,21 @@
 use dokka_scene::{Icon, IconImage, Overlay, Panel, Rect, Size};
 use dokka_theme::{Theme, update_card as measures};
 
-use super::layout::{badge_rect, button_rect};
+use super::layout::{badge_rect, install_rect, later_rect};
 use super::texts::panel_texts;
-use super::{UpdateCardIcons, UpdateCardProps};
+use super::{UpdateCardHit, UpdateCardIcons, UpdateCardProps};
 
 /// Tamaño fijo de la tarjeta, como en la maqueta.
-pub fn update_card_size() -> Size {
-    Size {
-        width: measures::PANEL_WIDTH,
-        height: measures::PANEL_HEIGHT,
-    }
-}
-
-/// Un solo cristal con la insignia azul, los textos y el botón "Ver".
-/// El botón usa el resaltado suave del tema, como los hovers de la barra.
 pub fn update_card_panel(
     theme: &Theme,
     icons: &UpdateCardIcons,
     bounds: Rect,
     props: &UpdateCardProps,
+    hovered: Option<UpdateCardHit>,
 ) -> Overlay {
     let badge = badge_rect(bounds);
-    let button = button_rect(bounds);
+    let later = later_rect(bounds);
+    let install = install_rect(bounds);
     Overlay {
         panel: glass(theme, bounds),
         tiles: Vec::new(),
@@ -30,7 +23,11 @@ pub fn update_card_panel(
         tile_shadow: None,
         pill: None,
         highlight: None,
-        flat_panels: vec![badge_panel(theme, badge), button_panel(theme, button)],
+        flat_panels: vec![
+            badge_panel(theme, badge),
+            button_panel(theme, later, hovered == Some(UpdateCardHit::Later)),
+            button_panel(theme, install, hovered == Some(UpdateCardHit::Install)),
+        ],
         dividers: Vec::new(),
         cursors: Vec::new(),
         dots: Vec::new(),
@@ -49,6 +46,14 @@ pub fn update_card_panel(
         opacity: 1.0,
         scale: 1.0,
         origin: (0.0, 0.0),
+    }
+}
+
+/// Tamaño fijo de la tarjeta, como en la maqueta.
+pub fn update_card_size() -> Size {
+    Size {
+        width: measures::PANEL_WIDTH,
+        height: measures::PANEL_HEIGHT,
     }
 }
 
@@ -74,14 +79,19 @@ fn badge_panel(theme: &Theme, badge: Rect) -> Panel {
     }
 }
 
-/// Fondo suave del botón "Ver".
-fn button_panel(theme: &Theme, button: Rect) -> Panel {
+/// Fondo gris muy suave de cada botón, con resaltado al pasar el cursor.
+fn button_panel(theme: &Theme, button: Rect, is_hovered: bool) -> Panel {
+    let tint = if is_hovered {
+        theme.updates.muted_hover
+    } else {
+        theme.updates.muted
+    };
     Panel {
         bounds: button,
         corner_radius: capped(button, measures::BUTTON_RADIUS),
         border_width: 0.0,
-        tint: theme.tray.hover,
-        border: theme.tray.hover,
+        tint,
+        border: tint,
     }
 }
 

@@ -1,8 +1,8 @@
 //! Tarjeta de actualización que cuelga del icono de la barra.
 //!
-//! Un solo cristal con la insignia azul, el título con la versión, el
-//! subtítulo y el botón "Ver". El punto naranja vive en el icono de la
-//! barra, no aquí.
+//! Un solo cristal claro con la insignia azul, el título con la versión,
+//! la descripción en dos líneas y dos botones abajo del mismo ancho:
+//! "Más tarde" y "Instalar" ("Probar" con versión de prueba).
 
 mod hit;
 mod icons;

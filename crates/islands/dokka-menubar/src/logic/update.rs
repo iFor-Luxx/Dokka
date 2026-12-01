@@ -1,11 +1,13 @@
 //! Aviso de actualización en la barra superior.
 //!
 //! Un icono con punto naranja a la izquierda de la fila y, una sola vez por
-//! aviso, una tarjeta "Dokka X disponible" con botón "Ver" bajo ese icono.
+//! aviso, una tarjeta estilo notificación de macOS bajo ese icono con dos
+//! botones: "Más tarde" e "Instalar" ("Probar" con versión de prueba).
 //! El icono no es ordenable ni sale en Preferencias: no toca `MenubarItem`
-//! ni `is_shown`. Pulsar el icono o "Ver" no abre nada aquí: deja un pedido
-//! que el shell recoge una vez con `take_update_request` y abre la ventana
-//! blanca por su camino.
+//! ni `is_shown`. La tarjeta se queda hasta elegir: sin cierre solo; el clic
+//! fuera o Esc equivalen a "Más tarde". "Más tarde" se resuelve dentro;
+//! el icono deja `Open` y el botón de instalar deja `Install`, que el shell
+//! recoge una vez con `take_update_request`.
 
 use dokka_components::update_card::{UpdateCardHit, UpdateCardProps, update_card_hit};
 use dokka_model::UpdateNotice;
@@ -14,6 +16,15 @@ use dokka_theme::{menubar as bar_measures, update_card as measures};
 
 use super::click::MenubarClick;
 use crate::Menubar;
+
+/// Pedido de la tarjeta o del icono: abrir la ventana o instalar.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UpdateRequest {
+    /// Abrir la ventana blanca con lo ya conocido.
+    Open,
+    /// Descargar e instalar, abriendo la ventana para ver el avance.
+    Install,
+}
 
 impl Menubar {
     /// Guarda el aviso pendiente (`None` lo quita con su tarjeta y su pedido).
@@ -25,13 +36,13 @@ impl Menubar {
         self.update_notice = notice;
         self.update_panel = None;
         self.update_seen = false;
-        self.update_ticks = 0;
+        self.update_button = None;
         self.update_hovered = false;
-        self.update_requested = false;
+        self.update_requested = None;
     }
 
     /// Muestra una sola vez la tarjeta bajo el icono, con el mismo cristal
-    /// que los demás paneles. Cierra el menú, el calendario y la fila.
+    /// claro que los demás paneles. Cierra el menú, el calendario y la fila.
     /// Con la tarjeta ya vista para este aviso no hace nada.
     pub fn show_update_card(&mut self, bar_width: f32) {
         if self.update_notice.is_none() || self.update_seen {
@@ -49,32 +60,29 @@ impl Menubar {
         self.close_tray();
         self.update_panel = Some(super::tray::tray_place(anchor, size, bar_width));
         self.update_seen = true;
-        self.update_ticks = 0;
+        self.update_button = None;
     }
 
-    /// Un `Tick` (1 s) con la tarjeta abierta: la cierra sola a los segundos
-    /// del tema. La cuenta no entra en la huella para no repintar cada segundo.
-    /// El shell lo llama una vez por segundo, junto a `tick_search_cursor`.
-    pub fn tick_update_card(&mut self) {
-        if self.update_panel.is_none() {
+    /// Permite mostrar de nuevo la tarjeta con el mismo aviso (tras
+    /// "Más tarde", para el aviso de pasadas 24 horas).
+    pub fn rearm_update_card(&mut self) {
+        if self.update_notice.is_none() {
             return;
         }
-        self.update_ticks = self.update_ticks.saturating_add(1);
-        if self.update_ticks >= measures::AUTO_CLOSE_SECONDS {
-            self.update_panel = None;
-        }
+        self.update_seen = false;
+        self.update_button = None;
     }
 
-    /// `true` una sola vez tras pulsar el icono o "Ver": el shell abre
-    /// entonces la ventana blanca por su camino.
-    pub fn take_update_request(&mut self) -> bool {
-        std::mem::take(&mut self.update_requested)
+    /// Pedido único del icono o de la tarjeta, si lo hay.
+    pub fn take_update_request(&mut self) -> Option<UpdateRequest> {
+        self.update_requested.take()
     }
 
-    /// Cierra la tarjeta sin tocar el aviso (para el Esc y el clic fuera por
-    /// el camino normal). El icono sigue hasta actualizar.
+    /// Cierra la tarjeta sin tocar el aviso (para el Esc y el clic fuera,
+    /// que equivalen a "Más tarde"). El icono sigue hasta actualizar.
     pub fn close_update_card(&mut self) {
         self.update_panel = None;
+        self.update_button = None;
         self.update_hovered = false;
     }
 
@@ -157,13 +165,14 @@ impl Menubar {
         contains(area, x, y)
     }
 
-    /// Clic en el icono o en la tarjeta. El icono y "Ver" dejan el pedido;
-    /// dentro de la tarjeta se queda abierta; fuera se cierra y sigue el
-    /// camino normal (abrir otro panel). Sin aviso no hace nada.
+    /// Clic en el icono o en la tarjeta. El icono deja `Open`; "Instalar" o
+    /// "Probar" dejan `Install`; "Más tarde" cierra dentro sin pedido; dentro
+    /// de la tarjeta fuera de los botones no hace nada; fuera cierra como
+    /// "Más tarde" y sigue el camino normal. Sin aviso no hace nada.
     pub(crate) fn update_click(&mut self, x: f32, y: f32, bar_width: f32) -> Option<MenubarClick> {
         self.update_notice.as_ref()?;
         if self.update_hit(bar_width, x, y) {
-            self.request_update();
+            self.request_open();
             self.menu = None;
             self.icon_hovered = false;
             self.calendar = None;
@@ -174,14 +183,18 @@ impl Menubar {
         }
         let panel = self.update_panel?;
         match update_card_hit(panel, x, y) {
-            Some(UpdateCardHit::View) => {
-                self.request_update();
+            Some(UpdateCardHit::Install) => {
+                self.request_install();
                 self.menu = None;
                 self.icon_hovered = false;
                 self.calendar = None;
                 self.nav_hovered = None;
                 self.clock_hovered = false;
                 self.close_tray();
+                Some(MenubarClick::Dismissed)
+            }
+            Some(UpdateCardHit::Later) => {
+                self.close_update_card();
                 Some(MenubarClick::Dismissed)
             }
             Some(UpdateCardHit::Inside) => Some(MenubarClick::TrayKept),
@@ -192,10 +205,32 @@ impl Menubar {
         }
     }
 
-    /// Deja el pedido y cierra la tarjeta; el icono sigue hasta actualizar.
-    fn request_update(&mut self) {
-        self.update_requested = true;
+    /// Recuerda el botón bajo el cursor, si la tarjeta está abierta.
+    pub(crate) fn update_button_hover(&mut self, x: f32, y: f32) {
+        let Some(panel) = self.update_panel else {
+            self.update_button = None;
+            return;
+        };
+        self.update_button = match update_card_hit(panel, x, y) {
+            Some(UpdateCardHit::Later) => Some(UpdateCardHit::Later),
+            Some(UpdateCardHit::Install) => Some(UpdateCardHit::Install),
+            _ => None,
+        };
+    }
+
+    /// Deja `Open` y cierra la tarjeta; el icono sigue hasta actualizar.
+    fn request_open(&mut self) {
+        self.update_requested = Some(UpdateRequest::Open);
         self.update_panel = None;
+        self.update_button = None;
+        self.update_hovered = false;
+    }
+
+    /// Deja `Install` y cierra la tarjeta; el icono sigue hasta actualizar.
+    fn request_install(&mut self) {
+        self.update_requested = Some(UpdateRequest::Install);
+        self.update_panel = None;
+        self.update_button = None;
         self.update_hovered = false;
     }
 }

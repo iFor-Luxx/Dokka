@@ -87,6 +87,7 @@ impl Menubar {
         self.clock_hovered = hit(x, y, &self.clock_hit(bar_width));
         self.tray_hovered = self.tray_kind_at(bar_width, x, y);
         self.update_hovered = self.update_hit(bar_width, x, y);
+        self.update_button_hover(x, y);
         None
     }
 
