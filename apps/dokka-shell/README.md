@@ -70,7 +70,8 @@ guarda `SystemAppActions` y `SystemRecycleBin` en la sesión. Un error de una ac
 sin cerrar Dokka. Es dueño de si la barra está
 oculta y del modo manual/automático (lo guarda en disco; en automático la oculta ya y en cada
 arranque, con `resize`) y siempre la devuelve al salir, al reiniciar y al terminar `run`,
-incluso con error. Lo ajustado en Preferencias se guarda con `PreferencesFile`
+incluso con error; ocultar libera además su sitio con el ocultar automático y lo devuelve
+al mostrar, con marcador en disco solo si lo puso Dokka. Lo ajustado en Preferencias se guarda con `PreferencesFile`
 (`PreferencesStore`) y se aplica en el acto (`apply_preferences.rs`: sesión, dock,
 previas y barra, con `resize`; `set_taskbar_auto` guarda el modo y oculta o muestra
 la barra de Windows ya reutilizando `taskbar_mode.rs`; `load_preferences` lo recupera
@@ -88,7 +89,7 @@ el margen habitual.
 
 **No hace:** no contiene lógica. Se cierra con Ctrl+C.
 
-Mientras la barra de Windows deba estar oculta, se vuelve a ocultar en cada aviso y cada segundo.
+Mientras la barra de Windows deba estar oculta, se vuelve a ocultar en cada aviso y cada segundo, y se reactiva su ocultar automático si se perdió sin escribir en disco.
 
 Traer una ventana al frente pasa siempre por `window_activation.rs`.
 

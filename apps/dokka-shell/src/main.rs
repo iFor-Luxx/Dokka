@@ -47,18 +47,17 @@ use dokka_theme::typography;
 
 use dokka_win_apps::explorer_app;
 use dokka_win_composition::{SceneRenderer, WindowHandles};
-use dokka_win_control::set_taskbar_visible;
 use dokka_win_surface::{Surface, SurfaceOptions};
 use dokka_win_tracking::{ChangeWatcher, WINDOWS_CHANGED_MESSAGE};
 
 use crate::dock_session::DockSession;
 use crate::handle_event::handle_event;
 use crate::pinned_apps::load_pinned;
-use crate::taskbar_mode::load_taskbar_mode;
+use crate::taskbar_mode::{hide_taskbar_window, load_taskbar_mode, show_taskbar_window};
 
 fn main() -> Result<(), Box<dyn Error>> {
-    // Recupera la barra si un cierre anterior la dejó oculta.
-    set_taskbar_visible(true);
+    // Recupera la barra si un cierre anterior la dejó oculta (con su sitio).
+    show_taskbar_window();
     // El recorrido va antes de crear nada: así Dokka no sale en su fondo y al
     // cerrarlo arranca con su entrada y lo elegido.
     crate::onboarding::run_onboarding_if_needed();
@@ -115,8 +114,8 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     load_pinned(&mut session, explorer);
     if load_taskbar_mode(&mut session) {
-        // En automático la barra ya empieza oculta.
-        set_taskbar_visible(false);
+        // En automático la barra ya empieza oculta (con su sitio liberado).
+        hide_taskbar_window();
     }
     crate::apply_preferences::load_preferences(&mut session);
     crate::updates::setup_updates(&mut session);
@@ -146,9 +145,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     // La barra siempre vuelve, también si `run` terminó con error.
     // La ventana de actualización comparte clase e hilo: el WM_QUIT del
     // instalador llega igual a la cola del hilo y Dokka sale por aquí.
+    // Salir desde el menú cierra la ventana y también sale por aquí.
     surface.menubar_hide();
     surface.update_hide();
-    set_taskbar_visible(true);
+    show_taskbar_window();
     result?;
     Ok(())
 }

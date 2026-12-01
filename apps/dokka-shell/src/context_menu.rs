@@ -5,13 +5,15 @@ use std::error::Error;
 use dokka_contracts::AppLauncher;
 use dokka_dock::MenuAction;
 use dokka_win_apps::system_place;
-use dokka_win_control::{set_taskbar_visible, show_desktop};
+use dokka_win_control::show_desktop;
 use dokka_win_surface::Surface;
 
 use crate::dock_session::DockSession;
 use crate::pinned_apps::toggle_pin;
 use crate::settings::open_or_focus_settings;
-use crate::taskbar_mode::{hide_taskbar_now, persist_taskbar_mode, show_taskbar_now};
+use crate::taskbar_mode::{
+    hide_taskbar_now, persist_taskbar_mode, show_taskbar_now, show_taskbar_window,
+};
 
 /// Abre el menú de ese punto. Otro clic derecho lo mueve al nuevo sitio.
 pub(crate) fn open_context_menu(
@@ -147,8 +149,8 @@ fn restart(surface: &Surface) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-/// Cierra Dokka devolviendo antes la barra de tareas.
+/// Cierra Dokka devolviendo antes la barra de tareas (con su sitio).
 fn quit(surface: &Surface) {
-    set_taskbar_visible(true);
+    show_taskbar_window();
     surface.close();
 }

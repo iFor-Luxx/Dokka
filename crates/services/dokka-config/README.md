@@ -31,5 +31,8 @@ de la que se avisó con la hora en que se mostró (`UpdateNoticeMarker`):
 `is_due(version, ahora)` dice si toca avisar (otra versión, nunca avisada o
 pasadas 24 h) y `remember(version, ahora)` lo guarda; un archivo ilegible o
 con el formato viejo cuenta como pendiente. No toca el recorrido inicial.
+Marca en `%APPDATA%\Dokka\taskbar_autohide.txt` si Dokka activó el ocultar
+automático de la barra y debe quitarlo (`TaskbarAutohideMarker`): solo existe
+mientras lo puso Dokka; si el usuario ya lo tenía no se marca nada.
 
 **No hace:** no decide qué se fija.
