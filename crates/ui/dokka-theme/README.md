@@ -81,7 +81,7 @@
    y tope `DISMISS_TOTAL_SECONDS`) y sombra suave bajo cada pieza
   (desenfoque 10 y caída 2, que caben en el aire exterior de 12; más la
   burbuja de editar (hueco de 12, 168 × 28 con texto en 12) y el botón "−"
-  (22 con línea de 10 × 2 en la esquina de cada pieza) y el arrastre (pieza crecida un 8% con sombra marcada de 24/8 y hueco punteado con puntos de 4 a paso 10)); `menubar.rs` para la barra superior (franja de 30, icono a 20, hueco del
+  (22 con línea de 10 × 2 en la esquina de cada pieza) y el arrastre (pieza crecida un 8% con sombra marcada de 24/8 y hueco punteado con puntos de 4 a paso 10, que empieza tras mover 4 lógicas desde lo pulsado: `DRAG_THRESHOLD`)); `menubar.rs` para la barra superior (franja de 30, icono a 20, hueco del
   reloj, menú colgando con su separación y ventana de 560 para que quepa el
   centro con brillo y burbuja (524) además del calendario de 6 semanas;
   la reserva de la franja no cambia); `tooltip.rs` para la

@@ -33,7 +33,10 @@ el calendario o la fila están abiertos, el desfase de mes,
 los resaltados y los datos de cada panel (volumen, brillo DDC, red, idiomas, segundo plano con iconos
 por identidad, canción y
 carátula, texto y resultados de búsqueda); decide el clic, el botón abajo y el arrastre
-del deslizador y devuelve `MenubarAction`. El centro se cierra solo tras 6 s
+del deslizador y devuelve `MenubarAction`. En modo editar el botón abajo arma
+además la espera del arrastre de piezas (`control_pending`) y el movimiento la
+convierte en vuelo (`control_drag`, en la huella para repintar); la suelta
+coloca con `ControlsChanged` y el Esc cancela por el cierre normal. El centro se cierra solo tras 6 s
 sin uso con el cursor fuera de su panel y sin clics, arrastres ni teclas
 (`logic/control_idle.rs`: cuenta un `Tick` de 1 s; con el cursor encima o
 arrastrando no se cierra y cualquier uso reinicia; el shell lo cierra por el
@@ -88,11 +91,13 @@ Cada panel usa su pieza de `dokka-components` (una carpeta por panel con
 | `battery.rs` | `open_battery`, `set_batteries` (cierra si se vacía como la música, recoloca si cambia con el panel abierto), icono del equipo o del de menos batería con `IconAndPercent` ("NN %" con su ancho) y panel con `battery_panel`/`battery_panel_size` sin acciones |
 | `search.rs` | `open_search` (separado de la barra, centrado a lo ancho), texto, flechas, Enter y resaltado; `set_search_results` recoloca al cambiar las filas |
 | `control_center.rs` | `open_control_center` con los datos combinados (incluida la carátula, el arreglo de `shown` y el brillo en sus props, con `set_brightness` que recoloca el alto y `set_shown` que lo recoloca si cambia el arreglo); los deslizadores delegan en volumen y brillo (`VolumeSetLevel` / `BrightnessSetLevel` en vivo, con recuerdo de cuál se arrastra), los botones en sus variantes (vista de tareas, proyectar, calculadora, recorte, reloj y tareas son variantes nuevas) y la tarjeta de red abre el panel de red |
-| `control_idle.rs` | cierre solo del centro tras 6 s (`IDLE_CLOSE_SECONDS` del tema) con el cursor fuera y sin clics, arrastres ni teclas: cuenta un `Tick` de 1 s, decide en `control_should_auto_close` (el modo editar queda excluido ahí) y el shell cierra por el camino normal |
+| `control_idle.rs` | cierre solo del centro tras 6 s (`IDLE_CLOSE_SECONDS` del tema) con el cursor fuera y sin clics, arrastres ni teclas: cuenta un `Tick` de 1 s, decide en `control_should_auto_close` (el modo editar y el vuelo quedan excluidos ahí) y el shell cierra por el camino normal |
 | `control_center.rs` | `open_control_center` con los datos combinados (incluida la carátula, el arreglo de `shown` y el brillo en sus props, con `set_brightness` que recoloca el alto y `set_shown` que lo recoloca si cambia el arreglo); los deslizadores delegan en volumen y brillo (`VolumeSetLevel` / `BrightnessSetLevel` en vivo, con recuerdo de cuál se arrastra), los botones en sus variantes (vista de tareas, proyectar, calculadora, recorte, reloj y tareas son variantes nuevas) y la tarjeta de red abre el panel de red; la burbuja y los "−" pasan `editing` a tamaño, panel y golpe; el centro aporta `preview_panels`/`preview_size` para dibujar la galería igual |
 | `control_dismiss.rs` | salida del centro en bloque (destino y tiempo hasta el cierre real, clics ignorados, cancelación al reabrir o cambiar de panel, galería al instante; la anima Composition) |
 | `control_center_edit.rs` | modo editar (`control_editing`, `enter_control_edit`, `hide_control` que oculta al momento y reacomoda; al entrar resetea la galería) |
 | `control_gallery.rs` | galería del modo editar (`is_gallery_open`, `gallery_rect` centrada sin tapar el centro, `gallery_overlay` en el `submenu` sobre el centro, `gallery_click` con categoría/control/aceptar, `gallery_typed`/`gallery_erased` con el teclado de la barra, `gallery_scroll` con la rueda y `tick_gallery_cursor`; el control quitado se añade con `show_at_end`) |
+| `control_drag.rs` | arrastre del panel en modo editar (pulsar una pieza arma la espera, mover más de `DRAG_THRESHOLD` empieza el vuelo en `control_drag`, soltar sobre el panel reordena con `drop_target` y avisa `ControlsChanged`, fuera o Esc cancela) |
+| `control_drag_gallery.rs` | origen del arrastre desde la galería (`gallery_press_item` con `gallery_control_at`: solo lo quitado arma espera; al soltar sobre el panel entra en ese sitio) |
 | `background.rs` | `open_background`, `set_background_apps` (recoloca el alto si está abierto), clic izquierdo `TrayActivate`, clic derecho `TrayMenu` y hover |
 | `update.rs` | aviso de actualización: `set_update_notice` (guarda el aviso o lo quita con su tarjeta y su pedido; un aviso nuevo rearma la tarjeta única), `show_update_card` (una sola vez, bajo el icono, cerrando lo demás), `rearm_update_card` (permite mostrarla de nuevo con el mismo aviso), `take_update_request` (`Option<UpdateRequest>`: `Open` tras el icono, `Install` tras "Instalar"/"Probar"; "Más tarde" se resuelve dentro), `close_update_card` (para el Esc y el clic fuera, que equivalen a "Más tarde") e `is_update_open` |
 | `open.rs` | cajas de la franja y `open_tray`, que reparte a cada `open_<panel>` |

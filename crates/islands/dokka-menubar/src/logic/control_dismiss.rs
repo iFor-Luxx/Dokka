@@ -52,6 +52,10 @@ impl Menubar {
         if self.control_dismiss.is_some() {
             return true;
         }
+        // Esc o clic fuera a mitad de arrastre: la pieza vuelve a su sitio
+        // (lo quitado no se añade: el acomodo no se tocó). Con galería se
+        // cierra al instante como hoy (por `close_tray`, que también limpia).
+        self.cancel_control_drag();
         if self.is_gallery_open() {
             self.close_tray();
             return false;

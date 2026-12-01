@@ -60,8 +60,9 @@ limitada a entregar ese evento. Pide al dock abrir el menú
 está abierto, el overlay del menú y su submenú tienen prioridad. «Añadir app…» fija la elegida
 en el diálogo; «Preferencias» abre la ventana de configuración (o la trae al frente);
 atiende su foco (semáforos grises sin foco), sus botones abajo y arrastres
-(`MenubarPressed` fija el volumen o el brillo ya, `MenubarMoved` lo sigue, `MenubarClicked`
-al soltar; Esc llega como `MenubarDismissed`), su búsqueda (teclear, Retroceso, Enter,
+(`MenubarPressed` fija el volumen o el brillo ya —o arma el arrastre de piezas
+en modo editar—, `MenubarMoved` lo sigue, `MenubarClicked` al soltar coloca o
+cancela; Esc llega como `MenubarDismissed`), su búsqueda (teclear, Retroceso, Enter,
 flechas y Esc) y su historial atrás/adelante, y solo la repinta si cambió lo dibujado;
 «Reiniciar Dokka» relanza el ejecutable actual. Las acciones de apps e iconos del sistema
 viven en `app_menu_actions.rs` (activar, abrir, administrador, carpeta, cerrar la del frente,

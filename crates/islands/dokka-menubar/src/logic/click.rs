@@ -31,6 +31,13 @@ impl Menubar {
         bar_width: f32,
         screen_height: f32,
     ) -> Option<MenubarAction> {
+        if self.control_drag.is_some() {
+            // Suelta tras arrastrar una pieza: coloca o cancela, nunca es clic.
+            return self.finish_control_drop(x, y, bar_width, screen_height);
+        }
+        // Pulsación sin mover: es un clic normal (en edición el panel no hace
+        // nada; en la galería añade al final como hoy).
+        self.control_pending = None;
         if std::mem::take(&mut self.dragging_slider) {
             return None;
         }
@@ -46,10 +53,25 @@ impl Menubar {
     }
 
     /// Botón abajo: el deslizador fija el nivel ya; lo demás espera al clic.
-    pub fn pressed(&mut self, x: f32, y: f32) -> Option<MenubarAction> {
+    /// En modo editar arma la espera del arrastre (panel o galería) con las
+    /// medidas de sus ventanas; el resto no responde.
+    pub fn pressed(
+        &mut self,
+        x: f32,
+        y: f32,
+        bar_width: f32,
+        screen_height: f32,
+    ) -> Option<MenubarAction> {
         // Un arrastre anterior sin suelta no debe tragarse este clic.
         self.dragging_slider = false;
         self.dragging_brightness = false;
+        if self.control_drag.is_some() {
+            return None;
+        }
+        if self.is_control_editing() {
+            self.arm_control_press(x, y, bar_width, screen_height);
+            return None;
+        }
         match self.tray_kind() {
             Some(super::TrayKind::Volume) if self.tray_contains(x, y) => self.volume_press(x, y),
             Some(super::TrayKind::ControlCenter) if self.tray_contains(x, y) => {
@@ -60,7 +82,13 @@ impl Menubar {
     }
 
     /// Con el botón abajo (también arrastrando): el nivel sigue al cursor.
+    /// En espera o vuelo de una pieza el movimiento la lleva a ella y el
+    /// resto no responde (ni "−" ni resaltados).
     pub fn pointer_moved(&mut self, x: f32, y: f32, bar_width: f32) -> Option<MenubarAction> {
+        if self.is_control_dragging() {
+            self.advance_control_drag(x, y);
+            return None;
+        }
         if self.menu.is_some() {
             self.move_over_menu(x, y, bar_width);
             return None;

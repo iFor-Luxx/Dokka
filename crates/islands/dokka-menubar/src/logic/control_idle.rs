@@ -42,7 +42,7 @@ impl Menubar {
         if self.tray_kind() != Some(TrayKind::ControlCenter) {
             return false;
         }
-        if self.dragging_slider || self.control_cursor_inside {
+        if self.dragging_slider || self.control_drag.is_some() || self.control_cursor_inside {
             self.control_idle_ticks = 0;
             return false;
         }
@@ -56,6 +56,7 @@ impl Menubar {
         self.tray_kind() == Some(TrayKind::ControlCenter)
             && !self.is_control_editing()
             && !self.dragging_slider
+            && self.control_drag.is_none()
             && !self.control_cursor_inside
             && self.control_idle_ticks >= dokka_theme::control_center::IDLE_CLOSE_SECONDS
     }

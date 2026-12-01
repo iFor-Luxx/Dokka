@@ -63,7 +63,8 @@ impl Menubar {
             artwork: self.artwork(),
             brightness: self.brightness,
             arrangement: self.shown.controls,
-            drag: None,
+            // En vuelo el panel se dibuja con hueco y pieza levantada.
+            drag: self.control_drag,
         }
     }
 
