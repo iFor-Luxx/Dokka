@@ -157,6 +157,8 @@ dependencies = [
  "dokka-settings",
  "dokka-state",
  "dokka-theme",
+ "dokka-updater",
+ "dokka-updates",
  "dokka-win-apps",
  "dokka-win-audio-output",
  "dokka-win-battery",
@@ -168,6 +170,7 @@ dependencies = [
  "dokka-win-system",
  "dokka-win-tracking",
  "dokka-win-tray",
+ "dokka-win-update",
  "dokka-win-webview",
 ]
 

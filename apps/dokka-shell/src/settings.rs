@@ -195,6 +195,15 @@ pub(crate) fn click_settings(
         SettingsAction::Uninstall => {
             crate::settings_uninstall::open_uninstaller(session);
         }
+        SettingsAction::CheckForUpdates => {
+            if let Some(updater) = session.updater.as_ref() {
+                use dokka_contracts::Updates as _;
+                updater.check();
+            }
+        }
+        SettingsAction::OpenUpdate => {
+            crate::update_window::open_or_focus_updates(session, surface);
+        }
         SettingsAction::DateTimeAutoTime(enabled) => {
             crate::settings_system::apply_datetime_auto_time(session, enabled);
         }

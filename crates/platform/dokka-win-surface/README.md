@@ -67,6 +67,15 @@ Si el proceso se mata a la fuerza no pasa por `Drop` y la reserva puede quedarse
 hasta que el área se reevalúe; en uso normal nunca se registra dos veces y
 `menubar_show` solo recoloca.
 
+Crea además la ventana blanca de actualización (`update_window.rs`: como
+Preferencias pero sin minimizar; `update_place` la centra una vez, `update_show`
+la trae al frente, `update_hide` la oculta sin destruirla y `update_begin_drag`
+la mueve con el arrastre nativo; `is_fullscreen` dice si una app tapa la barra).
+`run_loop.rs` traduce su ratón a `UpdateMoved`, `UpdateLeft`, `UpdatePressed` y
+`UpdateClicked` (con captura como Preferencias), su rueda a `UpdateWheel`, su Esc
+a `UpdateEscape` y su X a `UpdateDismissed` (el cierre oculta en el procedimiento
+y reenvía el mismo aviso que Preferencias, distinguido por la ventana).
+
 **No hace:** no dibuja ni decide qué hacer con los eventos. Usa solo el monitor principal y no reacciona aún a cambios de resolución o DPI.
 
 Crea además la ventana del instalador propio (`installer_window.rs`: normal y

@@ -49,6 +49,17 @@ pub(crate) fn create_settings_window() -> Result<HWND> {
     )
 }
 
+/// Ventana de actualización: como Preferencias pero sin minimizar.
+/// Solo el semáforo rojo responde; la X, Alt+F4 o la barra la ocultan.
+pub(crate) fn create_update_window() -> Result<HWND> {
+    create_with_style(
+        None,
+        WS_EX_NOREDIRECTIONBITMAP | WS_EX_APPWINDOW,
+        WS_POPUP | WS_SYSMENU,
+        w!("Actualización"),
+    )
+}
+
 /// Ventana grande: a pantalla completa, sin foco y transparente al mouse.
 pub(crate) fn create_preview_window() -> Result<HWND> {
     create_with_style(

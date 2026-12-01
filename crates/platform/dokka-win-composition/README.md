@@ -28,7 +28,8 @@ solo el contenido desde el centro del fondo, sin reconstruir capas. El Launchpad
 árbol visual (`draw_launchpad`) y Preferencias en un cuarto (`draw_settings`): un solo compositor y
 una sola cola sirven a todas las ventanas del hilo. La barra superior usa un quinto árbol
 (`draw_menubar`, con `WindowHandles.menubar` y la misma escala que el dock) y reutiliza
-sus capas igual que los anteriores. Durante su zoom, `blur_stage` captura el contenido con un `CompositionVisualSurface`
+sus capas igual que los anteriores. La ventana blanca de actualización usa un sexto
+(`draw_update` en `scene_update.rs`, con `WindowHandles.update`). Durante su zoom, `blur_stage` captura el contenido con un `CompositionVisualSurface`
 y lo muestra desenfocado con un pincel gaussiano (`blur_effect`, propiedad animable `Blur.BlurAmount`); con desenfoque
 activo el `holder` se oculta y solo se ve la copia (sin doble imagen), y en reposo la
 copia se oculta y no hay efectos activos. Si el efecto no se puede crear, se sigue con zoom y desvanecido. La franja

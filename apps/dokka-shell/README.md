@@ -91,3 +91,13 @@ el margen habitual.
 Mientras la barra de Windows deba estar oculta, se vuelve a ocultar en cada aviso y cada segundo.
 
 Traer una ventana al frente pasa siempre por `window_activation.rs`.
+
+El actualizador (`updates.rs`, `update_window.rs`): arranca `Updater` con la
+versión del paquete (si falla, parte apagada) y la fuente real, o la falsa con
+`--update-demo` solo en depuración; `set_preferences` al arrancar y con cada
+cambio; cada `Tick` reparte el estado si cambió (ventana abierta, Preferencias y
+aviso de la barra, con `Idle`/`Checking` conservado), muestra la tarjeta una vez
+por versión (marcador en disco, salvo demo; nunca con otro panel, Launchpad o
+pantalla completa) y abre la ventana si se pidió; la ventana (centrada con
+sombra, arrastrable, rueda, Esc, repintado por `painted`) ejecuta
+`install`/`cancel`/`retry`/`close` y busca al abrir sin nada conocido.

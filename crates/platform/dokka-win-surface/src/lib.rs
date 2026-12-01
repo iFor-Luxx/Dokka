@@ -27,6 +27,7 @@ mod show_above;
 mod surface;
 mod surface_error;
 mod surface_event;
+mod update_window;
 mod window_procedure;
 mod work_area;
 

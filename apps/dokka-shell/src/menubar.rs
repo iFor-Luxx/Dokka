@@ -135,6 +135,7 @@ pub(crate) fn handle_menubar_event(
             refresh_foreground(session);
             refresh_clock(session);
             refresh_panels(session);
+            session.menubar.tick_update_card();
             // Solo el centro se cierra solo: por el mismo camino que al
             // perder el foco (devuelve el foco igual, sin robarlo).
             if session.menubar.tick_control_idle() {

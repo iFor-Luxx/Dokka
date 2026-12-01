@@ -7,7 +7,7 @@ use dokka_contracts::WindowSource;
 use dokka_dock::{Dock, DockTime};
 use dokka_launchpad::Launchpad;
 use dokka_menubar::Menubar;
-use dokka_model::{AppId, Preferences, WindowId};
+use dokka_model::{AppId, Preferences, UpdateStatus, Version, WindowId};
 use dokka_previews::Previews;
 use dokka_settings::Settings;
 use dokka_state::DockState;
@@ -52,6 +52,22 @@ pub(crate) struct DockSession {
     /// pide cerrar el panel, aunque la lista siga igual.
     pub(crate) foreground: Option<WindowId>,
     pub(crate) launchpad: Launchpad,
+    /// Actualizador en su hilo, si arrancó; `None` con la parte apagada.
+    pub(crate) updater: Option<dokka_updater::Updater>,
+    /// Ventana blanca de actualización, si la parte arrancó.
+    pub(crate) update_window: Option<dokka_updates::UpdateWindow>,
+    /// Último estado ya pasado a la ventana, Preferencias y la barra.
+    pub(crate) update_last: UpdateStatus,
+    /// Versión instalada que enseña la ventana, si se conoce.
+    pub(crate) update_current: Option<Version>,
+    /// `true` mientras la ventana blanca está visible.
+    pub(crate) update_open: bool,
+    /// `true` entre el botón abajo y el clic sobre la actualización.
+    pub(crate) update_pressed: bool,
+    /// Última escena de actualización ya dibujada, para no repintar igual.
+    pub(crate) update_painted: Option<dokka_updates::PaintedUpdate>,
+    /// `true` con `--update-demo` en depuración: fuente falsa sin marcador.
+    pub(crate) update_demo: bool,
     pub(crate) settings: Settings,
     /// Valores vigentes de Preferencias.
     pub(crate) preferences: Preferences,
@@ -106,6 +122,14 @@ impl DockSession {
             previews: Previews::new(Arc::clone(&theme)),
             foreground: None,
             launchpad: Launchpad::new(),
+            updater: None,
+            update_window: None,
+            update_last: UpdateStatus::default(),
+            update_current: None,
+            update_open: false,
+            update_pressed: false,
+            update_painted: None,
+            update_demo: false,
             settings: Settings::new(),
             preferences: Preferences::default(),
             settings_pressed: false,
