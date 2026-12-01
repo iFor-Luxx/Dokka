@@ -24,6 +24,10 @@ impl Menubar {
         if let Some(menu) = self.menu.as_mut() {
             menu.highlighted = None;
         }
+        // Gancho del menú de pieza (agente G): sin resaltado al salir.
+        if let Some(menu) = self.control_menu.as_mut() {
+            menu.highlighted = None;
+        }
     }
 
     pub(super) fn move_over_menu(&mut self, x: f32, y: f32, bar_width: f32) {

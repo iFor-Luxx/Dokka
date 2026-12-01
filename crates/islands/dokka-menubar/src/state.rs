@@ -26,7 +26,7 @@ use dokka_model::{
 use dokka_scene::{Bitmap, Drawing, Rect};
 use dokka_theme::Theme;
 
-use super::logic::{OpenCalendar, OpenMenu, TrayKind};
+use super::logic::{OpenCalendar, OpenControlMenu, OpenMenu, TrayKind};
 
 /// Lo que la barra recuerda entre eventos: nombre, hora, idioma, menú,
 /// calendario, fila derecha con sus datos y resaltados.
@@ -100,6 +100,10 @@ pub struct Menubar {
     /// para el cierre real. Mientras existe el panel sigue abierto y la
     /// plataforma lo anima sin repintar.
     pub(crate) control_dismiss: Option<super::logic::ClosingCenter>,
+    /// Menú de clic derecho sobre una pieza del centro, si está abierto.
+    /// Modal ligero: mientras está abierto el resto del panel no responde
+    /// y el cierre solo por inactividad no actúa.
+    pub(crate) control_menu: Option<OpenControlMenu>,
     /// Aviso de actualización pendiente, si hay alguno. Su icono no es
     /// ordenable ni sale en Preferencias: va a la izquierda de la fila.
     pub(crate) update_notice: Option<UpdateNotice>,
@@ -211,6 +215,7 @@ impl Menubar {
             gallery_cursor: false,
             shown: MenubarPreferences::default(),
             control_dismiss: None,
+            control_menu: None,
             update_notice: None,
             update_panel: None,
             update_seen: false,
@@ -284,6 +289,8 @@ impl Menubar {
     pub fn close_tray(&mut self) {
         self.tray = None;
         self.control_dismiss = None;
+        // El menú muere con el panel: nunca queda colgando sin piezas.
+        self.control_menu = None;
         self.tray_hovered = None;
         self.volume_hovered = None;
         self.network_hovered = None;

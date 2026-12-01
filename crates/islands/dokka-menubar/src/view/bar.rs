@@ -132,6 +132,16 @@ impl Menubar {
                     margin,
                 ));
             }
+            // El menú de pieza puede asomar fuera del centro: su zona recibe
+            // el ratón aunque desborde el panel.
+            if let Some(panel) = self.control_menu_panel() {
+                areas.push(Rect {
+                    x: panel.x,
+                    y: measures::HEIGHT,
+                    width: panel.width,
+                    height: panel.y - measures::HEIGHT + panel.height,
+                });
+            }
         } else if let Some(bounds) = self.update_bounds() {
             areas.push(Rect {
                 x: bounds.x,

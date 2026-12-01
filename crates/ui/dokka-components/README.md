@@ -51,7 +51,8 @@ arrastre con `ControlDrag` en las props, `drop_target` ante qué pieza cae y esc
 y textos de cápsula en 12/11 recortados a 12 con "…", Pantalla si hay,
 Sonido y cuatro círculos; fondo invisible sin cristal y piezas en cristal
 translúcido con sombra suave bajo cada pieza, por zonas: `capsules`, `music`, `circles`, `slider`, `brightness`; el Sonido
-y la Pantalla usan el componente `slider`, no dibujan el suyo) y buscador Spotlight
+y la Pantalla usan el componente `slider`, no dibujan el suyo; `control_item_at`
+(`piece_at.rs`) dice qué pieza visible hay bajo un punto con la misma rejilla del reparto, para el menú de clic derecho) y buscador Spotlight
 de Tahoe (`search_panel`: cápsula grande con lupa y texto más tarjeta de
 resultados con icono, hasta siete nombres, resaltado redondeado concéntrico,
 sombra suave bajo ambas piezas, "Sin resultados" y `filter_search_order` con tildes ignoradas) y segundo plano

@@ -4,6 +4,7 @@ pub mod background;
 pub mod battery_panel;
 pub mod control_center;
 pub mod control_gallery;
+pub mod control_menu;
 pub mod dock;
 pub mod entrance;
 pub mod gradual_blur;

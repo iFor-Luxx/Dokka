@@ -34,7 +34,10 @@ recortado, hasta diez filas según la ventana, "Sin apps en segundo plano" si no
 capas constantes y golpe por fila) lo rellena `menubar_background.rs` cada `Tick` con la
 revisión del `TrayHost` (`apply_background_apps` al arrancar según Preferencias, error
 una vez y parte apagada; `TrayActivate`/`TrayMenu` cierran con `menubar_menu_dismissed`
-para no devolver el foco; clic derecho con `MenubarRightClicked`).
+para no devolver el foco; clic derecho con `MenubarRightClicked`: en una app en
+segundo plano abre su menú y en una pieza del centro abre su menú de tamaños
+(`control_right_clicked`), y `dismiss_menubar` cierra primero ese menú con Esc
+o al perder el foco sin cerrar el panel).
 Volumen cada `Tick` y salidas al abrir el panel y tras elegir (`ChooseOutput`
 las cambia, las relee con el volumen y deja el panel abierto; un error se
 avisa una vez y la sección desaparece); brillo DDC sin esperar (`SystemBrightness`

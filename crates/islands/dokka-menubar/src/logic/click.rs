@@ -65,6 +65,12 @@ impl Menubar {
             self.move_over_menu(x, y, bar_width);
             return None;
         }
+        // Gancho del menú de pieza (agente G): con el menú abierto solo se
+        // mueve su resaltado; el resto del panel no responde.
+        if self.control_menu.is_some() {
+            self.move_over_control_menu(x, y, bar_width);
+            return None;
+        }
         if self.calendar.is_some() {
             self.move_over_calendar(x, y, bar_width);
             return None;
@@ -220,6 +226,11 @@ impl Menubar {
         bar_width: f32,
         screen_height: f32,
     ) -> MenubarClick {
+        // Gancho del menú de pieza (agente G): con el menú abierto va primero
+        // (modal ligero); fuera del menú cierra y el panel sigue.
+        if self.is_control_menu_open() {
+            return self.click_over_control_menu(x, y);
+        }
         if let Some(click) = self.gallery_press(x, y, bar_width, screen_height) {
             return click;
         }

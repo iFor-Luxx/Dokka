@@ -78,20 +78,23 @@ impl Menubar {
         });
         // Sin fundido por fotograma: la salida por piezas la anima
         // Composition con la orden de `dismiss_order`, una sola vez.
-        control_center_panel(
+        let mut overlay = control_center_panel(
             &self.theme,
             &self.control_icons,
             bounds,
             &props,
             self.control_editing,
-        )
+        );
+        // El menú de pieza va fundido encima (la escena no tiene una capa más).
+        self.control_menu_overlay_into(&mut overlay);
+        overlay
     }
 
     /// Botón abajo en un deslizador: fija el nivel ya, como en volumen.
     /// Recuerda cuál se arrastra para que el movimiento siga al mismo.
-    /// Al editar no hay arrastre: las piezas no hacen su acción.
+    /// Al editar, con el menú de pieza o cerrándose no hay arrastre.
     pub(crate) fn control_press(&mut self, x: f32, y: f32) -> Option<MenubarAction> {
-        if self.control_editing || self.is_control_closing() {
+        if self.control_editing || self.control_menu.is_some() || self.is_control_closing() {
             return None;
         }
         let bounds = self.tray_bounds()?;
