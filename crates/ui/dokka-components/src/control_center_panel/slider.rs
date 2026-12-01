@@ -1,7 +1,8 @@
-//! Tarjeta ancha de Sonido donde la ponga la rejilla: título arriba a la
-//! izquierda, pista fina del componente `slider` con relleno blanco y
-//! tirador en cápsula en la parte baja e icono pequeño a cada extremo (el
-//! derecho silencia), alineados con la barra. Oculta no se dibuja.
+//! Tarjeta de Sonido donde la ponga la rejilla: título arriba a la
+//! izquierda y pista fina del componente `slider` en la parte baja, con
+//! icono pequeño a la izquierda y, si cabe, el silencio a la derecha,
+//! alineados con la barra. En 2x1 la pista es más corta y sin icono derecho.
+//! Oculta no se dibuja.
 
 use dokka_model::ControlItem;
 use dokka_theme::{Theme, control_center as measures, tray_glass as glass};
@@ -10,10 +11,12 @@ use super::ControlCenterProps;
 use super::icons::ControlCenterIcons;
 use super::layout::{ControlLayout, slider_area, sound_left_icon, sound_mute_icon};
 use super::paint::{Pieces, picture, tile, title};
+use super::sizes::slider_shows_end_icon;
 use crate::slider::{SliderColors, SliderProps, slider_panels, slider_track_bounds};
 
 /// Suma el Sonido si se ve: cristal, pista con relleno y tirador, título y
-/// los dos iconos. Sin silencio el relleno es blanco; con él, atenuado.
+/// el icono izquierdo más el derecho si cabe. Sin silencio el relleno es
+/// blanco; con él, atenuado.
 pub(crate) fn add_slider(
     pieces: &mut Pieces,
     theme: &Theme,
@@ -47,10 +50,12 @@ pub(crate) fn add_slider(
         sound_left_icon(card),
         measures::END_ICON_SIDE,
     ));
-    pieces.icons.push(picture(
-        theme,
-        icons.volume(props.volume.is_muted),
-        sound_mute_icon(card),
-        measures::END_ICON_SIDE,
-    ));
+    if slider_shows_end_icon(card) {
+        pieces.icons.push(picture(
+            theme,
+            icons.volume(props.volume.is_muted),
+            sound_mute_icon(card),
+            measures::END_ICON_SIDE,
+        ));
+    }
 }

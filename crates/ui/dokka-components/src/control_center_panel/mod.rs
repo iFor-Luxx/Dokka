@@ -18,6 +18,7 @@ mod music;
 mod paint;
 mod preview;
 mod props;
+mod sizes;
 mod slider;
 mod view;
 

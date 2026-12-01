@@ -70,7 +70,11 @@
   la rejilla del Centro de control (celda de 66, hueco de 12,
   cápsula doble de 144 × 66 con círculo de 42 y textos en 12/11 recortados
   a 12 con "…" (la música sigue en 16), música de 144 × 144,
-  Sonido de 300 × 68 y Pantalla igual; el alto lo calcula el reparto según
+  Sonido de 300 × 68 y Pantalla igual; cada pieza se dibuja según su
+  rectángulo real (en 1x1 solo el círculo con su icono, en 2x1 textos al
+  lado sin botones ni icono derecho si no caben, en Large carátula de 72
+  con textos en medio y botones a la derecha; umbral de textos de 100 y
+  pista mínima de 96 para el icono derecho); el alto lo calcula el reparto según
   los visibles, la inactividad antes de cerrar solo el centro
   (`IDLE_CLOSE_SECONDS` = 6 s, salida en bloque con `DISMISS_STAGGER_SECONDS`,
    `DISMISS_PIECE_SECONDS`, `DISMISS_END_SCALE` y tope `DISMISS_TOTAL_SECONDS`)

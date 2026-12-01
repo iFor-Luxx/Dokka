@@ -47,7 +47,7 @@ burbuja de cristal "Editar controles" centrada bajo la rejilla (solo sin
 editar) y modo editar con botón "−" redondo (rectángulo plano, no texto) en
 la esquina superior izquierda de cada pieza visible, sin acción en el resto:
 el alto suma rejilla más hueco y burbuja y cabe en la ventana de 560): Red con dos círculos blancos,
-música de dos por dos con textos recortados a 16, Preferencias con dos círculos
+cada pieza se dibuja según su rectángulo real (en 1x1 solo el círculo con su icono centrado, el Reloj en 2x1 añade su etiqueta al lado, la música en 2x1 lleva carátula con título y artista sin botones y en 4x2 carátula mayor con textos en medio y botones a la derecha, Pantalla y Sonido en 2x1 llevan pista más corta sin icono derecho si no cabe); música mediana de dos por dos con textos recortados a 16, Preferencias con dos círculos
 y textos de cápsula en 12/11 recortados a 12 con "…", Pantalla si hay,
 Sonido y cuatro círculos; fondo invisible sin cristal y piezas en cristal
 translúcido con sombra suave bajo cada pieza, por zonas: `capsules`, `music`, `circles`, `slider`, `brightness`; el Sonido

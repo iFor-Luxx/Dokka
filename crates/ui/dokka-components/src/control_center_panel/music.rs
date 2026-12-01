@@ -1,8 +1,9 @@
-//! Tarjeta de música de dos por dos donde la ponga la rejilla, con carátula,
-//! título, artista y controles grandes de anterior, pausa y siguiente.
-//! La carátula es un icono con píxeles cuando hay foto; sin ella, un
-//! marcador transparente sobre el plano de detrás. Siempre hay icono,
-//! con o sin imagen: la cantidad de elementos no cambia. Oculta no se dibuja.
+//! Tarjeta de música donde la ponga la rejilla, según su tamaño real.
+//!
+//! Small 2x1: carátula con título y artista al lado, sin botones. Medium 2x2:
+//! como hoy (carátula arriba, textos debajo y controles abajo). Large 4x2:
+//! carátula mayor a la izquierda, textos en medio y controles a la derecha.
+//! Siempre hay icono, con o sin foto. Oculta no se dibuja.
 
 use std::sync::Arc;
 
@@ -13,9 +14,11 @@ use dokka_theme::{Theme, control_center as measures, tray_glass as glass};
 use super::ControlCenterProps;
 use super::icons::ControlCenterIcons;
 use super::layout::{ControlLayout, music_art, music_button};
-use super::paint::{Pieces, flat, picture, shorten, subtitle, tile, title};
+use super::paint::{Pieces, flat, picture, shorten, shorten_to, subtitle, subtitle_sized, tile, title, title_sized};
+use super::sizes::{music_has_buttons, music_is_large, music_is_small, music_subtitle_pos, music_title_pos};
 
-/// Suma la música si se ve: cristal, carátula, textos y los tres controles.
+/// Suma la música si se ve: cristal, carátula, textos y, salvo en Small,
+/// los tres controles.
 pub(crate) fn add_music(
     pieces: &mut Pieces,
     theme: &Theme,
@@ -34,18 +37,25 @@ pub(crate) fn add_music(
     pieces
         .icons
         .push(artwork_icon(theme, art, props.artwork.as_ref()));
-    pieces.texts.push(title(
-        theme,
-        card.x + measures::PADDING,
-        card.y + measures::MUSIC_TITLE_TOP,
-        music_title(props),
-    ));
-    pieces.texts.push(subtitle(
-        theme,
-        card.x + measures::PADDING,
-        card.y + measures::MUSIC_SUBTITLE_TOP,
-        music_artist(props),
-    ));
+    if music_is_small(card) || music_is_large(card) {
+        add_side_texts(pieces, theme, card, art, props);
+    } else {
+        pieces.texts.push(title(
+            theme,
+            card.x + measures::PADDING,
+            card.y + measures::MUSIC_TITLE_TOP,
+            music_title(props),
+        ));
+        pieces.texts.push(subtitle(
+            theme,
+            card.x + measures::PADDING,
+            card.y + measures::MUSIC_SUBTITLE_TOP,
+            music_artist(props),
+        ));
+    }
+    if !music_has_buttons(card) {
+        return;
+    }
     pieces.icons.push(picture(
         theme,
         &icons.previous,
@@ -63,6 +73,32 @@ pub(crate) fn add_music(
         &icons.next,
         music_button(card, 2),
         measures::MUSIC_ICON_SIDE,
+    ));
+}
+
+/// Título y artista a la derecha de la carátula, centrados vertical.
+fn add_side_texts(
+    pieces: &mut Pieces,
+    theme: &Theme,
+    card: Rect,
+    art: Rect,
+    props: &ControlCenterProps,
+) {
+    let (title_x, title_y) = music_title_pos(card, art);
+    let (subtitle_x, subtitle_y) = music_subtitle_pos(card, art);
+    pieces.texts.push(title_sized(
+        theme,
+        title_x,
+        title_y,
+        shorten_to(&music_title(props), measures::CAPSULE_TEXT_CHARACTERS),
+        measures::CAPSULE_TITLE_SIZE,
+    ));
+    pieces.texts.push(subtitle_sized(
+        theme,
+        subtitle_x,
+        subtitle_y,
+        shorten_to(&music_artist(props), measures::CAPSULE_TEXT_CHARACTERS),
+        measures::CAPSULE_SUBTITLE_SIZE,
     ));
 }
 

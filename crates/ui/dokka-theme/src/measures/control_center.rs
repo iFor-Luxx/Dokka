@@ -54,6 +54,9 @@ pub const CAPSULE_SUBTITLE_SIZE: f32 = 11.0;
 
 /// Lado de la carátula marcadora dentro de la música.
 pub const MUSIC_ART_SIDE: f32 = 36.0;
+/// Lado de la carátula en tamaño grande (Large 4x2): mayor que la normal y
+/// centrada vertical en la tarjeta de dos filas.
+pub const MUSIC_ART_LARGE_SIDE: f32 = 72.0;
 /// Esquinas de la carátula, menores que su mitad.
 pub const ART_RADIUS: f32 = 10.0;
 /// Título y artista bajo la carátula, desde lo alto de la tarjeta.
@@ -82,6 +85,12 @@ pub const SLIDER_HIT_HALF: f32 = 14.0;
 
 /// Separación entre el círculo y el texto de la misma cápsula.
 pub const ICON_TEXT_GAP: f32 = 8.0;
+/// Ancho mínimo del rectángulo para mostrar los textos junto al círculo
+/// (la cápsula de 2x1 lo supera, el círculo de 1x1 no).
+pub const CAPSULE_TEXT_MIN_WIDTH: f32 = 100.0;
+/// Pista mínima del deslizador con los dos iconos: si no cabe, se omite el
+/// derecho y la barra llega hasta el aire del borde.
+pub const SLIDER_MIN_TRACK_WIDTH: f32 = 96.0;
 /// Lado del glifo Lucide dentro de cada círculo (≈ 22), centrado.
 pub const CIRCLE_ICON_SIDE: f32 = 19.0;
 
