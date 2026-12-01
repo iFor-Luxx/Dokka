@@ -5,7 +5,7 @@
 //! es la misma del componente. Ocultar es inmediato (se reacomoda ya) y el
 //! shell lo guarda; al entrar se abre además la galería en el centro.
 
-use dokka_model::{ControlItem, HiddenControls};
+use dokka_model::{ControlArrangement, ControlItem};
 
 use crate::Menubar;
 
@@ -31,11 +31,11 @@ impl Menubar {
     }
 
     /// Oculta este control al momento, reacomoda y devuelve lo guardable.
-    pub(crate) fn hide_control(&mut self, item: ControlItem) -> HiddenControls {
-        let mut hidden = self.shown.hidden_controls;
-        hidden.insert(item);
-        self.shown.hidden_controls = hidden;
+    pub(crate) fn hide_control(&mut self, item: ControlItem) -> ControlArrangement {
+        let mut arrangement = self.shown.controls;
+        arrangement.hide(item);
+        self.shown.controls = arrangement;
         self.resize_control_center();
-        hidden
+        arrangement
     }
 }

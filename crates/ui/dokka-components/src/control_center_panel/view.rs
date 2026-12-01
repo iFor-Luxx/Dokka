@@ -1,4 +1,4 @@
-use dokka_model::HiddenControls;
+use dokka_model::ControlArrangement;
 use dokka_scene::{Overlay, Panel, Rect, Size};
 use dokka_theme::{Theme, control_center as measures};
 
@@ -13,25 +13,29 @@ use super::music::add_music;
 use super::paint::Pieces;
 use super::slider::add_slider;
 
-/// Tamaño del panel: rejilla repartida según los ocultos, más la burbuja de
+/// Tamaño del panel: rejilla repartida según el arreglo, más la burbuja de
 /// editar bajo ella (solo sin editar); con todo oculto solo queda el aire
 /// exterior más la burbuja.
-pub fn control_center_size(hidden: HiddenControls, brightness: Option<f32>, editing: bool) -> Size {
+pub fn control_center_size(
+    arrangement: &ControlArrangement,
+    brightness: Option<f32>,
+    editing: bool,
+) -> Size {
     let dummy = Rect {
         x: 0.0,
         y: 0.0,
         width: measures::WIDTH,
         height: 0.0,
     };
-    let grid = arrange(dummy, hidden, brightness.is_some()).height();
+    let grid = arrange(dummy, arrangement, brightness.is_some()).height();
     Size {
         width: measures::WIDTH,
         height: total_height(grid, editing),
     }
 }
 
-/// Rejilla Tahoe de cuatro columnas sobre fondo invisible, repartida según
-/// los ocultos: cada zona añade lo suyo si su control se ve. Sin editar se
+/// Rejilla Tahoe de cuatro columnas sobre fondo invisible, repartida según el
+/// arreglo: cada zona añade lo suyo si su control se ve. Sin editar se
 /// suma la burbuja centrada bajo la rejilla; al editar, cada pieza visible
 /// lleva su botón "−" y la burbuja desaparece.
 pub fn control_center_panel(
@@ -41,7 +45,7 @@ pub fn control_center_panel(
     props: &ControlCenterProps,
     editing: bool,
 ) -> Overlay {
-    let layout = arrange(bounds, props.hidden, props.brightness.is_some());
+    let layout = arrange(bounds, &props.arrangement, props.brightness.is_some());
     let mut pieces = Pieces::new();
     add_capsules(&mut pieces, theme, &layout, props, icons);
     add_music(&mut pieces, theme, &layout, props, icons);

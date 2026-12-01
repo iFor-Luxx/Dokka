@@ -1,7 +1,6 @@
 //! Centro de control estilo Tahoe: rejilla de cuatro columnas que reparte
-//! los controles visibles en el orden de fábrica (red, música, círculos,
-//! Preferencias, Pantalla a todo lo ancho si hay brillo DDC, Sonido igual y
-//! cuatro círculos al reacomodarse). Una carpeta por zona (`capsules`,
+//! los controles visibles en el orden elegido al primer hueco libre (con
+//! valores de fábrica cae donde caía). Una carpeta por zona (`capsules`,
 //! `music`, `circles`, `slider`, `brightness`) con ayudas comunes en `paint`,
 //! el reparto en `layout` y la burbuja de editar con sus botones "−" en
 //! `edit`. No conoce ninguna isla ni llama a Windows:

@@ -39,7 +39,8 @@ impl ControlItem {
         Self::TaskManager,
     ];
 
-    /// Nombre guardado en `menubar.hidden_controls`, en minúsculas.
+    /// Nombre guardado en `menubar.hidden_controls` / `control_order` /
+    /// `control_sizes`, en minúsculas.
     pub fn name(self) -> &'static str {
         match self {
             Self::Network => "network",

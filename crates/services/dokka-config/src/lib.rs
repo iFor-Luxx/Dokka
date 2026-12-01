@@ -5,6 +5,7 @@ mod pinned_apps_file;
 mod preferences_dock;
 mod preferences_file;
 mod preferences_general;
+mod preferences_controls;
 mod preferences_menubar;
 mod preferences_updates;
 mod taskbar_autohide_marker;

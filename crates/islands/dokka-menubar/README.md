@@ -17,14 +17,14 @@ bajo la casilla y la tarjeta). `set_shown(MenubarPreferences)` elige qué iconos
 y en qué orden, y qué controles del centro se ocultan: los apagados no se dibujan
 ni reciben clics, los demás se recolocan sin huecos según `order` y si estaba
 abierto su panel se cierra (también si cambia el orden con un panel abierto);
-si el centro está abierto y cambian sus ocultos, su tamaño se recalcula sin
+si el centro está abierto y cambia su arreglo, su tamaño se recalcula sin
 cerrarlo; el filtrado y el orden
 viven en `logic/tray.rs` (`is_shown` y `saved_order`: añadir un `TrayKind`
 nuevo es una línea en cada uno) y la huella lo nota. La burbuja "Editar
 controles" abre el modo editar (`control_editing` en el estado, con su hueco
 en la huella; lógica en `logic/control_center_edit.rs`): cada pieza visible
 lleva su "−" y no hace su acción; un "−" oculta ese control al momento y
-avisa `HiddenControlsChanged` para guardarlo; cerrar, pulsar fuera o Esc
+avisa `ControlsChanged` para guardarlo; cerrar, pulsar fuera o Esc
 sale del modo (cerrando). Navega meses con las flechas, con hover, midiendo siempre
 6 filas con los vecinos atenuados; la hora y la fila se resaltan suave (plano, como el icono) al
 pasar o con su panel abierto. Solo uno de los nueve a la vez: abrir uno cierra
@@ -57,7 +57,7 @@ se queda hasta elegir (sin cierre solo), el clic fuera o Esc equivalen a
 "Más tarde" y el clic dentro fuera de los botones no hace nada. La galería (`logic/control_gallery.rs`) guarda categoría (0: todas),
 búsqueda y los dos desplazamientos: elige categoría, filtra por nombre sin
 tildes, añade el control quitado al momento con el mismo
-`HiddenControlsChanged` (los del centro salen atenuados sin responder),
+`ControlsChanged` (los del centro salen atenuados sin responder),
 "Aceptar" cierra galería y modo editar, la rueda desplaza su columna o sus
 secciones y el teclado de la barra escribe en su casilla. Expone `MenubarPainted` para repintar
 solo si cambia (datos de los paneles y progreso del fundido incluidos) y `TrayKind` para saber qué
@@ -84,12 +84,12 @@ Cada panel usa su pieza de `dokka-components` (una carpeta por panel con
 | `music.rs` | `open_music`, `set_now_playing` (canción y carátula), botón anterior/pausa/siguiente; expone `artwork` para reutilizarla |
 | `battery.rs` | `open_battery`, `set_batteries` (cierra si se vacía como la música, recoloca si cambia con el panel abierto), icono del equipo o del de menos batería con `IconAndPercent` ("NN %" con su ancho) y panel con `battery_panel`/`battery_panel_size` sin acciones |
 | `search.rs` | `open_search` (separado de la barra, centrado a lo ancho), texto, flechas, Enter y resaltado; `set_search_results` recoloca al cambiar las filas |
-| `control_center.rs` | `open_control_center` con los datos combinados (incluida la carátula, los ocultos de `shown` y el brillo en sus props, con `set_brightness` que recoloca el alto y `set_shown` que lo recoloca si cambian los ocultos); los deslizadores delegan en volumen y brillo (`VolumeSetLevel` / `BrightnessSetLevel` en vivo, con recuerdo de cuál se arrastra), los botones en sus variantes (vista de tareas, proyectar, calculadora, recorte, reloj y tareas son variantes nuevas) y la tarjeta de red abre el panel de red |
+| `control_center.rs` | `open_control_center` con los datos combinados (incluida la carátula, el arreglo de `shown` y el brillo en sus props, con `set_brightness` que recoloca el alto y `set_shown` que lo recoloca si cambia el arreglo); los deslizadores delegan en volumen y brillo (`VolumeSetLevel` / `BrightnessSetLevel` en vivo, con recuerdo de cuál se arrastra), los botones en sus variantes (vista de tareas, proyectar, calculadora, recorte, reloj y tareas son variantes nuevas) y la tarjeta de red abre el panel de red |
 | `control_idle.rs` | cierre solo del centro tras 6 s (`IDLE_CLOSE_SECONDS` del tema) con el cursor fuera y sin clics, arrastres ni teclas: cuenta un `Tick` de 1 s, decide en `control_should_auto_close` (el modo editar queda excluido ahí) y el shell cierra por el camino normal |
-| `control_center.rs` | `open_control_center` con los datos combinados (incluida la carátula, los ocultos de `shown` y el brillo en sus props, con `set_brightness` que recoloca el alto y `set_shown` que lo recoloca si cambian los ocultos); los deslizadores delegan en volumen y brillo (`VolumeSetLevel` / `BrightnessSetLevel` en vivo, con recuerdo de cuál se arrastra), los botones en sus variantes (vista de tareas, proyectar, calculadora, recorte, reloj y tareas son variantes nuevas) y la tarjeta de red abre el panel de red; la burbuja y los "−" pasan `editing` a tamaño, panel y golpe; el centro aporta `preview_panels`/`preview_size` para dibujar la galería igual |
+| `control_center.rs` | `open_control_center` con los datos combinados (incluida la carátula, el arreglo de `shown` y el brillo en sus props, con `set_brightness` que recoloca el alto y `set_shown` que lo recoloca si cambia el arreglo); los deslizadores delegan en volumen y brillo (`VolumeSetLevel` / `BrightnessSetLevel` en vivo, con recuerdo de cuál se arrastra), los botones en sus variantes (vista de tareas, proyectar, calculadora, recorte, reloj y tareas son variantes nuevas) y la tarjeta de red abre el panel de red; la burbuja y los "−" pasan `editing` a tamaño, panel y golpe; el centro aporta `preview_panels`/`preview_size` para dibujar la galería igual |
 | `control_dismiss.rs` | salida del centro en bloque (destino y tiempo hasta el cierre real, clics ignorados, cancelación al reabrir o cambiar de panel, galería al instante; la anima Composition) |
 | `control_center_edit.rs` | modo editar (`control_editing`, `enter_control_edit`, `hide_control` que oculta al momento y reacomoda; al entrar resetea la galería) |
-| `control_gallery.rs` | galería del modo editar (`is_gallery_open`, `gallery_rect` centrada sin tapar el centro, `gallery_overlay` en el `submenu` sobre el centro, `gallery_click` con categoría/control/aceptar, `gallery_typed`/`gallery_erased` con el teclado de la barra, `gallery_scroll` con la rueda y `tick_gallery_cursor`; el control quitado se añade quitándolo de ocultos) |
+| `control_gallery.rs` | galería del modo editar (`is_gallery_open`, `gallery_rect` centrada sin tapar el centro, `gallery_overlay` en el `submenu` sobre el centro, `gallery_click` con categoría/control/aceptar, `gallery_typed`/`gallery_erased` con el teclado de la barra, `gallery_scroll` con la rueda y `tick_gallery_cursor`; el control quitado se añade con `show_at_end`) |
 | `background.rs` | `open_background`, `set_background_apps` (recoloca el alto si está abierto), clic izquierdo `TrayActivate`, clic derecho `TrayMenu` y hover |
 | `update.rs` | aviso de actualización: `set_update_notice` (guarda el aviso o lo quita con su tarjeta y su pedido; un aviso nuevo rearma la tarjeta única), `show_update_card` (una sola vez, bajo el icono, cerrando lo demás), `rearm_update_card` (permite mostrarla de nuevo con el mismo aviso), `take_update_request` (`Option<UpdateRequest>`: `Open` tras el icono, `Install` tras "Instalar"/"Probar"; "Más tarde" se resuelve dentro), `close_update_card` (para el Esc y el clic fuera, que equivalen a "Más tarde") e `is_update_open` |
 | `open.rs` | cajas de la franja y `open_tray`, que reparte a cada `open_<panel>` |
@@ -111,6 +111,6 @@ iconos nuevos, en un archivo propio de `dokka-icons` (no en `lucide.rs`, casi ll
 | Música | `NowPlayingInfo` y carátula (`artwork`) cada `Tick` | `MusicPrevious` / `MusicToggle` / `MusicNext` |
 | Idioma | `Vec<LanguageEntry>` + código (leído antes de tomar el foco) | `ChooseLanguage(id)` / `OpenLanguageSettings` |
 | Buscar | resultados filtrados (`set_search_results`) | `SearchOpen(index)` |
-| Centro de control | combinados de arriba, con la carátula en sus props y brillo (`set_brightness`) al abrir | delega en las variantes de cada panel y en `TaskView` / `Project` / `Calculator` / `ScreenClip` / `Clock`, con `BrightnessSetLevel(f32)` para la Pantalla; en modo editar avisa `HiddenControlsChanged(HiddenControls)` |
+| Centro de control | combinados de arriba, con la carátula en sus props y brillo (`set_brightness`) al abrir | delega en las variantes de cada panel y en `TaskView` / `Project` / `Calculator` / `ScreenClip` / `Clock`, con `BrightnessSetLevel(f32)` para la Pantalla; en modo editar avisa `ControlsChanged(ControlArrangement)` |
 | Segundo plano | `Vec<BackgroundApp>` (nombre limpio + icono) si cambia la revisión | `TrayActivate(id)` / `TrayMenu(id)` |
 | Actualización | `UpdateNotice` con `set_update_notice` (`None` lo quita todo); tarjeta única con `show_update_card(bar_width)` y nueva muestra con `rearm_update_card` | pedido único con `take_update_request()` tras el icono (`Open`) o "Instalar"/"Probar" (`Install`); el shell abre la ventana blanca y con `Install` además instala; cierra con `close_update_card` en el Esc |

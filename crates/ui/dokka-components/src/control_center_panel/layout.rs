@@ -1,28 +1,20 @@
 //! Dónde cae cada control visible, única fuente para tamaño, dibujo,
 //! golpe y arrastre.
 //!
-//! Rejilla de cuatro columnas: se recorren los controles visibles en el
-//! orden de fábrica y cada uno va al primer hueco libre (por filas, de
-//! izquierda a derecha) donde quepa. Anchos por alto en celdas: Red y
-//! Preferencias 2x1, Música 2x2, Pantalla y Sonido 4x1, el resto 1x1. Una
-//! fila con deslizador mide su alto; las demás, `CELL`. Hueco `GAP` y aire
-//! `PADDING` como siempre. Con nada oculto cada pieza cae donde caía.
+//! Rejilla de cuatro columnas: se recorren los controles visibles en el orden
+//! elegido y cada uno va al primer hueco libre (por filas, de izquierda a
+//! derecha) donde quepa. El ancho por alto en celdas lo da el arreglo
+//! (`arrangement.span`); con valores de fábrica cada pieza cae donde caía.
+//! Una fila con deslizador mide su alto (68) aunque la pieza sea pequeña;
+//! hueco `GAP` y aire `PADDING` como siempre. Sin DDC no hay tarjeta de
+//! Pantalla.
 
-use dokka_model::{ControlItem, HiddenControls};
+use dokka_model::{ControlArrangement, ControlItem};
 use dokka_scene::Rect;
 use dokka_theme::control_center as measures;
 
-/// Ancho por alto en celdas de cada control.
-pub(crate) fn cell_span(item: ControlItem) -> (usize, usize) {
-    match item {
-        ControlItem::Network | ControlItem::Settings => (2, 1),
-        ControlItem::Music => (2, 2),
-        ControlItem::Brightness | ControlItem::Sound => (4, 1),
-        _ => (1, 1),
-    }
-}
-
 /// Alto en píxeles de una fila con deslizador a todo lo ancho.
+/// Sigue siendo por pieza (68), aunque su ancho sea pequeño (2x1).
 pub(crate) fn slider_height(item: ControlItem) -> Option<f32> {
     match item {
         ControlItem::Brightness => Some(measures::BRIGHTNESS_HEIGHT),
@@ -53,14 +45,11 @@ impl ControlLayout {
 /// Reparte los controles visibles sobre la rejilla de cuatro columnas.
 pub(crate) fn arrange(
     bounds: Rect,
-    hidden: HiddenControls,
+    arrangement: &ControlArrangement,
     with_brightness: bool,
 ) -> ControlLayout {
     let mut visible = Vec::with_capacity(13);
-    for item in ControlItem::FACTORY_ORDER {
-        if hidden.contains(item) {
-            continue;
-        }
+    for item in arrangement.visible() {
         if item == ControlItem::Brightness && !with_brightness {
             continue;
         }
@@ -70,7 +59,7 @@ pub(crate) fn arrange(
     let mut row_heights: Vec<f32> = Vec::new();
     let mut placed: Vec<(ControlItem, usize, usize)> = Vec::with_capacity(visible.len());
     for item in visible {
-        let (span_w, span_h) = cell_span(item);
+        let (span_w, span_h) = arrangement.span(item);
         let mut row = 0;
         let (placed_row, placed_column) = loop {
             while grid.len() < row + span_h {
@@ -113,7 +102,7 @@ pub(crate) fn arrange(
     };
     let mut rects: [Option<Rect>; 13] = [None; 13];
     for (item, row, column) in placed {
-        let (span_w, span_h) = cell_span(item);
+        let (span_w, span_h) = arrangement.span(item);
         let width = span_w as f32 * measures::CELL + (span_w as f32 - 1.0) * measures::GAP;
         let item_height = slider_height(item)
             .unwrap_or(span_h as f32 * measures::CELL + (span_h as f32 - 1.0) * measures::GAP);

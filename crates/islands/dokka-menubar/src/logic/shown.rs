@@ -9,11 +9,11 @@ impl Menubar {
     /// Qué iconos de la fila derecha se muestran. Los apagados no se dibujan
     /// ni reciben clics; si estaba abierto su panel, se cierra. Si cambia el
     /// orden con un panel abierto, también se cierra para no quedarse colgando
-    /// del icono viejo. Si cambian los ocultos del centro con el centro
+    /// del icono viejo. Si cambia el arreglo del centro con el centro
     /// abierto, su tamaño se recalcula sin cerrarlo.
     pub fn set_shown(&mut self, shown: MenubarPreferences) {
         let order_changed = self.shown.order != shown.order;
-        let hidden_changed = self.shown.hidden_controls != shown.hidden_controls;
+        let controls_changed = self.shown.controls != shown.controls;
         let bar_changed = self.shown.battery_bar != shown.battery_bar;
         let panel_changed = self.shown.battery_panel != shown.battery_panel;
         self.shown = shown;
@@ -31,7 +31,7 @@ impl Menubar {
             self.close_tray();
             return;
         }
-        if hidden_changed && self.tray_kind() == Some(TrayKind::ControlCenter) {
+        if controls_changed && self.tray_kind() == Some(TrayKind::ControlCenter) {
             self.resize_control_center();
             return;
         }
