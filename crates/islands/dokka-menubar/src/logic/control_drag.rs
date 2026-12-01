@@ -50,13 +50,7 @@ impl Menubar {
     /// Arma la espera del arrastre en modo editar: pieza del panel o control
     /// quitado de la galería. Sobre un "−" o fuera no arma nada (la suelta
     /// sigue su camino normal: ocultar o nada).
-    pub(crate) fn arm_control_press(
-        &mut self,
-        x: f32,
-        y: f32,
-        bar_width: f32,
-        screen_height: f32,
-    ) {
+    pub(crate) fn arm_control_press(&mut self, x: f32, y: f32, bar_width: f32, screen_height: f32) {
         if self.control_drag.is_some() || self.control_pending.is_some() {
             return;
         }

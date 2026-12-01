@@ -16,7 +16,8 @@ use dokka_components::network_panel::NetworkHit;
 use dokka_components::update_card::UpdateCardHit;
 use dokka_components::volume_panel::VolumePanelHit;
 use dokka_model::{
-    AudioOutput, DeviceBattery, MenubarPreferences, NetworkKind, TrayItemId, UpdateNotice,
+    AudioOutput, ControlItem, DeviceBattery, MenubarPreferences, NetworkKind, TrayItemId,
+    UpdateNotice,
 };
 use dokka_scene::Bitmap;
 
@@ -76,6 +77,9 @@ pub struct MenubarPainted {
     pub search_results: Vec<String>,
     pub search_highlighted: Option<usize>,
     pub search_cursor: bool,
+    /// Menú de pieza abierto: pieza y fila resaltada (el arreglo ya va en
+    /// `shown`). Sin menú no repinta por su hover.
+    pub control_menu: Option<(ControlItem, Option<usize>)>,
     /// Aviso de actualización pendiente, si hay alguno.
     pub update_notice: Option<UpdateNotice>,
     /// Tarjeta de aviso abierta bajo el icono.
@@ -102,6 +106,7 @@ impl PartialEq for MenubarPainted {
             && self.gallery_grid_scroll == other.gallery_grid_scroll
             && self.gallery_cursor == other.gallery_cursor
             && self.control_drag == other.control_drag
+            && self.control_menu == other.control_menu
             && self.menu_open == other.menu_open
             && self.icon_hovered == other.icon_hovered
             && self.highlighted == other.highlighted
@@ -180,6 +185,10 @@ impl crate::Menubar {
             gallery_grid_scroll: self.gallery_grid_scroll,
             gallery_cursor: self.gallery_cursor,
             control_drag: self.control_drag,
+            control_menu: self
+                .control_menu
+                .as_ref()
+                .map(|menu| (menu.item, menu.highlighted)),
             menu_open: self.menu.is_some(),
             icon_hovered: self.icon_hovered,
             highlighted: self.highlighted(),

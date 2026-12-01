@@ -35,8 +35,13 @@ impl Menubar {
     /// Un `Tick` (1 s) de inactividad. Devuelve si el shell debe cerrarlo ya
     /// por el camino normal (`dismiss_menubar`, que devuelve el foco igual).
     /// No pinta nada: la cuenta no entra en la huella para no repintar cada segundo.
+    /// Con el menú de pieza abierto no cierra: el menú es uso en curso.
     pub fn tick_control_idle(&mut self) -> bool {
         if self.is_control_closing() {
+            return false;
+        }
+        if self.control_menu.is_some() {
+            self.control_idle_ticks = 0;
             return false;
         }
         if self.tray_kind() != Some(TrayKind::ControlCenter) {
@@ -51,10 +56,12 @@ impl Menubar {
     }
 
     /// La única decisión: cerrado tras los segundos del tema sin uso con
-    /// el cursor fuera y sin arrastre. Editando no se cierra solo.
+    /// el cursor fuera y sin arrastre. Editando o con el menú de pieza no
+    /// se cierra solo.
     fn control_should_auto_close(&self) -> bool {
         self.tray_kind() == Some(TrayKind::ControlCenter)
             && !self.is_control_editing()
+            && self.control_menu.is_none()
             && !self.dragging_slider
             && self.control_drag.is_none()
             && !self.control_cursor_inside

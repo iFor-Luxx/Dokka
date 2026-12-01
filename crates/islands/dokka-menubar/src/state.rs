@@ -13,12 +13,7 @@ use dokka_components::search_panel::{SearchPanelIcons, SearchPanelItem};
 use dokka_components::update_card::UpdateCardIcons;
 use dokka_components::volume_panel::VolumePanelHit;
 use dokka_components::volume_panel::VolumePanelIcons;
-use dokka_icons::{
-    TrayIcons, control_center_calculator_icon, control_center_clock_icon,
-    control_center_desktop_icon, control_center_lock_icon, control_center_play_icon,
-    control_center_screen_clip_icon, control_center_sun_icon, control_center_task_view_icon,
-    control_center_volume_icon, control_center_wifi_icon, menubar_icon, update_tray_icon,
-};
+use dokka_icons::{TrayIcons, menubar_icon, update_tray_icon};
 use dokka_model::{
     AudioOutput, DeviceBattery, MenubarPreferences, NetworkKind, NetworkState, NowPlayingInfo,
     UpdateNotice, VolumeState,
@@ -26,7 +21,8 @@ use dokka_model::{
 use dokka_scene::{Bitmap, Drawing, Rect};
 use dokka_theme::Theme;
 
-use super::logic::{OpenCalendar, OpenMenu, TrayKind};
+use super::gallery_badges::gallery_badges;
+use super::logic::{OpenCalendar, OpenControlMenu, OpenMenu, TrayKind};
 
 /// Lo que la barra recuerda entre eventos: nombre, hora, idioma, menú,
 /// calendario, fila derecha con sus datos y resaltados.
@@ -107,6 +103,10 @@ pub struct Menubar {
     /// para el cierre real. Mientras existe el panel sigue abierto y la
     /// plataforma lo anima sin repintar.
     pub(crate) control_dismiss: Option<super::logic::ClosingCenter>,
+    /// Menú de clic derecho sobre una pieza del centro, si está abierto.
+    /// Modal ligero: mientras está abierto el resto del panel no responde
+    /// y el cierre solo por inactividad no actúa.
+    pub(crate) control_menu: Option<OpenControlMenu>,
     /// Aviso de actualización pendiente, si hay alguno. Su icono no es
     /// ordenable ni sale en Preferencias: va a la izquierda de la fila.
     pub(crate) update_notice: Option<UpdateNotice>,
@@ -131,23 +131,7 @@ pub struct Menubar {
 impl Menubar {
     pub fn new(theme: Arc<Theme>) -> Self {
         let icon = Arc::new(menubar_icon(theme.menubar.text));
-        // Insignias blancas de la galería, en el orden de sus categorías.
-        let badge = theme.tray.circle_active_icon;
-        let gallery_badges = [
-            control_center_task_view_icon(badge),
-            control_center_play_icon(badge),
-            control_center_screen_clip_icon(badge),
-            control_center_wifi_icon(badge),
-            control_center_desktop_icon(badge),
-            control_center_lock_icon(badge),
-            control_center_sun_icon(badge),
-            control_center_clock_icon(badge),
-            control_center_volume_icon(badge),
-            control_center_calculator_icon(badge),
-        ]
-        .into_iter()
-        .map(Arc::new)
-        .collect();
+        let gallery_badges = gallery_badges(&theme);
         Self {
             volume_icons: VolumePanelIcons::new(&theme),
             network_icons: NetworkIcons::new(&theme),
@@ -220,6 +204,7 @@ impl Menubar {
             control_pending: None,
             shown: MenubarPreferences::default(),
             control_dismiss: None,
+            control_menu: None,
             update_notice: None,
             update_panel: None,
             update_seen: false,
@@ -293,6 +278,8 @@ impl Menubar {
     pub fn close_tray(&mut self) {
         self.tray = None;
         self.control_dismiss = None;
+        // El menú muere con el panel: nunca queda colgando sin piezas.
+        self.control_menu = None;
         self.tray_hovered = None;
         self.volume_hovered = None;
         self.network_hovered = None;

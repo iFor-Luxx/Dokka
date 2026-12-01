@@ -1,7 +1,6 @@
 //! Qué significa un clic: icono, hora, fila, píldora o cerrar fuera.
 
 use super::pointer::hit;
-use dokka_components::calendar_panel::calendar_step;
 use dokka_components::menu_panel::menu_row_at;
 
 use crate::{Menubar, MenubarAction};
@@ -91,6 +90,12 @@ impl Menubar {
         }
         if self.menu.is_some() {
             self.move_over_menu(x, y, bar_width);
+            return None;
+        }
+        // Gancho del menú de pieza (agente G): con el menú abierto solo se
+        // mueve su resaltado; el resto del panel no responde.
+        if self.control_menu.is_some() {
+            self.move_over_control_menu(x, y, bar_width);
             return None;
         }
         if self.calendar.is_some() {
@@ -194,53 +199,6 @@ impl Menubar {
         MenubarClick::Dismissed
     }
 
-    fn click_over_calendar(
-        &mut self,
-        x: f32,
-        y: f32,
-        bar_width: f32,
-        screen_height: f32,
-    ) -> MenubarClick {
-        if let Some(bounds) = self.calendar_bounds(bar_width)
-            && let Some(offset) = calendar_step(self.calendar_month_offset(), bounds, x, y)
-        {
-            if let Some(open) = self.calendar.as_mut() {
-                open.month_offset = offset;
-            }
-            return MenubarClick::CalendarKept;
-        }
-        // Un clic dentro de la tarjeta (fuera de la píldora) no cierra.
-        if let Some(bounds) = self.calendar_bounds(bar_width)
-            && contains(bounds, x, y)
-        {
-            return MenubarClick::CalendarKept;
-        }
-        // El icono cambia al menú y la fila a su panel, sin cerrar.
-        if in_icon(x, y, &self.icon_hit()) {
-            self.calendar = None;
-            self.nav_hovered = None;
-            self.open_at(bar_width);
-            return MenubarClick::MenuOpened;
-        }
-        if let Some(kind) = self.tray_kind_at(bar_width, x, y) {
-            self.calendar = None;
-            self.nav_hovered = None;
-            self.open_tray(kind, bar_width, screen_height);
-            return MenubarClick::TrayOpened;
-        }
-        if in_clock(x, y, &self.clock_hit(bar_width)) {
-            self.calendar = None;
-            self.nav_hovered = None;
-            self.clock_hovered = true;
-            return MenubarClick::Dismissed;
-        }
-        self.calendar = None;
-        self.nav_hovered = None;
-        self.icon_hovered = false;
-        self.clock_hovered = false;
-        MenubarClick::Dismissed
-    }
-
     fn click_over_tray(
         &mut self,
         x: f32,
@@ -248,6 +206,11 @@ impl Menubar {
         bar_width: f32,
         screen_height: f32,
     ) -> MenubarClick {
+        // Gancho del menú de pieza (agente G): con el menú abierto va primero
+        // (modal ligero); fuera del menú cierra y el panel sigue.
+        if self.is_control_menu_open() {
+            return self.click_over_control_menu(x, y);
+        }
         if let Some(click) = self.gallery_press(x, y, bar_width, screen_height) {
             return click;
         }
@@ -295,14 +258,14 @@ impl Menubar {
     }
 }
 
-fn in_icon(x: f32, y: f32, bounds: &dokka_scene::Rect) -> bool {
+pub(super) fn in_icon(x: f32, y: f32, bounds: &dokka_scene::Rect) -> bool {
     contains(*bounds, x, y)
 }
 
-fn in_clock(x: f32, y: f32, bounds: &dokka_scene::Rect) -> bool {
+pub(super) fn in_clock(x: f32, y: f32, bounds: &dokka_scene::Rect) -> bool {
     contains(*bounds, x, y)
 }
 
-fn contains(area: dokka_scene::Rect, x: f32, y: f32) -> bool {
+pub(super) fn contains(area: dokka_scene::Rect, x: f32, y: f32) -> bool {
     x >= area.x && x <= area.x + area.width && y >= area.y && y <= area.y + area.height
 }

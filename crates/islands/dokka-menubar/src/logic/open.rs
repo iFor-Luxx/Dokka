@@ -105,6 +105,9 @@ impl crate::Menubar {
     pub(crate) fn show_tray(&mut self, kind: super::TrayKind, panel: Rect) {
         self.tray = Some(super::OpenTray { kind, panel });
         self.control_dismiss = None;
+        // El menú de pieza no sobrevive a un cambio de panel: al reabrir
+        // el centro se abre limpio, sin menú a medias.
+        self.control_menu = None;
         self.menu = None;
         self.icon_hovered = false;
         self.calendar = None;

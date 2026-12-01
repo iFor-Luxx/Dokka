@@ -1,6 +1,7 @@
 //! Isla de la barra superior estilo macOS.
 
 mod events;
+mod gallery_badges;
 mod logic;
 mod motion;
 mod painted;

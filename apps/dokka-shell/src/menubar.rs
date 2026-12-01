@@ -152,12 +152,11 @@ pub(crate) fn handle_menubar_event(
         SurfaceEvent::MenubarPressed { x, y } => {
             let width = surface.menubar_width();
             // Con las medidas de sus ventanas para armar el arrastre en edición.
-            if let Some(action) = session.menubar.pressed(
-                x,
-                y,
-                width,
-                surface.menubar_monitor_height(),
-            ) {
+            if let Some(action) =
+                session
+                    .menubar
+                    .pressed(x, y, width, surface.menubar_monitor_height())
+            {
                 run_menubar_action(session, surface, action)?;
             }
             session.menubar.note_control_used();

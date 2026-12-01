@@ -123,7 +123,9 @@ pub(crate) fn click_menubar(
 }
 
 /// Clic derecho en la barra: en una fila de segundo plano abre su menú;
-/// en su botón abre el panel como el clic izquierdo.
+/// en su botón abre el panel como el clic izquierdo. En una pieza del
+/// centro abre su menú de tamaños (`control_menu` de la isla); en el botón
+/// del centro con todo cerrado abre el panel como el clic izquierdo.
 pub(crate) fn right_click_menubar(
     session: &mut DockSession,
     surface: &mut Surface,
@@ -134,5 +136,8 @@ pub(crate) fn right_click_menubar(
     if let Some(action) = session.menubar.background_right_clicked(x, y, width) {
         return run_menubar_action(session, surface, action);
     }
+    session
+        .menubar
+        .control_right_clicked(x, y, width, surface.menubar_monitor_height());
     Ok(())
 }

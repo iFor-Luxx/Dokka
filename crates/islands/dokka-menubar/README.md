@@ -65,7 +65,11 @@ tildes, añade el control quitado al momento con el mismo
 secciones y el teclado de la barra escribe en su casilla. Un control con
 icono en la barra (`ControlItem::bar_item`: red, sonido y música) avisa
 `ShowInMenubar` para encenderlo, que el shell guarda por el mismo camino
-que Preferencias sin tocar el orden. Expone `MenubarPainted` para repintar
+que Preferencias sin tocar el orden. El clic derecho sobre una pieza abre
+su menú (`logic/control_menu.rs` con `menu_panel` reutilizado: tamaños con
+marca, "Añadir a la barra superior" solo con icono aún apagado y "Quitar";
+modal ligero fundido sobre el centro, sin cierre solo ni respuesta del resto
+mientras está abierto). Expone `MenubarPainted` para repintar
 solo si cambia (datos de los paneles y progreso del fundido incluidos) y `TrayKind` para saber qué
 panel está abierto.
 
@@ -99,11 +103,12 @@ Cada panel usa su pieza de `dokka-components` (una carpeta por panel con
 | `control_drag.rs` | arrastre del panel en modo editar (pulsar una pieza arma la espera, mover más de `DRAG_THRESHOLD` empieza el vuelo en `control_drag`, soltar sobre el panel reordena con `drop_target` y avisa `ControlsChanged`, fuera o Esc cancela) |
 | `control_drag_gallery.rs` | origen del arrastre desde la galería (`gallery_press_item` con `gallery_control_at`: solo lo quitado arma espera; al soltar sobre el panel entra en ese sitio) |
 | `background.rs` | `open_background`, `set_background_apps` (recoloca el alto si está abierto), clic izquierdo `TrayActivate`, clic derecho `TrayMenu` y hover |
+| `control_menu.rs` | menú de clic derecho sobre una pieza (`control_menu_rows` con tamaños con marca, "Añadir a la barra superior" y "Quitar"; `open_control_menu` junto al cursor, `click_over_control_menu` modal que aplica `ControlsChanged`/`ShowInMenubar`, `move_over_control_menu` con su resaltado, fundido sobre el centro en el mismo `Overlay`; el cierre solo por inactividad lo excluye) |
 | `update.rs` | aviso de actualización: `set_update_notice` (guarda el aviso o lo quita con su tarjeta y su pedido; un aviso nuevo rearma la tarjeta única), `show_update_card` (una sola vez, bajo el icono, cerrando lo demás), `rearm_update_card` (permite mostrarla de nuevo con el mismo aviso), `take_update_request` (`Option<UpdateRequest>`: `Open` tras el icono, `Install` tras "Instalar"/"Probar"; "Más tarde" se resuelve dentro), `close_update_card` (para el Esc y el clic fuera, que equivalen a "Más tarde") e `is_update_open` |
 | `open.rs` | cajas de la franja y `open_tray`, que reparte a cada `open_<panel>` |
 | `tray.rs` | `TrayKind`, celdas de la fila y colocación (`tray_place`, `tray_place_centered` del buscador estilo Spotlight con el alto del monitor) |
-| `click.rs` | `click` (suelta el arrastre), `pressed` (fija el nivel ya) y `pointer_moved` (lo sigue arrastrando) |
-| `pointer.rs` | resaltados de la fila y de cada panel |
+| `click.rs` | `click` (suelta el arrastre), `pressed` (fija el nivel ya) y `pointer_moved` (lo sigue arrastrando); el menú de pieza va primero en `pointer_moved` y `click_over_tray` (ganchos pequeños marcados para el agente F) |
+| `pointer.rs` | resaltados de la fila y de cada panel (limpia también el del menú de pieza) |
 
 `view/tray.rs` llama a cada `<x>_panel` con el mismo `bounds` y dibuja los
 iconos de la barra según los datos; `view/bar.rs` pone la galería en el
