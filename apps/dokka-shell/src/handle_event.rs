@@ -19,7 +19,30 @@ use crate::perform_click::perform_click;
 use crate::preview_safety;
 use crate::settings::handle_settings_event;
 
+/// Reparte cada evento; si el diagnóstico mide, el fotograma se cierra tras
+/// dibujar para incluir el dibujado, salga por donde salga la rama.
 pub(crate) fn handle_event(
+    session: &mut DockSession,
+    surface: &mut Surface,
+    event: SurfaceEvent,
+) -> Result<(), Box<dyn Error>> {
+    // Apagado: un solo `if` y sigue el camino de siempre.
+    if !session.frame_stats.is_enabled() {
+        return handle_event_inner(session, surface, event);
+    }
+    let is_frame = matches!(&event, SurfaceEvent::Frame { .. });
+    let result = handle_event_inner(session, surface, event);
+    if is_frame {
+        session.frame_stats.end_frame();
+        // La racha termina cuando ya no se piden más fotogramas.
+        if !session.is_animating() {
+            session.frame_stats.finish_streak();
+        }
+    }
+    result
+}
+
+fn handle_event_inner(
     session: &mut DockSession,
     surface: &mut Surface,
     event: SurfaceEvent,
