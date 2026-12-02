@@ -16,9 +16,9 @@ use crate::overlay_piece_groups::{PieceGroups, piece_center, piece_middle};
 
 /// A mitad del tiempo ya queda poco por recorrer: sale rápido y frena.
 const EASE_MID_PROGRESS: f32 = 0.5;
-const EASE_MID_REMAINING: f32 = 0.3;
+const EASE_MID_REMAINING: f32 = 0.2;
 /// El cristal termina de hacerse visible antes que el movimiento.
-const OPACITY_FULL: f32 = 0.6;
+const OPACITY_FULL: f32 = 0.4;
 
 impl PieceGroups {
     /// Lanza la entrada: todas las piezas desde el icono a la vez. La orden
