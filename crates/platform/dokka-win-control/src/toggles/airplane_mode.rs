@@ -58,7 +58,7 @@ fn set_all(radios: &[windows::Devices::Radios::Radio], state: RadioState) -> Res
     for radio in radios {
         radio
             .SetStateAsync(state)
-            .and_then(|op| op.get())
+            .and_then(|op| op.join())
             .map_err(|error| format!("no se pudo cambiar el modo avión: {error}"))?;
     }
     Ok(())
@@ -79,7 +79,7 @@ fn set_kinds(
         }
         radio
             .SetStateAsync(state)
-            .and_then(|op| op.get())
+            .and_then(|op| op.join())
             .map_err(|error| format!("no se pudo salir del modo avión: {error}"))?;
     }
     Ok(())

@@ -25,7 +25,16 @@ pub(crate) fn read() -> Option<bool> {
 pub(crate) fn set(on: bool) -> Result<(), String> {
     // 100 = encender siempre con batería, 0 = nunca.
     let threshold = if on { "100" } else { "0" };
-    run_hidden("powercfg", &["/setdcvalueindex", "SCHEME_CURRENT", "SUB_ENERGYSAVER", "ESBATTTHRESHOLD", threshold])?;
+    run_hidden(
+        "powercfg",
+        &[
+            "/setdcvalueindex",
+            "SCHEME_CURRENT",
+            "SUB_ENERGYSAVER",
+            "ESBATTTHRESHOLD",
+            threshold,
+        ],
+    )?;
     run_hidden("powercfg", &["/setactive", "SCHEME_CURRENT"])?;
     Ok(())
 }

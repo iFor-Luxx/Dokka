@@ -31,7 +31,14 @@ pub(crate) fn add_toggles(
         let Some(slot) = layout.rect(item) else {
             continue;
         };
-        add_toggle(pieces, theme, slot, toggle, props.toggles.get(toggle), icons);
+        add_toggle(
+            pieces,
+            theme,
+            slot,
+            toggle,
+            props.toggles.get(toggle),
+            icons,
+        );
     }
 }
 

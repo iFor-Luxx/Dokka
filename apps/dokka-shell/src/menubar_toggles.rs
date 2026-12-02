@@ -5,7 +5,6 @@
 //! La relectura se pide al abrir el centro y cada ~2 s con el centro abierto,
 //! nunca con el centro cerrado. Sin servicio, los 6 salen "No disponible".
 
-use dokka_contracts::SystemToggles;
 use dokka_model::{SystemToggle, SystemToggleStates};
 
 use crate::dock_session::DockSession;

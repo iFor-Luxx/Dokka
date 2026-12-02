@@ -2,7 +2,9 @@
 
 use std::sync::Arc;
 
-use dokka_model::{ControlArrangement, NetworkState, NowPlayingInfo, SystemToggleStates, VolumeState};
+use dokka_model::{
+    ControlArrangement, NetworkState, NowPlayingInfo, SystemToggleStates, VolumeState,
+};
 use dokka_scene::Bitmap;
 
 use super::motion::ControlRects;

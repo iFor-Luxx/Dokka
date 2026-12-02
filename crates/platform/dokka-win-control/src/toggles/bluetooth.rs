@@ -41,7 +41,7 @@ pub(crate) fn set(on: bool) -> Result<(), String> {
         found = true;
         radio
             .SetStateAsync(wanted)
-            .and_then(|op| op.get())
+            .and_then(|op| op.join())
             .map_err(|error| format!("no se pudo cambiar el Bluetooth: {error}"))?;
     }
     if found {

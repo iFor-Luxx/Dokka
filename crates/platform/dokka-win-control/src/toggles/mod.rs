@@ -73,7 +73,11 @@ impl WinSystemToggles {
 
     /// Lee la caché sin bloquear el hilo lento.
     fn cached(&self, toggle: SystemToggle) -> Option<bool> {
-        self.shared.states.lock().ok().and_then(|states| states[toggle.index()])
+        self.shared
+            .states
+            .lock()
+            .ok()
+            .and_then(|states| states[toggle.index()])
     }
 
     /// `true` cuando ya hubo una lectura completa.
@@ -183,11 +187,11 @@ pub(crate) fn all_radios() -> Vec<Radio> {
     let Ok(access) = Radio::RequestAccessAsync() else {
         return Vec::new();
     };
-    let _ = access.get();
+    let _ = access.join();
     let Ok(list) = Radio::GetRadiosAsync() else {
         return Vec::new();
     };
-    let Ok(list) = list.get() else {
+    let Ok(list) = list.join() else {
         return Vec::new();
     };
     let Ok(size) = list.Size() else {
@@ -236,7 +240,7 @@ pub(crate) fn registry_write_dword(subkey: PCWSTR, value: PCWSTR, data: u32) -> 
             HKEY_CURRENT_USER,
             subkey,
             value,
-            REG_DWORD,
+            REG_DWORD.0,
             Some(&data as *const u32 as *const core::ffi::c_void),
             size_of::<u32>() as u32,
         )

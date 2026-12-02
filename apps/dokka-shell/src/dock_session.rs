@@ -3,8 +3,8 @@
 use std::error::Error;
 use std::sync::Arc;
 
-use dokka_contracts::WindowSource;
 use dokka_contracts::SystemToggles;
+use dokka_contracts::WindowSource;
 use dokka_dock::{Dock, DockTime};
 use dokka_launchpad::Launchpad;
 use dokka_menubar::Menubar;
@@ -19,7 +19,9 @@ use dokka_win_apps::{
 };
 use dokka_win_battery::WindowsBatteries;
 use dokka_win_composition::SceneRenderer;
-use dokka_win_control::{SystemBrightness, SystemWindowControl, WinSystemToggles, foreground_window};
+use dokka_win_control::{
+    SystemBrightness, SystemWindowControl, WinSystemToggles, foreground_window,
+};
 use dokka_win_install::InstalledDokka;
 use dokka_win_media::MediaMonitor;
 use dokka_win_surface::{Surface, local_time};

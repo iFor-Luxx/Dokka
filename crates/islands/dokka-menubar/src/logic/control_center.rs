@@ -201,10 +201,10 @@ impl Menubar {
             }
             Some(ControlCenterHit::Mute) => Some(MenubarAction::VolumeToggleMute),
             Some(ControlCenterHit::Previous) => Some(MenubarAction::MusicPrevious),
-            Some(ControlCenterHit::Toggle) => Some(MenubarAction::MusicToggle),
+            Some(ControlCenterHit::MusicToggle) => Some(MenubarAction::MusicToggle),
             Some(ControlCenterHit::Next) => Some(MenubarAction::MusicNext),
-            // Interruptor del sistema (variante con dato; la de música de
-            // arriba es la unitaria): sin estado no hace nada; si no, pide
+            // Interruptor del sistema (variante con dato; la de música es
+            // `MusicToggle`): sin estado no hace nada; si no, pide
             // ponerlo al contrario y adelanta el estado hasta la lectura real.
             Some(ControlCenterHit::Toggle(toggle)) => self.press_system_toggle(toggle),
             Some(ControlCenterHit::Preferences) => Some(MenubarAction::OpenSettings),
