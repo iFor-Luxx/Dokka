@@ -16,8 +16,8 @@ use dokka_components::network_panel::NetworkHit;
 use dokka_components::update_card::UpdateCardHit;
 use dokka_components::volume_panel::VolumePanelHit;
 use dokka_model::{
-    AudioOutput, ControlItem, DeviceBattery, MenubarPreferences, NetworkKind, TrayItemId,
-    UpdateNotice,
+    AudioOutput, ControlItem, DeviceBattery, MenubarPreferences, NetworkKind, SystemToggleStates,
+    TrayItemId, UpdateNotice,
 };
 use dokka_scene::Bitmap;
 
@@ -58,6 +58,9 @@ pub struct MenubarPainted {
     pub volume_level: f32,
     pub volume_muted: bool,
     pub brightness: Option<f32>,
+    /// Último estado conocido de los 6 interruptores (`None` por interruptor
+    /// no disponible); cambia la pieza dibujada y pide repintar.
+    pub toggles: SystemToggleStates,
     pub volume_hovered: Option<VolumePanelHit>,
     pub audio_outputs: Vec<AudioOutput>,
     pub network_kind: NetworkKind,
@@ -122,6 +125,7 @@ impl PartialEq for MenubarPainted {
             && self.volume_level == other.volume_level
             && self.volume_muted == other.volume_muted
             && self.brightness == other.brightness
+            && self.toggles == other.toggles
             && self.volume_hovered == other.volume_hovered
             && self.audio_outputs == other.audio_outputs
             && self.network_kind == other.network_kind
@@ -205,6 +209,7 @@ impl crate::Menubar {
             volume_level: self.volume.level,
             volume_muted: self.volume.is_muted,
             brightness: self.brightness,
+            toggles: self.toggles,
             volume_hovered: self.volume_hovered,
             audio_outputs: self.audio_outputs.clone(),
             network_kind: self.network.kind,

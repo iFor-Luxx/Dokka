@@ -79,6 +79,8 @@ pub(crate) fn click_menubar(
             }
             Some(dokka_menubar::TrayKind::ControlCenter) => {
                 crate::menubar_brightness::request_brightness(session);
+                crate::menubar_toggles::request_toggles(session);
+                crate::menubar_toggles::refresh_toggles(session);
             }
             Some(dokka_menubar::TrayKind::Network) => {
                 crate::menubar_network::refresh_network(session);

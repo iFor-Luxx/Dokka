@@ -4,6 +4,7 @@ use dokka_components::control_center_panel::{
     ControlCenterHit, ControlCenterProps, control_center_brightness_value, control_center_hit,
     control_center_panel, control_center_size, control_center_slider_value,
 };
+use dokka_model::{SystemToggle, SystemToggleStates};
 use dokka_scene::Overlay;
 
 use super::tray::tray_place;
@@ -29,6 +30,15 @@ impl Menubar {
         );
         self.control_idle_ticks = 0;
         self.control_cursor_inside = false;
+    }
+
+    /// Último estado conocido de los 6 interruptores; lo pone el shell cada
+    /// poco con el centro abierto. No recoloca nada: el tamaño del panel no
+    /// depende de ellos. Solo cambia si es distinto, para no repintar de más.
+    pub fn set_system_toggles(&mut self, states: SystemToggleStates) {
+        if self.toggles != states {
+            self.toggles = states;
+        }
     }
 
     /// Brillo DDC de 0 a 1 (`None` sin DDC); recoloca el alto si el centro
@@ -88,6 +98,8 @@ impl Menubar {
             now_playing: self.now_playing.clone(),
             artwork: self.artwork(),
             brightness: self.brightness,
+            // Estado real de los 6 interruptores (`None`: no disponible).
+            toggles: self.toggles,
             arrangement: self.shown.controls,
             // En vuelo el panel se dibuja con hueco y pieza levantada.
             drag: self.control_drag,
@@ -191,6 +203,10 @@ impl Menubar {
             Some(ControlCenterHit::Previous) => Some(MenubarAction::MusicPrevious),
             Some(ControlCenterHit::Toggle) => Some(MenubarAction::MusicToggle),
             Some(ControlCenterHit::Next) => Some(MenubarAction::MusicNext),
+            // Interruptor del sistema (variante con dato; la de música de
+            // arriba es la unitaria): sin estado no hace nada; si no, pide
+            // ponerlo al contrario y adelanta el estado hasta la lectura real.
+            Some(ControlCenterHit::Toggle(toggle)) => self.press_system_toggle(toggle),
             Some(ControlCenterHit::Preferences) => Some(MenubarAction::OpenSettings),
             Some(ControlCenterHit::Desktop) => Some(MenubarAction::ShowDesktop),
             Some(ControlCenterHit::Lock) => Some(MenubarAction::LockScreen),
@@ -206,5 +222,18 @@ impl Menubar {
             }
             None => None,
         }
+    }
+
+    /// Clic en un interruptor del sistema sin editar: `None` no disponible y
+    /// no hace nada; si no, emite ponerlo al contrario y adelanta el estado
+    /// (optimista) hasta que llegue la lectura real del shell.
+    fn press_system_toggle(&mut self, toggle: SystemToggle) -> Option<MenubarAction> {
+        if self.control_editing || self.control_menu.is_some() || self.is_control_closing() {
+            return None;
+        }
+        let current = self.toggles.get(toggle)?;
+        let next = !current;
+        self.toggles.set(toggle, Some(next));
+        Some(MenubarAction::ToggleSystem(toggle, next))
     }
 }

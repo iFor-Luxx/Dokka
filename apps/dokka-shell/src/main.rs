@@ -23,6 +23,7 @@ mod menubar_language;
 mod menubar_music;
 mod menubar_network;
 mod menubar_search;
+mod menubar_toggles;
 mod menubar_volume;
 mod onboarding;
 mod onboarding_pages;

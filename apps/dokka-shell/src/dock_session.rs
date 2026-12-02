@@ -4,6 +4,7 @@ use std::error::Error;
 use std::sync::Arc;
 
 use dokka_contracts::WindowSource;
+use dokka_contracts::SystemToggles;
 use dokka_dock::{Dock, DockTime};
 use dokka_launchpad::Launchpad;
 use dokka_menubar::Menubar;
@@ -18,7 +19,7 @@ use dokka_win_apps::{
 };
 use dokka_win_battery::WindowsBatteries;
 use dokka_win_composition::SceneRenderer;
-use dokka_win_control::{SystemBrightness, SystemWindowControl, foreground_window};
+use dokka_win_control::{SystemBrightness, SystemWindowControl, WinSystemToggles, foreground_window};
 use dokka_win_install::InstalledDokka;
 use dokka_win_media::MediaMonitor;
 use dokka_win_surface::{Surface, local_time};
@@ -95,6 +96,9 @@ pub(crate) struct DockSession {
     pub(crate) media: MediaMonitor,
     /// Brillo DDC del monitor principal, en su propio hilo.
     pub(crate) brightness: SystemBrightness,
+    /// Interruptores del sistema del Centro de control, en su propio hilo;
+    /// `None` si no arrancó: los 6 salen "No disponible" y el resto sigue.
+    pub(crate) system_toggles: Option<Arc<dyn SystemToggles>>,
     /// Desinstalador propio para Preferencias, sin bloquear a la isla.
     pub(crate) uninstall: InstalledDokka,
     /// Resumen del equipo para "Acerca de este PC", en su propio hilo.
@@ -153,6 +157,7 @@ impl DockSession {
             recycle_bin: SystemRecycleBin,
             media: MediaMonitor::start(),
             brightness: SystemBrightness::start(),
+            system_toggles: Some(Arc::new(WinSystemToggles::new())),
             uninstall: InstalledDokka,
             system_info: SystemSystemInfo::start(),
             picker: AppPicker::new(),
