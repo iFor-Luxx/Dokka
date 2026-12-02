@@ -121,7 +121,7 @@ fn start_piece(
 }
 
 /// Segundos a la unidad de Composition (intervalos de 100 ns).
-fn span(seconds: f32) -> TimeSpan {
+pub(crate) fn span(seconds: f32) -> TimeSpan {
     TimeSpan {
         Duration: (seconds * 10_000_000.0) as i64,
     }

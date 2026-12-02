@@ -18,7 +18,7 @@ mismo contenedor (`overlay_dismiss.rs`: lo que cae dentro de una pieza se mueve 
 ella alrededor de su centro); el overlay se escala sobre el icono sin reconstruir
 capas y la salida del centro la animan en bloque Composition una sola vez
 (`start_control_dismiss`: cada grupo vuela a su icono encogiéndose y
-desvaneciéndose, todas a la vez); las miniaturas del panel usan la misma transformación y la vista grande
+desvaneciéndose, todas a la vez; `start_control_enter` hace el reverso al abrir, en `overlay_enter.rs`); las miniaturas del panel usan la misma transformación y la vista grande
 estilo, color o alineación (izquierda, centro o derecha). El overlay se escala sobre el icono sin reconstruir
 capas; las miniaturas del panel usan la misma transformación y la vista grande
 muestra una ventana en su sitio real por debajo del dock. El submenú reutiliza `OverlayLayers`

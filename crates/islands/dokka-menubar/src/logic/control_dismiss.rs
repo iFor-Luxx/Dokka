@@ -42,6 +42,16 @@ impl Menubar {
             })
     }
 
+    /// Orden de entrada al abrirse el centro: nace en su icono de la barra y
+    /// crece hasta su sitio. `end_scale` es aquí la escala de partida.
+    pub fn enter_order(&self, bar_width: f32) -> dokka_scene::ControlDismiss {
+        dokka_scene::ControlDismiss {
+            target: self.control_icon_target(bar_width),
+            duration: measures::ENTER_SECONDS,
+            end_scale: measures::DISMISS_END_SCALE,
+        }
+    }
+
     /// Empieza a cerrar el centro: con animación si está abierto sin galería,
     /// cierre al instante con galería como hoy. Devuelve si hay salida en
     /// curso (el panel sigue abierto). Sin centro no hace nada.

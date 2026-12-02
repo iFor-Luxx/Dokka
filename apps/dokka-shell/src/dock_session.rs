@@ -36,6 +36,9 @@ pub(crate) struct DockSession {
     /// Última barra ya dibujada: si no cambia, no se repinta para no hacer
     /// parpadear (la huella incluye mes, hover y apertura).
     pub(crate) menubar_painted: Option<dokka_menubar::MenubarPainted>,
+    /// El centro de control ya estaba abierto en el último dibujo: la entrada
+    /// desde su icono solo se lanza al pasar de cerrado a abierto.
+    pub(crate) control_was_open: bool,
     /// `Tick` vistos por la barra: red e idioma se releen cada pocos.
     pub(crate) menubar_ticks: u64,
     /// Fuente de la sesión multimedia actual, para enviarle las órdenes.
@@ -125,6 +128,7 @@ impl DockSession {
             dock: Dock::new(explorer.clone(), Arc::clone(&theme)),
             menubar: Menubar::new(Arc::clone(&theme)),
             menubar_painted: None,
+            control_was_open: false,
             menubar_ticks: 0,
             menubar_music_source: None,
             background_host: None,

@@ -69,6 +69,16 @@ pub(crate) fn render_menubar(
     }
     let scene = session.menubar.scene(width, screen_height);
     session.renderer.draw_menubar(&scene)?;
+    // Al abrirse, el centro brota de su icono; si la animación falla, aparece
+    // de golpe y el resto sigue.
+    let center_open = session.menubar.tray_kind() == Some(dokka_menubar::TrayKind::ControlCenter);
+    if center_open && !session.control_was_open {
+        let order = session.menubar.enter_order(width);
+        if let Err(error) = session.renderer.start_control_enter(&order) {
+            eprintln!("Dokka no pudo animar la entrada del centro: {error}");
+        }
+    }
+    session.control_was_open = center_open;
     let areas: Vec<[f32; 4]> = session
         .menubar
         .active_areas(width, screen_height)

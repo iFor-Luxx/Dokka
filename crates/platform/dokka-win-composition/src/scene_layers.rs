@@ -218,6 +218,18 @@ impl SceneLayers {
         overlay.start_dismiss(compositor, dismiss)
     }
 
+    /// Entrada del centro por piezas en su overlay, una sola vez.
+    pub(crate) fn start_control_enter(
+        &self,
+        compositor: &Compositor,
+        order: &dokka_scene::ControlDismiss,
+    ) -> Result<()> {
+        let Some(overlay) = &self.overlay else {
+            return Err(windows::core::Error::from_thread());
+        };
+        overlay.start_enter(compositor, order)
+    }
+
     /// Desvanece el fondo y deja escala, opacidad y desenfoque del contenido en
     /// manos de `BlurStage`: en reposo lo deja normal y sin efectos activos, y
     /// en transición muestra la copia desenfocada. Sin desenfoque ni efecto

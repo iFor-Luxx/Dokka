@@ -26,6 +26,8 @@ pub const DISMISS_SECONDS: f32 = 0.22;
 /// La isla hace el cierre real al llegar aquí, con un pequeño margen sobre la
 /// animación, sin repintar por fotograma (la anima Composition).
 pub const DISMISS_TOTAL_SECONDS: f32 = 0.25;
+/// Cuánto tarda el centro en brotar de su icono hasta su sitio al abrirse.
+pub const ENTER_SECONDS: f32 = 0.32;
 /// Escala final del conjunto al llegar a su icono.
 pub const DISMISS_END_SCALE: f32 = 0.3;
 /// Alto de la tarjeta de Sonido a todo lo ancho (≈ 68).

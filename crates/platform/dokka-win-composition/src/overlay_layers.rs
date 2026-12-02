@@ -236,4 +236,14 @@ impl OverlayLayers {
     ) -> Result<()> {
         self.pieces.start(compositor, &self.tile_styles, dismiss)
     }
+
+    /// Lanza la entrada desde el icono con la orden de la isla.
+    pub(crate) fn start_enter(
+        &self,
+        compositor: &Compositor,
+        order: &dokka_scene::ControlDismiss,
+    ) -> Result<()> {
+        self.pieces
+            .start_enter(compositor, &self.tile_styles, order)
+    }
 }
