@@ -36,6 +36,9 @@ pub enum MenubarAction {
     /// `ControlItem::bar_item`); si ya está encendido no hace nada y el orden
     /// de la barra no cambia.
     ShowInMenubar(dokka_model::MenubarItem),
+    /// Poner este interruptor en este valor (del Centro de control); la isla
+    /// ya adelantó el estado y el shell confirma con la lectura real.
+    ToggleSystem(dokka_model::SystemToggle, bool),
     /// Abrir el resultado visible con este índice.
     SearchOpen(usize),
     /// Clic izquierdo en una app en segundo plano: activarla.

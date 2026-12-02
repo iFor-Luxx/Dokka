@@ -13,15 +13,14 @@ use dokka_components::search_panel::{SearchPanelIcons, SearchPanelItem};
 use dokka_components::update_card::UpdateCardIcons;
 use dokka_components::volume_panel::VolumePanelHit;
 use dokka_components::volume_panel::VolumePanelIcons;
-use dokka_icons::{TrayIcons, menubar_icon, update_tray_icon};
+use dokka_icons::TrayIcons;
 use dokka_model::{
-    AudioOutput, DeviceBattery, MenubarPreferences, NetworkKind, NetworkState, NowPlayingInfo,
-    UpdateNotice, VolumeState,
+    AudioOutput, DeviceBattery, MenubarPreferences, NetworkState, NowPlayingInfo,
+    SystemToggleStates, UpdateNotice, VolumeState,
 };
 use dokka_scene::{Bitmap, Drawing, Rect};
 use dokka_theme::Theme;
 
-use super::gallery_badges::gallery_badges;
 use super::logic::{OpenCalendar, OpenControlMenu, OpenMenu, TrayKind};
 
 /// Lo que la barra recuerda entre eventos: nombre, hora, idioma, menú,
@@ -78,6 +77,10 @@ pub struct Menubar {
     pub(crate) control_cursor_inside: bool,
     /// Brillo DDC de 0 a 1; `None` sin DDC: sin tarjeta de Pantalla.
     pub(crate) brightness: Option<f32>,
+    /// Último estado conocido de los 6 interruptores del sistema; `None` por
+    /// interruptor si este equipo no lo tiene. Lo pone el shell con
+    /// `set_system_toggles`; el panel lo dibuja en sus piezas.
+    pub(crate) toggles: SystemToggleStates,
     /// `true` en modo editar: cada pieza lleva su "−" y no hace su acción;
     /// la burbuja desaparece. Vive aquí; el componente solo la recibe.
     pub(crate) control_editing: bool,
@@ -128,93 +131,6 @@ pub struct Menubar {
 }
 
 impl Menubar {
-    pub fn new(theme: Arc<Theme>) -> Self {
-        let icon = Arc::new(menubar_icon(theme.menubar.text));
-        let gallery_badges = gallery_badges(&theme);
-        Self {
-            volume_icons: VolumePanelIcons::new(&theme),
-            network_icons: NetworkIcons::new(&theme),
-            language_icons: LanguageIcons::new(&theme),
-            music_icons: MusicPanelIcons::new(&theme),
-            control_icons: ControlCenterIcons::new(&theme),
-            search_icons: SearchPanelIcons::new(&theme),
-            battery_icons: BatteryPanelIcons::new(&theme),
-            batteries: Vec::new(),
-            chevrons: MenuChevrons::new(&theme),
-            checks: MenuChecks::new(&theme),
-            nav_pill: NavPillIcons::new(&theme),
-            tray_icons: TrayIcons::new(&theme),
-            update_icon: Arc::new(update_tray_icon(theme.menubar.text)),
-            update_card_icons: UpdateCardIcons::new(&theme),
-            theme,
-            icon,
-            app_name: String::new(),
-            clock: String::new(),
-            icon_hovered: false,
-            clock_hovered: false,
-            nav_hovered: None,
-            menu: None,
-            calendar: None,
-            today: (0, 1, 1),
-            language_code: "ES".to_owned(),
-            tray: None,
-            tray_hovered: None,
-            volume: VolumeState {
-                level: 0.0,
-                is_muted: false,
-            },
-            volume_hovered: None,
-            audio_outputs: Vec::new(),
-            network: NetworkState {
-                kind: NetworkKind::Offline,
-                name: String::new(),
-                has_internet: false,
-                vpn: None,
-            },
-            network_hovered: None,
-            languages: Vec::new(),
-            language_hovered: None,
-            track: None,
-            artwork: None,
-            now_playing: NowPlayingInfo {
-                title: String::new(),
-                artist: String::new(),
-                is_playing: false,
-            },
-            background_apps: Vec::new(),
-            background_hovered: None,
-            search_query: String::new(),
-            search_results: Vec::new(),
-            search_highlighted: None,
-            search_cursor: false,
-            dragging_slider: false,
-            dragging_brightness: false,
-            control_idle_ticks: 0,
-            control_cursor_inside: false,
-            brightness: None,
-            control_editing: false,
-            gallery_badges,
-            gallery_category: 0,
-            gallery_query: String::new(),
-            gallery_list_scroll: 0.0,
-            gallery_grid_scroll: 0.0,
-            gallery_cursor: false,
-            control_drag: None,
-            control_pending: None,
-            control_motion: Default::default(),
-            shown: MenubarPreferences::default(),
-            control_dismiss: None,
-            control_menu: None,
-            update_notice: None,
-            update_panel: None,
-            update_seen: false,
-            update_button: None,
-            update_hovered: false,
-            update_requested: None,
-            week_monday: false,
-        }
-    }
-
     pub fn set_app(&mut self, name: String) {
         self.app_name = name;
     }

@@ -139,6 +139,11 @@ pub(crate) fn run_menubar_action(
         MenubarAction::ShowInMenubar(item) => {
             crate::apply_preferences::apply_show_in_menubar(session, item);
         }
+        // Poner el interruptor en este valor; si falla se registra y se
+        // sigue, sin cerrar nada. La isla ya adelantó el estado.
+        MenubarAction::ToggleSystem(toggle, on) => {
+            crate::menubar_toggles::set_system_toggle(session, toggle, on);
+        }
     }
     Ok(())
 }

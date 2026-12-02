@@ -6,6 +6,7 @@ mod logic;
 mod motion;
 mod painted;
 mod state;
+mod state_new;
 mod view;
 
 pub use events::MenubarAction;

@@ -43,7 +43,13 @@ las cambia, las relee con el volumen y deja el panel abierto; un error se
 avisa una vez y la sección desaparece); brillo DDC sin esperar (`SystemBrightness`
 en su hilo, último valor cada `Tick`, relectura solo al abrir el centro y
 `BrightnessSetLevel` con valor adelantado; sin DDC no hay tarjeta y el panel
-es el de antes); red e idioma cada pocos `Tick` y al abrir (el idioma solo
+es el de antes); los 6 interruptores del sistema del centro (`menubar_toggles.rs`
+con `WinSystemToggles` detrás de `Arc<dyn SystemToggles>` en la sesión, en su
+propio hilo sin bloquear: al abrir el centro pide `refresh()` y pasa lo último
+conocido a la isla, cada ~2 s con el centro abierto lo mismo por el `Tick`
+(`tick_toggles`; con el centro cerrado no se sondea) y `ToggleSystem` lo pone
+en ese valor (si falla se registra y se sigue; sin servicio los 6 salen
+"No disponible" y el resto sigue); red e idioma cada pocos `Tick` y al abrir (el idioma solo
 con la fila cerrada, antes de tomar el foco); música cada `Tick` con la pausa
 adelantada al instante por el monitor. El `Tick` además cierra solo el centro
 de control tras 6 s sin uso con el cursor fuera (`tick_control_idle`, por el
