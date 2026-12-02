@@ -29,6 +29,8 @@ use dokka_win_system::SystemSystemInfo;
 use dokka_win_tracking::SystemWindows;
 use dokka_win_tray::TrayHost;
 
+use crate::frame_stats::FrameStats;
+
 pub(crate) struct DockSession {
     pub(crate) state: DockState,
     pub(crate) dock: Dock,
@@ -117,6 +119,8 @@ pub(crate) struct DockSession {
     pub(crate) icons: IconCache,
     pub(crate) names: NameCache,
     pub(crate) renderer: SceneRenderer,
+    /// Medición de fotogramas (diagnóstico temporal, apagada por defecto).
+    pub(crate) frame_stats: FrameStats,
 }
 
 impl DockSession {
@@ -174,6 +178,7 @@ impl DockSession {
             icons: IconCache::new(),
             names: NameCache::default(),
             renderer,
+            frame_stats: FrameStats::new(),
         }
     }
 

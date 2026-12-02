@@ -7,6 +7,8 @@ mod context_menu;
 mod dock_fit;
 mod dock_session;
 mod floating_panels;
+mod frame_stats;
+mod frame_stats_report;
 mod handle_event;
 mod handle_frame;
 mod launchpad;
