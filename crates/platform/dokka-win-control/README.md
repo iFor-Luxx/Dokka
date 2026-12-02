@@ -17,5 +17,21 @@ idioma activo es el de Dokka: conviene preguntar antes de abrir el menú.
 Da el brillo DDC/CI del monitor principal (`SystemBrightness` con `dxva2`):
 hilo propio porque tarda decenas o cientos de milisegundos, última orden al
 arrastrar y valor adelantado; `None` sin DDC.
+Da los 6 interruptores del Centro de control (`WinSystemToggles` en
+`src/toggles/`, uno por archivo, cumpliendo `dokka_contracts::SystemToggles`):
+modo oscuro (registro Personalize + `WM_SETTINGCHANGE`), Bluetooth y modo
+avión (`Windows.Devices.Radios`), ahorro de energía (lectura con
+`PowerManager::EnergySaverStatus`, escritura con `powercfg` sin ventana),
+No molestar (registro PushNotifications) y mantener despierto
+(`SetThreadExecutionState` en un hilo propio que se apaga al soltar).
+Lo lento (radios, `powercfg`) va en un hilo propio con cola; `read` solo
+lee lo último guardado y tras cada `set` el hilo relee ese interruptor.
+Cada uno falla solo (`None`/`Err` sin tocar a los demás).
 
 **No hace:** no las busca ni recuerda la última ventana ajena. Windows puede negarse con ventanas abiertas como administrador.
+No deshace al cerrar lo que el usuario cambió (modo oscuro, radios,
+ahorro, No molestar): solo KeepAwake se apaga al soltar `WinSystemToggles`.
+El ahorro de energía es un interruptor "con riesgo": no hay API pública y
+se cambia con `powercfg /setdcvalueindex ... ESBATTTHRESHOLD` +
+`powercfg /setactive`, aislado en `toggles/battery_saver.rs`; si falla,
+deja el valor anterior.
