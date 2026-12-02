@@ -18,6 +18,7 @@ use super::layout::{arrange, slider_height};
 use super::music::add_music;
 use super::paint::Pieces;
 use super::slider::add_slider;
+use super::toggles::add_toggles;
 
 /// Tamaño del control aislado, igual que su pieza en el centro con su tamaño
 /// actual. La fila con deslizador mide 68 de alto aunque sea pequeña (2x1).
@@ -73,6 +74,9 @@ pub(crate) fn preview_panels(
         ControlItem::Music => add_music(&mut pieces, theme, &layout, props, icons),
         ControlItem::Brightness => add_brightness(&mut pieces, theme, &layout, props, icons),
         ControlItem::Sound => add_slider(&mut pieces, theme, &layout, props, icons),
+        _ if item.is_extra() => {
+            add_toggles(&mut pieces, theme, &layout, props, icons);
+        }
         _ => add_circles(&mut pieces, theme, &layout, props, icons),
     }
     (pieces.tiles, pieces.flats, pieces.texts, pieces.icons)

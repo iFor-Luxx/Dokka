@@ -35,14 +35,16 @@ pub use battery_devices::{
 pub use calendar::calendar_icon;
 pub use clock::clock_icon;
 pub use control_center::{
-    control_center_bar_icon, control_center_calculator_icon, control_center_clock_icon,
-    control_center_desktop_icon, control_center_ethernet_icon, control_center_globe_icon,
-    control_center_lock_icon, control_center_muted_icon, control_center_next_icon,
-    control_center_pause_icon, control_center_play_icon, control_center_preferences_icon,
-    control_center_previous_icon, control_center_project_icon, control_center_screen_clip_icon,
-    control_center_sun_dim_icon, control_center_sun_icon, control_center_task_manager_icon,
-    control_center_task_view_icon, control_center_volume_icon, control_center_wifi_icon,
-    control_center_wifi_off_icon,
+    control_center_airplane_icon, control_center_bar_icon, control_center_battery_saver_icon,
+    control_center_bluetooth_icon, control_center_calculator_icon, control_center_clock_icon,
+    control_center_dark_mode_icon, control_center_desktop_icon,
+    control_center_do_not_disturb_icon, control_center_ethernet_icon, control_center_globe_icon,
+    control_center_keep_awake_icon, control_center_lock_icon, control_center_muted_icon,
+    control_center_next_icon, control_center_pause_icon, control_center_play_icon,
+    control_center_preferences_icon, control_center_previous_icon, control_center_project_icon,
+    control_center_screen_clip_icon, control_center_sun_dim_icon, control_center_sun_icon,
+    control_center_task_manager_icon, control_center_task_view_icon, control_center_volume_icon,
+    control_center_wifi_icon, control_center_wifi_off_icon,
 };
 pub use explorer::explorer_icon;
 pub use launchpad::launchpad_icon;

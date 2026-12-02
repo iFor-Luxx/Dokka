@@ -19,6 +19,7 @@ use super::layout::{arrange_ordered, item_size};
 use super::music::add_music;
 use super::paint::Pieces;
 use super::slider::add_slider;
+use super::toggles::add_toggles;
 
 /// Suma la pieza en vuelo al final de todo: misma zona que en su sitio, con
 /// su tamaño actual, crecida sobre el cursor.
@@ -72,6 +73,9 @@ pub(crate) fn add_lifted_piece(
             add_brightness(&mut lifted, theme, &single, props, icons);
         }
         ControlItem::Sound => add_slider(&mut lifted, theme, &single, props, icons),
+        _ if drag.item.is_extra() => {
+            add_toggles(&mut lifted, theme, &single, props, icons);
+        }
         _ => add_circles(&mut lifted, theme, &single, props, icons),
     }
     lift_about(&mut lifted, drag.x, drag.y, measures::DRAG_LIFT_SCALE);

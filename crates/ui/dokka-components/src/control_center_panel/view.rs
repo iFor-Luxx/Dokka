@@ -14,6 +14,7 @@ use super::motion::with_motion;
 use super::music::add_music;
 use super::paint::Pieces;
 use super::slider::add_slider;
+use super::toggles::add_toggles;
 
 /// Tamaño del panel: rejilla repartida según el arreglo, más la burbuja de
 /// editar bajo ella (solo sin editar); con todo oculto solo queda el aire
@@ -66,6 +67,7 @@ pub fn control_center_panel(
     add_capsules(&mut pieces, theme, &layout, props, icons);
     add_music(&mut pieces, theme, &layout, props, icons);
     add_circles(&mut pieces, theme, &layout, props, icons);
+    add_toggles(&mut pieces, theme, &layout, props, icons);
     add_brightness(&mut pieces, theme, &layout, props, icons);
     add_slider(&mut pieces, theme, &layout, props, icons);
     add_edit_chrome(

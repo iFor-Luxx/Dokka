@@ -43,7 +43,7 @@ pub fn control_center_hit(
     if let Some(music) = layout.rect(ControlItem::Music) {
         for (index, hit) in [
             ControlCenterHit::Previous,
-            ControlCenterHit::Toggle,
+            ControlCenterHit::MusicToggle,
             ControlCenterHit::Next,
         ]
         .iter()
@@ -78,6 +78,14 @@ pub fn control_center_hit(
         && contains(prefs, x, y)
     {
         return Some(ControlCenterHit::Preferences);
+    }
+    for item in ControlItem::EXTRAS {
+        if let Some(toggle) = item.toggle()
+            && let Some(slot) = layout.rect(item)
+            && contains(slot, x, y)
+        {
+            return Some(ControlCenterHit::Toggle(toggle));
+        }
     }
     if bubble_hit(bounds, layout.height(), x, y) {
         return Some(ControlCenterHit::Edit);

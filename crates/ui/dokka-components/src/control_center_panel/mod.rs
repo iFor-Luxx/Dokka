@@ -29,6 +29,7 @@ mod preview;
 mod props;
 mod sizes;
 mod slider;
+mod toggles;
 mod view;
 
 pub use drag::{ControlDrag, drop_target};

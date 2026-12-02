@@ -18,7 +18,7 @@ o fino se quita). Más iconos del Centro de control (`control_center`: deslizado
 para la barra y wifi, cable, globo, volumen, música, ajustes, escritorio, bloqueo, vista de tareas,
 proyectar, calculadora, recorte, reloj y actividad oscuros para sus tarjetas claras, con las variantes
 azules de red, escritorio y bloqueo sobre círculo blanco y soles tenue y pleno
-para el brillo) y de batería estilo Tahoe (`battery`: barra con contorno fino,
+para el brillo, con los seis interruptores oscuros para sus tarjetas claras (modo oscuro con medio círculo, Bluetooth con su runa, avión con avioncito, ahorro con hoja, no molestar con luna y despierto con taza, cada uno además en blanco de activo y atenuado de no disponible)) y de batería estilo Tahoe (`battery`: barra con contorno fino,
 relleno interior concéntrico y rayo sólido, anillo con pista suave y arco proporcional;
 `battery_devices`: los seis dibujos propios de trazo uniforme —audífonos, mouse, teclado,
 mando, portátil y accesorio—; `battery_strokes` con los trazos comunes; el verde
