@@ -42,6 +42,7 @@ pub struct MenubarPainted {
     /// Pieza en vuelo en modo editar, con el cursor: cambia en cada
     /// movimiento y pide repintar (hueco y pieza levantada).
     pub control_drag: Option<ControlDrag>,
+    pub control_motion_tick: u32,
     pub menu_open: bool,
     pub icon_hovered: bool,
     pub highlighted: Option<usize>,
@@ -106,6 +107,7 @@ impl PartialEq for MenubarPainted {
             && self.gallery_grid_scroll == other.gallery_grid_scroll
             && self.gallery_cursor == other.gallery_cursor
             && self.control_drag == other.control_drag
+            && self.control_motion_tick == other.control_motion_tick
             && self.control_menu == other.control_menu
             && self.menu_open == other.menu_open
             && self.icon_hovered == other.icon_hovered
@@ -185,6 +187,7 @@ impl crate::Menubar {
             gallery_grid_scroll: self.gallery_grid_scroll,
             gallery_cursor: self.gallery_cursor,
             control_drag: self.control_drag,
+            control_motion_tick: self.control_motion.tick,
             control_menu: self
                 .control_menu
                 .as_ref()

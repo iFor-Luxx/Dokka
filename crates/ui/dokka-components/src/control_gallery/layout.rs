@@ -118,19 +118,20 @@ pub fn place_sections(
         with_brightness,
         grid_scroll,
     );
-    // Recorta lo que cae fuera de la caja visible.
+    // Solo se dibuja lo que cabe entero en la caja visible: nada se asoma por
+    // arriba ni se monta sobre el pie al desplazar.
+    let bottom = view.y + view.height;
     for section in &mut sections {
+        // Una sección se ve completa o no se ve: título y piezas dentro.
+        let title_inside =
+            section.title.y >= view.y && section.title.y + section.title.height <= bottom;
         section.items.retain(|placed| {
-            placed.tile.y + placed.tile.height + measures::LABEL_GAP + measures::LABEL_HEIGHT
-                >= view.y
-                && placed.tile.y <= view.y + view.height
+            title_inside
+                && placed.tile.y + placed.tile.height + measures::LABEL_GAP + measures::LABEL_HEIGHT
+                    <= bottom
         });
     }
-    sections.retain(|section| {
-        !section.items.is_empty()
-            || (section.title.y + section.title.height >= view.y
-                && section.title.y <= view.y + view.height)
-    });
+    sections.retain(|section| !section.items.is_empty());
     sections
 }
 

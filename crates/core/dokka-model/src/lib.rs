@@ -13,6 +13,7 @@ mod open_window;
 mod preferences;
 mod system_info;
 mod system_status;
+mod system_toggle;
 mod tray_item;
 mod update;
 mod window_id;
@@ -36,6 +37,7 @@ pub use system_info::{
 pub use system_status::{
     AudioOutput, KeyboardLanguage, NetworkKind, NetworkState, NowPlayingInfo, VolumeState,
 };
+pub use system_toggle::{SystemToggle, SystemToggleStates};
 pub use tray_item::{TrayItem, TrayItemId};
 pub use update::{NoteLine, UpdateFailure, UpdateNotice, UpdateRelease, UpdateStatus, Version};
 pub use window_id::WindowId;

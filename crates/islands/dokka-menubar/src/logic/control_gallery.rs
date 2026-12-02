@@ -6,6 +6,7 @@
 //! guarda por el mismo camino); lo que ya está en el centro sale atenuado
 //! y no responde. "Aceptar" cierra la galería y el modo editar.
 
+use dokka_components::control_center_panel::ControlCenterProps;
 use dokka_components::control_gallery::{
     CATEGORY_COUNT, ControlGalleryProps, GalleryHit, clamp_grid_scroll, clamp_list_scroll,
     gallery_contains, gallery_hit, gallery_panel, grid_view, list_view,
@@ -45,7 +46,13 @@ impl Menubar {
 
     pub(crate) fn gallery_props(&self) -> ControlGalleryProps {
         ControlGalleryProps {
-            center: self.control_props(),
+            // La galería no se mueve con el arrastre del centro: sin él su
+            // dibujo no cambia cada fotograma y se puede guardar.
+            center: ControlCenterProps {
+                drag: None,
+                motion: None,
+                ..self.control_props()
+            },
             selected: self.gallery_category.min(CATEGORY_COUNT - 1),
             query: self.gallery_query.clone(),
             list_scroll: self.gallery_list_scroll,
@@ -54,16 +61,26 @@ impl Menubar {
         }
     }
 
+    /// Ventana de la galería ya dibujada: se rehace solo si algo de lo que
+    /// muestra cambió (mover piezas del centro no la toca), porque es de las
+    /// escenas más grandes y se pedía en cada fotograma del movimiento.
     pub(crate) fn gallery_overlay(&self, bar_width: f32, screen_height: f32) -> Option<Overlay> {
         let gallery = self.gallery_rect(bar_width, screen_height)?;
-        Some(gallery_panel(
+        let props = self.gallery_props();
+        if let Some(cached) = self.control_motion.cached_gallery(&props, gallery) {
+            return Some(cached);
+        }
+        let overlay = gallery_panel(
             &self.theme,
             &self.control_icons,
             self.search_icons.field(),
             &self.gallery_badges,
             gallery,
-            &self.gallery_props(),
-        ))
+            &props,
+        );
+        self.control_motion
+            .store_gallery(props, gallery, overlay.clone());
+        Some(overlay)
     }
 
     /// `true` si el punto cae en la galería abierta.

@@ -5,6 +5,8 @@ use std::sync::Arc;
 use dokka_model::{ControlArrangement, NetworkState, NowPlayingInfo, VolumeState};
 use dokka_scene::Bitmap;
 
+use super::motion::ControlRects;
+
 use super::drag::ControlDrag;
 
 /// Estado que pinta el panel: red, volumen, reproducción en curso, carátula,
@@ -22,6 +24,9 @@ pub struct ControlCenterProps {
     pub arrangement: ControlArrangement,
     /// Pieza en vuelo con su cursor relativo al panel; `None` sin arrastre.
     pub drag: Option<ControlDrag>,
+    /// Dónde está dibujada cada pieza ahora, si se están moviendo; `None`
+    /// las dibuja en su sitio final.
+    pub motion: Option<ControlRects>,
 }
 
 /// Zona pulsable del panel.

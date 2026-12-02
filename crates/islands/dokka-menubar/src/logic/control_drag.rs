@@ -8,7 +8,7 @@
 //! El ciclo análogo desde la galería vive en `control_drag_gallery.rs`.
 
 use dokka_components::control_center_panel::{
-    ControlCenterHit, ControlDrag, control_center_hit, drop_target,
+    ControlCenterHit, ControlDrag, control_center_hit, control_item_at, drop_target,
 };
 use dokka_model::ControlItem;
 
@@ -26,15 +26,12 @@ pub(crate) struct PendingControlDrag {
 
 impl Menubar {
     /// Pieza del panel bajo el punto, si se pulsó sobre una y no sobre su "−".
-    /// Reutiliza el mismo golpe del componente sin editar y traduce la zona a
-    /// pieza. Sin ayuda del componente para el fondo de algunas tarjetas
-    /// (música en pequeño y fondos de música, Sonido y Pantalla: falta un
-    /// `control_piece_at` en `dokka-components`), esas zonas no arman arrastre.
+    /// Vale cualquier punto de la pieza, también el fondo de música, Sonido y
+    /// Pantalla, que no tienen golpe propio.
     pub(crate) fn panel_press_item(&self, x: f32, y: f32) -> Option<ControlItem> {
         let bounds = self.tray_bounds()?;
-        // El golpe sin editar describe la pieza; al editar solo responden "−".
-        let props = self.control_props();
-        hit_item(control_center_hit(bounds, x, y, &props, false)?)
+        // Cualquier punto de la pieza (también el fondo de música, Sonido y Pantalla).
+        control_item_at(bounds, &self.control_props(), x, y)
     }
 
     /// Control cuyo "−" cubre el punto al editar, si hay alguno.
@@ -101,6 +98,8 @@ impl Menubar {
                 drag.x = x;
                 drag.y = y;
             }
+            // El destino puede pedir más filas: el panel crece con él.
+            self.resize_control_center();
         }
     }
 
@@ -110,6 +109,19 @@ impl Menubar {
     /// en ese sitio (`show_at_end` y luego `move_before`); lo del panel solo
     /// se reordena.
     pub(crate) fn finish_control_drop(
+        &mut self,
+        x: f32,
+        y: f32,
+        bar_width: f32,
+        screen_height: f32,
+    ) -> Option<MenubarAction> {
+        let action = self.drop_control(x, y, bar_width, screen_height);
+        // El panel volvía a crecer durante el vuelo: vuelve a su alto.
+        self.resize_control_center();
+        action
+    }
+
+    fn drop_control(
         &mut self,
         x: f32,
         y: f32,
@@ -154,28 +166,6 @@ impl Menubar {
     pub(crate) fn cancel_control_drag(&mut self) {
         self.control_pending = None;
         self.control_drag = None;
-    }
-}
-
-/// Pieza a la que pertenece esta zona del golpe sin editar; la burbuja y los
-/// "−" no son piezas.
-fn hit_item(hit: ControlCenterHit) -> Option<ControlItem> {
-    match hit {
-        ControlCenterHit::Network => Some(ControlItem::Network),
-        ControlCenterHit::Slider(_) | ControlCenterHit::Mute => Some(ControlItem::Sound),
-        ControlCenterHit::Brightness(_) => Some(ControlItem::Brightness),
-        ControlCenterHit::Previous | ControlCenterHit::Toggle | ControlCenterHit::Next => {
-            Some(ControlItem::Music)
-        }
-        ControlCenterHit::Preferences => Some(ControlItem::Settings),
-        ControlCenterHit::Desktop => Some(ControlItem::Desktop),
-        ControlCenterHit::Lock => Some(ControlItem::Lock),
-        ControlCenterHit::TaskView => Some(ControlItem::TaskView),
-        ControlCenterHit::Project => Some(ControlItem::Project),
-        ControlCenterHit::Calculator => Some(ControlItem::Calculator),
-        ControlCenterHit::ScreenClip => Some(ControlItem::ScreenClip),
-        ControlCenterHit::Clock => Some(ControlItem::Clock),
-        ControlCenterHit::TaskManager => Some(ControlItem::TaskManager),
-        ControlCenterHit::Edit | ControlCenterHit::Remove(_) => None,
+        self.resize_control_center();
     }
 }

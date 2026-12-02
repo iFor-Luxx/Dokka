@@ -40,8 +40,10 @@ pub fn gallery_panel(
         with_brightness,
         props.grid_scroll,
     );
-    let mut tiles = vec![search_tile(theme, search), accept_tile(theme, gallery)];
-    let mut flats = Vec::new();
+    // La casilla y la fila elegida van planas: sin cristal propio no
+    // oscurecen el fondo (con cristal se veían marrones sobre fondos cálidos).
+    let mut tiles = vec![accept_tile(theme, gallery)];
+    let mut flats = vec![search_tile(theme, search)];
     let mut texts = vec![
         search_text(theme, search, &props.query),
         hint_text(theme, gallery),
@@ -130,7 +132,7 @@ fn add_categories(
             continue;
         }
         if index == selected {
-            layers.tiles.push(Panel {
+            layers.flats.push(Panel {
                 bounds: row,
                 corner_radius: measures::ROW_RADIUS,
                 border_width: 0.0,
@@ -144,7 +146,12 @@ fn add_categories(
             width: measures::BADGE_SIDE,
             height: measures::BADGE_SIDE,
         };
-        let tint = theme.settings.badge[index % theme.settings.badge.len()];
+        // Elegida: cuadrito azul con símbolo blanco; las demás, gris suave.
+        let tint = if index == selected {
+            theme.settings.switch_on
+        } else {
+            theme.tray.circle
+        };
         layers.flats.push(Panel {
             bounds: badge,
             corner_radius: measures::BADGE_RADIUS,
@@ -152,7 +159,12 @@ fn add_categories(
             tint,
             border: tint,
         });
-        if let Some(drawing) = badges.get(index) {
+        let drawing_index = if index == selected {
+            index
+        } else {
+            index + CATEGORY_COUNT
+        };
+        if let Some(drawing) = badges.get(drawing_index) {
             layers.icons.push(Icon {
                 x: badge.x + (badge.width - measures::BADGE_ICON_SIDE) / 2.0,
                 y: badge.y + (badge.height - measures::BADGE_ICON_SIDE) / 2.0,
@@ -215,7 +227,11 @@ fn add_sections(
                 &props.center,
                 (cell.tile.x, cell.tile.y),
             );
-            let dimmed = props.center.arrangement.is_hidden(cell.item);
+            // Atenuado = ya está en el centro; lo quitado se puede añadir.
+            for piece in &mut tile {
+                piece.tint = theme.tray.gallery_tile;
+            }
+            let dimmed = !props.center.arrangement.is_hidden(cell.item);
             if dimmed && let Some(first) = tile.first() {
                 flat.push(Panel {
                     bounds: first.bounds,

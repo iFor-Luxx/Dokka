@@ -10,6 +10,7 @@ use super::drag_view::control_center_drag;
 use super::edit::{add_edit_chrome, total_height};
 use super::icons::ControlCenterIcons;
 use super::layout::arrange;
+use super::motion::with_motion;
 use super::music::add_music;
 use super::paint::Pieces;
 use super::slider::add_slider;
@@ -57,7 +58,10 @@ pub fn control_center_panel(
             editing,
         );
     }
-    let layout = arrange(bounds, &props.arrangement, props.brightness.is_some());
+    let layout = with_motion(
+        arrange(bounds, &props.arrangement, props.brightness.is_some()),
+        props,
+    );
     let mut pieces = Pieces::new();
     add_capsules(&mut pieces, theme, &layout, props, icons);
     add_music(&mut pieces, theme, &layout, props, icons);

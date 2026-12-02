@@ -28,7 +28,7 @@ pub(crate) fn slider_height(item: ControlItem) -> Option<f32> {
 /// Rectángulo de cada control visible y alto total del panel.
 #[derive(Debug, Clone)]
 pub(crate) struct ControlLayout {
-    rects: [Option<Rect>; 13],
+    rects: [Option<Rect>; ControlItem::COUNT],
     height: f32,
 }
 
@@ -41,6 +41,36 @@ impl ControlLayout {
     /// Alto total con el aire exterior.
     pub(crate) fn height(&self) -> f32 {
         self.height
+    }
+
+    /// El mismo reparto sin esta pieza (no se dibuja ni responde).
+    pub(crate) fn without(&self, item: ControlItem) -> Self {
+        let mut rects = self.rects;
+        rects[item as usize] = None;
+        Self {
+            rects,
+            height: self.height,
+        }
+    }
+
+    /// Rectángulo de cada pieza visible, en el orden de `ControlItem`.
+    pub(crate) fn rects(&self) -> [Option<Rect>; ControlItem::COUNT] {
+        self.rects
+    }
+
+    /// Mismo reparto con las posiciones que lleva el movimiento donde la
+    /// pieza esté visible; lo demás (alto, ocultas) no cambia.
+    pub(crate) fn with_rects(&self, shown: &[Option<Rect>; ControlItem::COUNT]) -> Self {
+        let mut rects = self.rects;
+        for (slot, moving) in rects.iter_mut().zip(shown) {
+            if slot.is_some() && moving.is_some() {
+                *slot = *moving;
+            }
+        }
+        Self {
+            rects,
+            height: self.height,
+        }
     }
 }
 
@@ -143,7 +173,7 @@ fn finish(
     } else {
         cursor - measures::GAP + measures::PADDING - bounds.y
     };
-    let mut rects: [Option<Rect>; 13] = [None; 13];
+    let mut rects: [Option<Rect>; ControlItem::COUNT] = [None; ControlItem::COUNT];
     for (item, row, column) in placed {
         let size = item_size(*item, arrangement);
         rects[*item as usize] = Some(Rect {

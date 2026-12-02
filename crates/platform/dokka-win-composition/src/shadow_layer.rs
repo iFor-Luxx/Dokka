@@ -49,7 +49,8 @@ impl ShadowLayer {
         let factory: ID2D1Factory =
             unsafe { D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, None)? };
         let margin = shadow_margin(shadow);
-        let path_geometry = build_path(compositor, &factory, panel, occluders, margin)?;
+        let occluders = nearby(panel, occluders, margin);
+        let path_geometry = build_path(compositor, &factory, panel, &occluders, margin)?;
         let mask_geometry = compositor.CreateRoundedRectangleGeometry()?;
         mask_geometry.SetCornerRadius(Vector2 {
             X: panel.corner_radius,
@@ -114,7 +115,7 @@ impl ShadowLayer {
             factory,
             panel: *panel,
             shadow: *shadow,
-            occluders: occluders.to_vec(),
+            occluders,
             margin,
         })
     }
@@ -133,18 +134,25 @@ impl ShadowLayer {
             Y: panel.bounds.y,
             Z: 0.0,
         })?;
-        let size = Vector2 {
-            X: panel.bounds.width,
-            Y: panel.bounds.height,
-        };
-        self.visual.SetSize(size)?;
-        self.mask_visual.SetSize(size)?;
-        self.mask_geometry.SetSize(size)?;
-        self.mask_geometry.SetCornerRadius(Vector2 {
-            X: panel.corner_radius,
-            Y: panel.corner_radius,
-        })?;
-        self.mask_surface.SetSourceSize(size)?;
+        // Mover no cambia la máscara: tocarla cada fotograma obligaría a
+        // regenerar el desenfoque. Solo se reajusta si cambió el tamaño o el radio.
+        let resized = self.panel.bounds.width != panel.bounds.width
+            || self.panel.bounds.height != panel.bounds.height
+            || self.panel.corner_radius != panel.corner_radius;
+        if resized {
+            let size = Vector2 {
+                X: panel.bounds.width,
+                Y: panel.bounds.height,
+            };
+            self.visual.SetSize(size)?;
+            self.mask_visual.SetSize(size)?;
+            self.mask_geometry.SetSize(size)?;
+            self.mask_geometry.SetCornerRadius(Vector2 {
+                X: panel.corner_radius,
+                Y: panel.corner_radius,
+            })?;
+            self.mask_surface.SetSourceSize(size)?;
+        }
         if self.shadow.color != shadow.color {
             self.drop.SetColor(windows_color(shadow.color))?;
         }
@@ -159,18 +167,18 @@ impl ShadowLayer {
             })?;
         }
         let margin = shadow_margin(shadow);
-        if same_shape(&self.panel, panel)
-            && same_occluders(&self.occluders, occluders)
-            && self.margin == margin
-        {
+        let near = nearby(panel, occluders, margin);
+        // El recorte va en coordenadas del propio panel: si el panel y sus
+        // vecinos se mueven juntos no hay que rehacerlo.
+        if same_surroundings(&self.panel, &self.occluders, panel, &near) && self.margin == margin {
             self.shadow = *shadow;
             return Ok(());
         }
-        let path_geometry = build_path(compositor, &self.factory, panel, occluders, margin)?;
+        let path_geometry = build_path(compositor, &self.factory, panel, &near, margin)?;
         self.clip.SetGeometry(&path_geometry)?;
         self.panel = *panel;
         self.shadow = *shadow;
-        self.occluders = occluders.to_vec();
+        self.occluders = near;
         self.margin = margin;
         Ok(())
     }
@@ -191,12 +199,36 @@ fn shadow_margin(shadow: &Shadow) -> f32 {
     (shadow.blur + shadow.offset.0.abs().max(shadow.offset.1.abs()) + 4.0).ceil()
 }
 
-/// `true` si el clip no necesita rehacerse por este panel.
-fn same_shape(old: &Panel, new: &Panel) -> bool {
-    old.bounds == new.bounds && old.corner_radius == new.corner_radius
+/// Vecinos que la sombra puede tocar: solo los que caen dentro de su margen.
+/// Los demás no cambian el recorte y no cuestan nada.
+fn nearby(panel: &Panel, others: &[Panel], margin: f32) -> Vec<Panel> {
+    let area = panel.bounds;
+    others
+        .iter()
+        .filter(|other| {
+            let b = other.bounds;
+            b.x < area.x + area.width + margin
+                && b.x + b.width > area.x - margin
+                && b.y < area.y + area.height + margin
+                && b.y + b.height > area.y - margin
+        })
+        .copied()
+        .collect()
 }
 
-/// `true` si los paneles que se excluyen no cambiaron de forma.
-fn same_occluders(old: &[Panel], new: &[Panel]) -> bool {
-    old.len() == new.len() && old.iter().zip(new).all(|(a, b)| same_shape(a, b))
+/// `true` si el recorte (forma del panel y vecinos vistos desde su esquina)
+/// sigue igual aunque todo se haya movido junto.
+fn same_surroundings(old: &Panel, old_near: &[Panel], new: &Panel, new_near: &[Panel]) -> bool {
+    let same_size = old.bounds.width == new.bounds.width
+        && old.bounds.height == new.bounds.height
+        && old.corner_radius == new.corner_radius;
+    same_size
+        && old_near.len() == new_near.len()
+        && old_near.iter().zip(new_near).all(|(a, b)| {
+            a.bounds.x - old.bounds.x == b.bounds.x - new.bounds.x
+                && a.bounds.y - old.bounds.y == b.bounds.y - new.bounds.y
+                && a.bounds.width == b.bounds.width
+                && a.bounds.height == b.bounds.height
+                && a.corner_radius == b.corner_radius
+        })
 }

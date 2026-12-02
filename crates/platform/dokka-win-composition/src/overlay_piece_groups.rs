@@ -184,9 +184,10 @@ fn rect_center(bounds: &dokka_scene::Rect) -> (f32, f32) {
     )
 }
 
-/// Primera pieza que contiene el punto, si alguna (no se solapan).
+/// Última pieza (la de más arriba) que contiene el punto, si alguna. Los
+/// botones "−" y la pieza levantada se solapan con otras: lo suyo va con ellos.
 fn tile_of(tiles: &[Panel], point: (f32, f32)) -> Option<usize> {
-    tiles.iter().position(|tile| {
+    tiles.iter().rposition(|tile| {
         let bounds = tile.bounds;
         point.0 >= bounds.x
             && point.0 <= bounds.x + bounds.width

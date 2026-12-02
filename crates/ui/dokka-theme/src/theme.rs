@@ -121,6 +121,8 @@ pub struct TrayColors {
     pub shadow: Color,
     /// Tinte propio del Centro de control, apenas más translúcido que `tile`.
     pub tile_translucent: Color,
+    /// Fondo de las piezas dentro de la galería de controles.
+    pub gallery_tile: Color,
     pub text: Color,
     pub secondary: Color,
     pub track: Color,

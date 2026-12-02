@@ -5,6 +5,11 @@
 //! en el orden elegido) y `menubar.control_sizes` (`pieza:tamaño` separados
 //! por comas, solo los distintos de fábrica). Lo mal escrito, repetido o
 //! desconocido se ignora y queda de fábrica (vía `from_saved`).
+//!
+//! Las piezas añadidas después (`ControlItem::EXTRAS`) empiezan ocultas: no
+//! salen en `hidden_controls` y las visibles se listan en
+//! `menubar.shown_extras`. Así un archivo antiguo sigue valiendo y no le
+//! aparecen piezas nuevas sin pedirlas.
 
 use dokka_model::{ControlArrangement, ControlItem, ControlSize, HiddenControls};
 
@@ -17,18 +22,40 @@ pub(crate) fn parse_hidden(value: &str) -> HiddenControls {
         if name.is_empty() {
             continue;
         }
-        if let Some(item) = ControlItem::from_name(name) {
+        if let Some(item) = ControlItem::from_name(name)
+            && !item.is_extra()
+        {
             hidden.insert(item);
         }
     }
     hidden
 }
 
-/// Ocultos para escribir: nombres en el orden de fábrica, sin lo visible.
+/// Ocultos para escribir: nombres en el orden de fábrica, sin lo visible ni
+/// las piezas añadidas después (esas van en `shown_extras`).
 pub(crate) fn format_hidden(hidden: HiddenControls) -> String {
     ControlItem::FACTORY_ORDER
         .into_iter()
-        .filter(|item| hidden.contains(*item))
+        .filter(|item| !item.is_extra() && hidden.contains(*item))
+        .map(ControlItem::name)
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
+/// Piezas añadidas después y visibles, leídas de `menubar.shown_extras`.
+pub(crate) fn parse_shown_extras(value: &str) -> Vec<ControlItem> {
+    value
+        .split(',')
+        .filter_map(|part| ControlItem::from_name(part.trim()))
+        .filter(|item| item.is_extra())
+        .collect()
+}
+
+/// Piezas añadidas después que están visibles, para escribir; vacío si ninguna.
+pub(crate) fn format_shown_extras(hidden: HiddenControls) -> String {
+    ControlItem::EXTRAS
+        .into_iter()
+        .filter(|item| !hidden.contains(*item))
         .map(ControlItem::name)
         .collect::<Vec<_>>()
         .join(",")
@@ -49,7 +76,7 @@ pub(crate) fn parse_control_order(value: &str) -> Vec<ControlItem> {
     kept
 }
 
-/// Orden para escribir: los 13 nombres en el orden elegido.
+/// Orden para escribir: todos los nombres en el orden elegido.
 pub(crate) fn format_control_order(arrangement: &ControlArrangement) -> String {
     arrangement
         .order()
@@ -116,11 +143,36 @@ fn current_order(arrangement: &ControlArrangement) -> Vec<ControlItem> {
     arrangement.order().to_vec()
 }
 
-/// Mismo arreglo con otros ocultos, conservando orden y tamaños.
+/// Mismo arreglo con otros ocultos, conservando orden, tamaños y lo que ya
+/// se sabe de las piezas añadidas después (eso lo dice `shown_extras`).
 pub(crate) fn with_hidden(
     current: &ControlArrangement,
-    hidden: HiddenControls,
+    mut hidden: HiddenControls,
 ) -> ControlArrangement {
+    for item in ControlItem::EXTRAS {
+        if current.is_hidden(item) {
+            hidden.insert(item);
+        } else {
+            hidden.remove(item);
+        }
+    }
+    ControlArrangement::from_saved(&current_order(current), &current_sizes(current), hidden)
+}
+
+/// Mismo arreglo con estas piezas añadidas después visibles y las otras
+/// ocultas; lo demás no cambia.
+pub(crate) fn with_shown_extras(
+    current: &ControlArrangement,
+    shown: &[ControlItem],
+) -> ControlArrangement {
+    let mut hidden = current.hidden();
+    for item in ControlItem::EXTRAS {
+        if shown.contains(&item) {
+            hidden.remove(item);
+        } else {
+            hidden.insert(item);
+        }
+    }
     ControlArrangement::from_saved(&current_order(current), &current_sizes(current), hidden)
 }
 

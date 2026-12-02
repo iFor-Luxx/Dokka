@@ -19,6 +19,7 @@ use super::edit::add_edit_chrome;
 use super::icons::ControlCenterIcons;
 use super::layout::{ControlLayout, arrange_ordered};
 use super::lifted::add_lifted_piece;
+use super::motion::with_motion;
 use super::music::add_music;
 use super::paint::Pieces;
 use super::slider::add_slider;
@@ -72,7 +73,11 @@ pub(crate) fn control_center_drag(
     editing: bool,
 ) -> Overlay {
     let with_brightness = props.brightness.is_some();
-    let plan = plan_drag(bounds, arrangement, with_brightness, drag);
+    let mut plan = plan_drag(bounds, arrangement, with_brightness, drag);
+    // El hueco y los demás se dibujan donde los lleva el movimiento.
+    let hole_at = props.motion.and_then(|shown| shown[drag.item as usize]);
+    // Las demás se dibujan reacomodadas alrededor del hueco (sin la pieza en vuelo).
+    plan.rest = with_motion(plan.moved.without(drag.item), props);
     let mut pieces = Pieces::new();
     add_capsules(&mut pieces, theme, &plan.rest, props, icons);
     add_music(&mut pieces, theme, &plan.rest, props, icons);
@@ -87,18 +92,10 @@ pub(crate) fn control_center_drag(
         plan.moved.height(),
         editing,
     );
-    if let Some(hole) = plan.moved.rect(drag.item) {
+    if let Some(hole) = hole_at.or_else(|| plan.moved.rect(drag.item)) {
         add_drop_hole(&mut pieces, theme, drag.item, hole);
     }
-    add_lifted_piece(
-        &mut pieces,
-        theme,
-        icons,
-        props,
-        arrangement,
-        with_brightness,
-        drag,
-    );
+    add_lifted_piece(&mut pieces, theme, bounds, icons, props, arrangement, drag);
     Overlay {
         panel: Panel {
             bounds,
@@ -111,8 +108,8 @@ pub(crate) fn control_center_drag(
         panel_shadow: None,
         tile_shadow: Some(Shadow {
             color: theme.tray.shadow,
-            blur: measures::DRAG_SHADOW_BLUR,
-            offset: (0.0, measures::DRAG_SHADOW_OFFSET_Y),
+            blur: measures::SHADOW_BLUR,
+            offset: (0.0, measures::SHADOW_OFFSET_Y),
         }),
         pill: None,
         highlight: None,

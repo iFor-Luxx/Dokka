@@ -30,16 +30,27 @@ pub fn category_items(index: usize, with_brightness: bool) -> Vec<ControlItem> {
     let mut items = match index {
         1 => vec![ControlItem::Music],
         2 => vec![ControlItem::ScreenClip],
-        3 => vec![ControlItem::Network],
+        3 => vec![
+            ControlItem::Network,
+            ControlItem::Bluetooth,
+            ControlItem::AirplaneMode,
+        ],
         4 => vec![ControlItem::Desktop, ControlItem::TaskView],
         5 => vec![ControlItem::Lock],
-        6 => vec![ControlItem::Project, ControlItem::Brightness],
+        6 => vec![
+            ControlItem::Project,
+            ControlItem::Brightness,
+            ControlItem::DarkMode,
+        ],
         7 => vec![ControlItem::Clock],
         8 => vec![ControlItem::Sound],
         9 => vec![
             ControlItem::Calculator,
             ControlItem::TaskManager,
             ControlItem::Settings,
+            ControlItem::BatterySaver,
+            ControlItem::DoNotDisturb,
+            ControlItem::KeepAwake,
         ],
         _ => vec![
             ControlItem::Music,
@@ -55,6 +66,12 @@ pub fn category_items(index: usize, with_brightness: bool) -> Vec<ControlItem> {
             ControlItem::Calculator,
             ControlItem::TaskManager,
             ControlItem::Settings,
+            ControlItem::DarkMode,
+            ControlItem::Bluetooth,
+            ControlItem::AirplaneMode,
+            ControlItem::BatterySaver,
+            ControlItem::DoNotDisturb,
+            ControlItem::KeepAwake,
         ],
     };
     if !with_brightness {
@@ -68,10 +85,10 @@ pub fn item_category(item: ControlItem) -> usize {
     match item {
         ControlItem::Music => 1,
         ControlItem::ScreenClip => 2,
-        ControlItem::Network => 3,
+        ControlItem::Network | ControlItem::Bluetooth | ControlItem::AirplaneMode => 3,
         ControlItem::Desktop | ControlItem::TaskView => 4,
         ControlItem::Lock => 5,
-        ControlItem::Brightness | ControlItem::Project => 6,
+        ControlItem::Brightness | ControlItem::Project | ControlItem::DarkMode => 6,
         ControlItem::Clock => 7,
         ControlItem::Sound => 8,
         _ => 9,
@@ -94,6 +111,12 @@ pub fn item_name(item: ControlItem) -> &'static str {
         ControlItem::ScreenClip => "Recorte",
         ControlItem::Clock => "Reloj",
         ControlItem::TaskManager => "Administrador de tareas",
+        ControlItem::DarkMode => "Modo oscuro",
+        ControlItem::Bluetooth => "Bluetooth",
+        ControlItem::AirplaneMode => "Modo avión",
+        ControlItem::BatterySaver => "Ahorro de energía",
+        ControlItem::DoNotDisturb => "No molestar",
+        ControlItem::KeepAwake => "Mantener despierto",
     }
 }
 

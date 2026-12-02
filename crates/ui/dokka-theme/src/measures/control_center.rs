@@ -126,11 +126,8 @@ pub const REMOVE_LINE_HEIGHT: f32 = 2.0;
 
 /// Escala de la pieza levantada al arrastrar. La escena no admite rotación
 /// (el `Overlay` solo escala el panel entero), así que lo levantado se nota
-/// por ser algo mayor más la sombra marcada de abajo.
+/// por ser algo mayor (la sombra es la de siempre: cambiarla obligaría a rehacer todas las capas).
 pub const DRAG_LIFT_SCALE: f32 = 1.08;
-/// Sombra marcada bajo las piezas mientras se arrastra (en reposo: 10 y 2).
-pub const DRAG_SHADOW_BLUR: f32 = 24.0;
-pub const DRAG_SHADOW_OFFSET_Y: f32 = 8.0;
 /// Diámetro de cada punto del borde discontinuo del hueco de destino.
 pub const DROP_DOT_DIAMETER: f32 = 4.0;
 /// Paso entre puntos del borde del hueco, de centro a centro.
@@ -139,3 +136,5 @@ pub const DROP_DOT_STEP: f32 = 10.0;
 /// arrastre de una pieza en modo editar; antes el botón suelto es un clic,
 /// que en modo editar no hace nada.
 pub const DRAG_THRESHOLD: f32 = 4.0;
+/// Rapidez con la que las piezas se deslizan a su sitio (mayor, más rápido).
+pub const MOVE_SPEED: f32 = 16.0;

@@ -83,3 +83,14 @@ opt-level = 3
 opt-level = 3
 [profile.dev.package.dokka-win-text]
 opt-level = 3
+
+# El movimiento en vivo del Centro de control arma y compara escenas en cada
+# fotograma: en dev sin optimizar se notaba lento.
+[profile.dev.package.dokka-components]
+opt-level = 3
+[profile.dev.package.dokka-menubar]
+opt-level = 3
+[profile.dev.package.dokka-scene]
+opt-level = 3
+[profile.dev.package.dokka-theme]
+opt-level = 3

@@ -10,8 +10,9 @@ use dokka_model::{BatteryBarStyle, BatteryPanelStyle, MenubarItem, Preferences};
 
 use super::preferences_controls::{
     control_order_is_factory, control_sizes_are_factory, format_control_order,
-    format_control_sizes, format_hidden, parse_control_order, parse_control_sizes, parse_hidden,
-    with_hidden, with_order, with_sizes,
+    format_control_sizes, format_hidden, format_shown_extras, parse_control_order,
+    parse_control_sizes, parse_hidden, parse_shown_extras, with_hidden, with_order,
+    with_shown_extras, with_sizes,
 };
 use super::preferences_file::{format_bool, parse_bool};
 
@@ -175,6 +176,11 @@ pub(crate) fn apply_menubar(preferences: &mut Preferences, key: &str, value: &st
             preferences.menubar.controls = with_hidden(&preferences.menubar.controls, hidden);
             true
         }
+        "menubar.shown_extras" => {
+            let shown = parse_shown_extras(value);
+            preferences.menubar.controls = with_shown_extras(&preferences.menubar.controls, &shown);
+            true
+        }
         "menubar.control_order" => {
             let order = parse_control_order(value);
             preferences.menubar.controls = with_order(&preferences.menubar.controls, &order);
@@ -235,6 +241,10 @@ pub(crate) fn render_menubar(preferences: &Preferences) -> Vec<(&'static str, St
             format_hidden(preferences.menubar.controls.hidden()),
         ),
     ];
+    let shown_extras = format_shown_extras(preferences.menubar.controls.hidden());
+    if !shown_extras.is_empty() {
+        lines.push(("menubar.shown_extras", shown_extras));
+    }
     if !control_order_is_factory(&preferences.menubar.controls) {
         lines.push((
             "menubar.control_order",

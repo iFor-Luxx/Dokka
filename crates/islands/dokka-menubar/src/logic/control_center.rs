@@ -41,9 +41,35 @@ impl Menubar {
         }
     }
 
+    /// Acomodo con el que se mide el alto: en vuelo, el que quedaría al soltar
+    /// (si no, el hueco de abajo saldría cortado por el borde del panel).
+    fn arrangement_for_size(&self) -> dokka_model::ControlArrangement {
+        let mut arrangement = self.shown.controls;
+        let (Some(drag), Some(bounds)) = (self.control_drag, self.tray_bounds()) else {
+            return arrangement;
+        };
+        let target = dokka_components::control_center_panel::drop_target(
+            bounds,
+            &arrangement,
+            self.brightness.is_some(),
+            drag.item,
+            drag.x,
+            drag.y,
+        );
+        if arrangement.is_hidden(drag.item) {
+            arrangement.show_at_end(drag.item);
+        }
+        arrangement.move_before(drag.item, target);
+        arrangement
+    }
+
     /// Recoloca el alto del centro abierto según arreglo, brillo y burbuja.
     pub(crate) fn resize_control_center(&mut self) {
-        let size = control_center_size(&self.shown.controls, self.brightness, self.control_editing);
+        let size = control_center_size(
+            &self.arrangement_for_size(),
+            self.brightness,
+            self.control_editing,
+        );
         self.tray = self.tray.map(|open| super::OpenTray {
             panel: dokka_scene::Rect {
                 x: open.panel.x,
@@ -65,6 +91,8 @@ impl Menubar {
             arrangement: self.shown.controls,
             // En vuelo el panel se dibuja con hueco y pieza levantada.
             drag: self.control_drag,
+            // Cada pieza se dibuja donde la lleva el movimiento.
+            motion: self.control_motion_rects(),
         }
     }
 

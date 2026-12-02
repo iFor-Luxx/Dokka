@@ -21,6 +21,9 @@ pub(crate) const TRAY_TILE: Color = Color::rgba(236, 240, 236, 145);
 /// apenas más translúcido.
 /// Separado para no tocar los controles multimedia que usan ese velo.
 pub(crate) const TRAY_TILE_TRANSLUCENT: Color = Color::rgba(240, 244, 240, 140);
+/// Piezas de la galería de controles: más blancas que las del centro para
+/// destacar sobre el cristal de la ventana.
+pub(crate) const GALLERY_TILE: Color = Color::rgba(255, 255, 255, 205);
 /// Tinte neutro translúcido de la etiqueta flotante, como el resto de Dokka.
 pub(crate) const TOOLTIP_TINT: Color = Color::rgba(232, 238, 232, 175);
 /// Borde luminoso de la etiqueta flotante.

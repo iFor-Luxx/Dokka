@@ -13,6 +13,7 @@ mod preferences_store;
 mod recycle_bin;
 mod system_info;
 mod system_status;
+mod system_toggles;
 mod system_tray;
 mod uninstall_control;
 mod updates;
@@ -34,6 +35,7 @@ pub use system_info::{SystemInfo, SystemPage};
 pub use system_status::{
     AudioOutputs, BrightnessControl, KeyboardLanguages, NetworkStatus, VolumeControl,
 };
+pub use system_toggles::SystemToggles;
 pub use system_tray::SystemTray;
 pub use uninstall_control::UninstallControl;
 pub use updates::{UpdateSource, Updates};

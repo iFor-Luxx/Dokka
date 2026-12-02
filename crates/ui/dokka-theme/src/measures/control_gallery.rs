@@ -81,6 +81,8 @@ pub const LABEL_HEIGHT: f32 = 16.0;
 
 /// Alto del pie fijo con la línea, el aviso y el botón.
 pub const FOOTER_HEIGHT: f32 = 88.0;
+/// Aire a izquierda del aviso del pie.
+pub const FOOTER_PADDING: f32 = 24.0;
 /// Aviso del pie.
 pub const HINT_TEXT_SIZE: f32 = 13.0;
 /// Botón azul redondeado "Aceptar".

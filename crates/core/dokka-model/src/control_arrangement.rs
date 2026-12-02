@@ -42,6 +42,12 @@ impl ControlItem {
         use ControlSize::{Large, Medium, Small};
         match self {
             Self::Network | Self::Settings | Self::Clock => &[Small, Medium],
+            Self::DarkMode
+            | Self::Bluetooth
+            | Self::AirplaneMode
+            | Self::BatterySaver
+            | Self::DoNotDisturb
+            | Self::KeepAwake => &[Small, Medium],
             Self::Music => &[Small, Medium, Large],
             Self::Brightness | Self::Sound => &[Small, Medium],
             _ => &[Small],
@@ -69,6 +75,7 @@ impl ControlItem {
         match (self, size) {
             (Self::Network | Self::Settings, ControlSize::Medium) => (2, 1),
             (Self::Clock, ControlSize::Medium) => (2, 1),
+            (item, ControlSize::Medium) if item.is_extra() => (2, 1),
             (Self::Music, ControlSize::Small) => (2, 1),
             (Self::Music, ControlSize::Medium) => (2, 2),
             (Self::Music, ControlSize::Large) => (4, 2),
@@ -82,8 +89,8 @@ impl ControlItem {
 /// Orden completo (las 13 piezas, ocultas incluidas), tamaños y ocultos.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ControlArrangement {
-    order: [ControlItem; 13],
-    sizes: [ControlSize; 13],
+    order: [ControlItem; ControlItem::COUNT],
+    sizes: [ControlSize; ControlItem::COUNT],
     hidden: HiddenControls,
 }
 
@@ -96,14 +103,20 @@ impl Default for ControlArrangement {
 impl ControlArrangement {
     /// Orden, tamaños y ocultos de fábrica.
     pub fn factory() -> Self {
-        let mut sizes = [ControlSize::Small; 13];
+        let mut sizes = [ControlSize::Small; ControlItem::COUNT];
         for item in ControlItem::FACTORY_ORDER {
             sizes[item as usize] = item.default_size();
+        }
+        // Las piezas añadidas después empiezan ocultas: el panel de fábrica no
+        // crece y el usuario las añade desde la galería.
+        let mut hidden = HiddenControls::empty();
+        for item in ControlItem::EXTRAS {
+            hidden.insert(item);
         }
         Self {
             order: ControlItem::FACTORY_ORDER,
             sizes,
-            hidden: HiddenControls::empty(),
+            hidden,
         }
     }
 
@@ -116,7 +129,7 @@ impl ControlArrangement {
         hidden: HiddenControls,
     ) -> Self {
         let mut result = Self::factory();
-        let mut kept: Vec<ControlItem> = Vec::with_capacity(13);
+        let mut kept: Vec<ControlItem> = Vec::with_capacity(ControlItem::COUNT);
         for item in order {
             if !kept.contains(item) {
                 kept.push(*item);
@@ -127,7 +140,7 @@ impl ControlArrangement {
                 kept.push(item);
             }
         }
-        for (slot, item) in kept.into_iter().take(13).enumerate() {
+        for (slot, item) in kept.into_iter().take(ControlItem::COUNT).enumerate() {
             result.order[slot] = item;
         }
         for (item, size) in sizes {
@@ -138,7 +151,7 @@ impl ControlArrangement {
     }
 
     /// Las 13 piezas en el orden elegido, ocultas incluidas.
-    pub fn order(&self) -> &[ControlItem; 13] {
+    pub fn order(&self) -> &[ControlItem; ControlItem::COUNT] {
         &self.order
     }
 

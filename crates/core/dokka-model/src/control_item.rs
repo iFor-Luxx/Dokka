@@ -19,11 +19,31 @@ pub enum ControlItem {
     ScreenClip,
     Clock,
     TaskManager,
+    DarkMode,
+    Bluetooth,
+    AirplaneMode,
+    BatterySaver,
+    DoNotDisturb,
+    KeepAwake,
 }
 
 impl ControlItem {
+    /// Cuántas piezas hay en total (índices de `0` a `COUNT - 1`).
+    pub const COUNT: usize = 19;
+
+    /// Las piezas añadidas después (interruptores del sistema): de fábrica
+    /// empiezan ocultas; el usuario las añade desde la galería.
+    pub const EXTRAS: [Self; 6] = [
+        Self::DarkMode,
+        Self::Bluetooth,
+        Self::AirplaneMode,
+        Self::BatterySaver,
+        Self::DoNotDisturb,
+        Self::KeepAwake,
+    ];
+
     /// Orden de fábrica, de arriba a abajo en la rejilla llena.
-    pub const FACTORY_ORDER: [Self; 13] = [
+    pub const FACTORY_ORDER: [Self; Self::COUNT] = [
         Self::Network,
         Self::Music,
         Self::Desktop,
@@ -37,7 +57,18 @@ impl ControlItem {
         Self::ScreenClip,
         Self::Clock,
         Self::TaskManager,
+        Self::DarkMode,
+        Self::Bluetooth,
+        Self::AirplaneMode,
+        Self::BatterySaver,
+        Self::DoNotDisturb,
+        Self::KeepAwake,
     ];
+
+    /// `true` si es una de las piezas añadidas después.
+    pub fn is_extra(self) -> bool {
+        Self::EXTRAS.contains(&self)
+    }
 
     /// Nombre guardado en `menubar.hidden_controls` / `control_order` /
     /// `control_sizes`, en minúsculas.
@@ -56,6 +87,12 @@ impl ControlItem {
             Self::ScreenClip => "screen_clip",
             Self::Clock => "clock",
             Self::TaskManager => "task_manager",
+            Self::DarkMode => "dark_mode",
+            Self::Bluetooth => "bluetooth",
+            Self::AirplaneMode => "airplane_mode",
+            Self::BatterySaver => "battery_saver",
+            Self::DoNotDisturb => "do_not_disturb",
+            Self::KeepAwake => "keep_awake",
         }
     }
 
@@ -75,6 +112,12 @@ impl ControlItem {
             "screen_clip" => Some(Self::ScreenClip),
             "clock" => Some(Self::Clock),
             "task_manager" => Some(Self::TaskManager),
+            "dark_mode" => Some(Self::DarkMode),
+            "bluetooth" => Some(Self::Bluetooth),
+            "airplane_mode" => Some(Self::AirplaneMode),
+            "battery_saver" => Some(Self::BatterySaver),
+            "do_not_disturb" => Some(Self::DoNotDisturb),
+            "keep_awake" => Some(Self::KeepAwake),
             _ => None,
         }
     }
@@ -82,7 +125,7 @@ impl ControlItem {
 
 /// Conjunto de controles ocultos, como máscara de bits. Vacío por defecto.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct HiddenControls(u16);
+pub struct HiddenControls(u32);
 
 impl HiddenControls {
     /// Sin nada oculto.
@@ -92,16 +135,16 @@ impl HiddenControls {
 
     /// `true` si este control está oculto.
     pub fn contains(self, item: ControlItem) -> bool {
-        self.0 & (1 << (item as u16)) != 0
+        self.0 & (1 << (item as u32)) != 0
     }
 
     /// Oculta este control.
     pub fn insert(&mut self, item: ControlItem) {
-        self.0 |= 1 << (item as u16);
+        self.0 |= 1 << (item as u32);
     }
 
     /// Vuelve a mostrar este control.
     pub fn remove(&mut self, item: ControlItem) {
-        self.0 &= !(1 << (item as u16));
+        self.0 &= !(1 << (item as u32));
     }
 }

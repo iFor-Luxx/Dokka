@@ -98,10 +98,9 @@ pub struct Menubar {
     /// Pulsación armada en modo editar antes del umbral: pieza, punto inicial
     /// y si viene de la galería. Sin mover no es arrastre (el clic no hace nada).
     pub(crate) control_pending: Option<super::logic::PendingControlDrag>,
+    pub(crate) control_motion: super::logic::ControlMotion,
     pub(crate) shown: MenubarPreferences,
-    /// Salida del centro por piezas en curso, si la hay: destino y tiempo
-    /// para el cierre real. Mientras existe el panel sigue abierto y la
-    /// plataforma lo anima sin repintar.
+    /// Salida del centro por piezas en curso: destino y tiempo para el cierre real.
     pub(crate) control_dismiss: Option<super::logic::ClosingCenter>,
     /// Menú de clic derecho sobre una pieza del centro, si está abierto.
     /// Modal ligero: mientras está abierto el resto del panel no responde
@@ -202,6 +201,7 @@ impl Menubar {
             gallery_cursor: false,
             control_drag: None,
             control_pending: None,
+            control_motion: Default::default(),
             shown: MenubarPreferences::default(),
             control_dismiss: None,
             control_menu: None,

@@ -68,6 +68,7 @@ pub(crate) fn cancel_control_dismiss(session: &mut DockSession) {
 /// Avanza el tiempo hacia el cierre real y entonces recoge la ventana.
 /// Sin cierre en curso no hace nada; no repinta ni anima por fotograma.
 pub(crate) fn advance_menubar(session: &mut DockSession, surface: &mut Surface, seconds: f32) {
+    session.menubar.advance_control_motion(seconds);
     if session.menubar.advance_control_frame(seconds) {
         crate::menubar::reset_menubar_window(session, surface);
     }

@@ -1,6 +1,6 @@
 //! Piezas fijas de la galería: casilla de búsqueda, líneas y pie.
 //!
-//! Sin lógica: la casilla siempre lleva el borde azul de foco (el teclado de
+//! Sin lógica: la casilla es un gris suave sin borde (el teclado de
 //! la barra escribe aquí mientras la galería está abierta) y el pie trae el
 //! aviso con el botón "Aceptar".
 
@@ -12,14 +12,14 @@ use dokka_theme::{Theme, control_gallery as measures};
 use super::layout::{accept_button, footer_line};
 use crate::search_field::text_cursor;
 
-/// Casilla redondeada con borde azul de foco.
+/// Casilla redondeada gris, como en la maqueta.
 pub(crate) fn search_tile(theme: &Theme, search: Rect) -> Panel {
     Panel {
         bounds: search,
         corner_radius: capped(search, measures::SEARCH_RADIUS),
-        border_width: measures::BORDER_WIDTH,
+        border_width: 0.0,
         tint: theme.settings.search_background,
-        border: theme.settings.switch_on,
+        border: theme.settings.search_background,
     }
 }
 
@@ -106,16 +106,18 @@ pub(crate) fn footer_divider(theme: &Theme, gallery: Rect) -> Divider {
     }
 }
 
-/// Aviso centrado del pie.
+/// Aviso a la izquierda del pie.
 pub(crate) fn hint_text(theme: &Theme, gallery: Rect) -> Text {
     Text {
-        x: gallery.x + gallery.width / 2.0,
+        x: gallery.x + measures::FOOTER_PADDING,
         center_y: gallery.y + gallery.height - measures::FOOTER_HEIGHT / 2.0,
-        content: String::from("Haz clic en un control para añadirlo al centro de control."),
+        content: String::from(
+            "Haz clic en un control para añadirlo, o arrástralo al sitio que quieras.",
+        ),
         size: measures::HINT_TEXT_SIZE,
         is_bold: false,
         color: theme.tray.secondary,
-        align: TextAlign::Center,
+        align: TextAlign::Left,
     }
 }
 

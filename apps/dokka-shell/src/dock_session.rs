@@ -223,6 +223,7 @@ impl DockSession {
         self.dock.is_animating()
             || self.previews.is_waiting()
             || self.menubar.is_control_closing()
+            || self.menubar.is_control_animating()
             || (self.update_open
                 && self
                     .update_window

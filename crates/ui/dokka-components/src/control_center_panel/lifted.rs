@@ -25,16 +25,33 @@ use super::slider::add_slider;
 pub(crate) fn add_lifted_piece(
     pieces: &mut Pieces,
     theme: &Theme,
+    bounds: Rect,
     icons: &ControlCenterIcons,
     props: &ControlCenterProps,
     arrangement: &ControlArrangement,
-    with_brightness: bool,
     drag: &ControlDrag,
 ) {
+    let with_brightness = props.brightness.is_some();
     let size = item_size(drag.item, arrangement);
     if size.width <= 0.0 || size.height <= 0.0 {
         return;
     }
+    // La ventana del centro termina en el panel: si la pieza se saliera, saldría
+    // cortada. Su centro se queda donde cabe entera (el destino del soltar sale
+    // del cursor real, no de este dibujo).
+    let half_w = size.width * measures::DRAG_LIFT_SCALE / 2.0;
+    let half_h = size.height * measures::DRAG_LIFT_SCALE / 2.0;
+    let drag = &ControlDrag {
+        item: drag.item,
+        x: drag.x.clamp(
+            bounds.x + half_w,
+            (bounds.x + bounds.width - half_w).max(bounds.x + half_w),
+        ),
+        y: drag.y.clamp(
+            bounds.y + half_h,
+            (bounds.y + bounds.height - half_h).max(bounds.y + half_h),
+        ),
+    };
     let dummy = Rect {
         x: drag.x - size.width / 2.0 - measures::PADDING,
         y: drag.y - size.height / 2.0 - measures::PADDING,
