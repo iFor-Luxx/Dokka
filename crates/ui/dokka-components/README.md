@@ -41,7 +41,7 @@ idiomas (`language_panel`: menú Tahoe con título, cápsulas con círculo y
 centro de control (`control_center_panel`: rejilla de cuatro columnas que reparte
 los controles visibles en el orden elegido al primer hueco libre —con valores
 de fábrica Red y Preferencias 2x1, Música 2x2, Pantalla y Sonido 4x1, el resto
-1x1— con las mismas celda, hueco y aire; con nada cambiado cae donde caía;
+1x1— con las mismas celda, hueco y aire, más los seis interruptores (modo oscuro, Bluetooth, avión, ahorro, no molestar y despierto: en 1x1 círculo con icono y en 2x1 cápsula con título y estado "Activado" / "Desactivado" / "No disponible"; encendido en azul con icono blanco, apagado en gris suave y no disponible atenuado; el golpe `Toggle` lleva su interruptor y el botón de música pasa a `MusicToggle`); con nada cambiado cae donde caía;
 lo oculto no se dibuja ni responde y el alto se recalcula; Pantalla solo con brillo DDC;
 burbuja de cristal "Editar controles" centrada bajo la rejilla (solo sin
 editar) y modo editar con botón "−" redondo (rectángulo plano, no texto) en

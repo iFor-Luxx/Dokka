@@ -74,7 +74,10 @@
   rectángulo real (en 1x1 solo el círculo con su icono, en 2x1 textos al
   lado sin botones ni icono derecho si no caben, en Large carátula de 72
   con textos en medio y botones a la derecha; umbral de textos de 100 y
-  pista mínima de 96 para el icono derecho); el alto lo calcula el reparto según
+  pista mínima de 96 para el icono derecho (los seis interruptores reutilizan
+  estas medidas y colores: círculo activo azul con icono blanco si encendido,
+  gris suave con icono oscuro si apagado, icono atenuado si no disponible;
+  sin valores nuevos en `palette.rs`); el alto lo calcula el reparto según
   los visibles, la inactividad antes de cerrar solo el centro
   (`IDLE_CLOSE_SECONDS` = 6 s, salida en bloque con `DISMISS_STAGGER_SECONDS`,
    `DISMISS_PIECE_SECONDS`, `DISMISS_END_SCALE` y tope `DISMISS_TOTAL_SECONDS`)

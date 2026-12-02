@@ -23,6 +23,7 @@ use super::motion::with_motion;
 use super::music::add_music;
 use super::paint::Pieces;
 use super::slider::add_slider;
+use super::toggles::add_toggles;
 
 /// Rejillas del arrastre: `rest` sin la pieza (fondo y botones "−") y `moved`
 /// con ella en su destino (de ahí sale el hueco).
@@ -82,6 +83,7 @@ pub(crate) fn control_center_drag(
     add_capsules(&mut pieces, theme, &plan.rest, props, icons);
     add_music(&mut pieces, theme, &plan.rest, props, icons);
     add_circles(&mut pieces, theme, &plan.rest, props, icons);
+    add_toggles(&mut pieces, theme, &plan.rest, props, icons);
     add_brightness(&mut pieces, theme, &plan.rest, props, icons);
     add_slider(&mut pieces, theme, &plan.rest, props, icons);
     add_edit_chrome(

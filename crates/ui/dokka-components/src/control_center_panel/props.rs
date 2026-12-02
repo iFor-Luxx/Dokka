@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use dokka_model::{ControlArrangement, NetworkState, NowPlayingInfo, VolumeState};
+use dokka_model::{ControlArrangement, NetworkState, NowPlayingInfo, SystemToggleStates, VolumeState};
 use dokka_scene::Bitmap;
 
 use super::motion::ControlRects;
@@ -22,6 +22,9 @@ pub struct ControlCenterProps {
     pub brightness: Option<f32>,
     /// Orden, tamaños y ocultos; no se dibuja lo oculto ni responde.
     pub arrangement: ControlArrangement,
+    /// Último estado conocido de cada interruptor (`None` = no disponible
+    /// en este equipo). Todo `None` por defecto.
+    pub toggles: SystemToggleStates,
     /// Pieza en vuelo con su cursor relativo al panel; `None` sin arrastre.
     pub drag: Option<ControlDrag>,
     /// Dónde está dibujada cada pieza ahora, si se están moviendo; `None`
@@ -33,13 +36,16 @@ pub struct ControlCenterProps {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum ControlCenterHit {
     Network,
+    /// Interruptor del sistema pulsado (ponerlo en este valor lo decide la isla).
+    Toggle(dokka_model::SystemToggle),
     /// Punto del deslizador de volumen, de 0 (mínimo) a 1 (máximo).
     Slider(f32),
     /// Punto del deslizador de brillo, de 0 (mínimo) a 1 (máximo).
     Brightness(f32),
     Mute,
     Previous,
-    Toggle,
+    /// Pausa o reanuda la música (botón central de su tarjeta).
+    MusicToggle,
     Next,
     Preferences,
     Desktop,

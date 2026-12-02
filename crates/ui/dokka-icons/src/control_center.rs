@@ -168,6 +168,36 @@ pub fn control_center_sun_dim_icon(color: Color) -> Drawing {
     glyph(lucide_icons::Icon::SunDim, measures::GLYPH_SIZE, color)
 }
 
+/// Modo oscuro: círculo medio relleno.
+pub fn control_center_dark_mode_icon(color: Color) -> Drawing {
+    glyph(lucide_icons::Icon::Contrast, measures::GLYPH_SIZE, color)
+}
+
+/// Bluetooth: la runa.
+pub fn control_center_bluetooth_icon(color: Color) -> Drawing {
+    glyph(lucide_icons::Icon::Bluetooth, measures::GLYPH_SIZE, color)
+}
+
+/// Modo avión: avioncito.
+pub fn control_center_airplane_icon(color: Color) -> Drawing {
+    glyph(lucide_icons::Icon::Plane, measures::GLYPH_SIZE, color)
+}
+
+/// Ahorro de energía: hoja.
+pub fn control_center_battery_saver_icon(color: Color) -> Drawing {
+    glyph(lucide_icons::Icon::Leaf, measures::GLYPH_SIZE, color)
+}
+
+/// No molestar: luna creciente.
+pub fn control_center_do_not_disturb_icon(color: Color) -> Drawing {
+    glyph(lucide_icons::Icon::Moon, measures::GLYPH_SIZE, color)
+}
+
+/// Mantener despierto: taza de café.
+pub fn control_center_keep_awake_icon(color: Color) -> Drawing {
+    glyph(lucide_icons::Icon::Coffee, measures::GLYPH_SIZE, color)
+}
+
 /// Sol pleno del extremo derecho del brillo.
 pub fn control_center_sun_icon(color: Color) -> Drawing {
     glyph(lucide_icons::Icon::Sun, measures::GLYPH_SIZE, color)
