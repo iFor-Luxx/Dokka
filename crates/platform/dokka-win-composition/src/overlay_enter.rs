@@ -1,24 +1,25 @@
 //! Entrada del centro en bloque desde su icono con animaciones de Composition.
 //!
 //! Es el reverso de la salida (`overlay_dismiss.rs`): cada grupo de pieza
-//! nace pequeño y transparente junto al botón de la barra y crece hasta su
-//! sitio mientras se hace visible, deteniéndose suave al llegar. Todas las
-//! piezas a la vez, como un solo bloque. Se lanza una sola vez al abrir; si
-//! algo falla, el centro simplemente aparece de golpe.
+//! nace cerca del botón de la barra, transparente, y crece hasta su sitio. Usa
+//! una sola curva suave de frenada (sin tramos rectos), como las entradas de
+//! macOS: arranca rápido y se asienta despacio. Todas las piezas a la vez,
+//! como un solo bloque. Se lanza una sola vez al abrir; si algo falla, el
+//! centro simplemente aparece de golpe.
 
 use dokka_scene::{ControlDismiss, Panel};
 use windows::UI::Composition::{Compositor, ContainerVisual};
 use windows::core::{HSTRING, Result};
-use windows_numerics::Vector3;
+use windows_numerics::{Vector2, Vector3};
 
 use crate::overlay_dismiss::span;
 use crate::overlay_piece_groups::{PieceGroups, piece_center, piece_middle};
 
-/// A mitad del tiempo ya queda poco por recorrer: sale rápido y frena.
-const EASE_MID_PROGRESS: f32 = 0.5;
-const EASE_MID_REMAINING: f32 = 0.2;
-/// El cristal termina de hacerse visible antes que el movimiento.
-const OPACITY_FULL: f32 = 0.4;
+/// Puntos de control de la curva de Bézier de frenada ("ease-out" marcado).
+const EASE_X1: f32 = 0.22;
+const EASE_Y1: f32 = 1.0;
+const EASE_X2: f32 = 0.36;
+const EASE_Y2: f32 = 1.0;
 
 impl PieceGroups {
     /// Lanza la entrada: todas las piezas desde el icono a la vez. La orden
@@ -48,7 +49,8 @@ impl PieceGroups {
     }
 }
 
-/// Anima un grupo desde el icono hasta su sitio: aparece, se desplaza y crece.
+/// Anima un grupo desde el icono hasta su sitio: aparece, se desplaza y crece
+/// a la vez con la misma curva.
 fn enter_piece(
     compositor: &Compositor,
     group: &ContainerVisual,
@@ -56,29 +58,31 @@ fn enter_piece(
     dy: f32,
     order: &ControlDismiss,
 ) -> Result<()> {
+    let ease = compositor.CreateCubicBezierEasingFunction(
+        Vector2 {
+            X: EASE_X1,
+            Y: EASE_Y1,
+        },
+        Vector2 {
+            X: EASE_X2,
+            Y: EASE_Y2,
+        },
+    )?;
     let opacity = compositor.CreateScalarKeyFrameAnimation()?;
     opacity.InsertKeyFrame(0.0, 0.0)?;
-    opacity.InsertKeyFrame(OPACITY_FULL, 1.0)?;
-    opacity.InsertKeyFrame(1.0, 1.0)?;
+    opacity.InsertKeyFrameWithEasingFunction(1.0, 1.0, &ease)?;
     opacity.SetDuration(span(order.duration))?;
     group.StartAnimation(&HSTRING::from("Opacity"), &opacity)?;
 
     let shift = compositor.CreateVector3KeyFrameAnimation()?;
     shift.InsertKeyFrame(0.0, vector(dx, dy))?;
-    shift.InsertKeyFrame(
-        EASE_MID_PROGRESS,
-        vector(dx * EASE_MID_REMAINING, dy * EASE_MID_REMAINING),
-    )?;
-    shift.InsertKeyFrame(1.0, vector(0.0, 0.0))?;
+    shift.InsertKeyFrameWithEasingFunction(1.0, vector(0.0, 0.0), &ease)?;
     shift.SetDuration(span(order.duration))?;
     group.StartAnimation(&HSTRING::from("Offset"), &shift)?;
 
-    let start = order.end_scale;
-    let middle = 1.0 + (start - 1.0) * EASE_MID_REMAINING;
     let scale = compositor.CreateVector3KeyFrameAnimation()?;
-    scale.InsertKeyFrame(0.0, vector_scale(start))?;
-    scale.InsertKeyFrame(EASE_MID_PROGRESS, vector_scale(middle))?;
-    scale.InsertKeyFrame(1.0, vector_scale(1.0))?;
+    scale.InsertKeyFrame(0.0, vector_scale(order.end_scale))?;
+    scale.InsertKeyFrameWithEasingFunction(1.0, vector_scale(1.0), &ease)?;
     scale.SetDuration(span(order.duration))?;
     group.StartAnimation(&HSTRING::from("Scale"), &scale)
 }

@@ -48,7 +48,7 @@ impl Menubar {
         dokka_scene::ControlDismiss {
             target: self.control_icon_target(bar_width),
             duration: measures::ENTER_SECONDS,
-            end_scale: measures::DISMISS_END_SCALE,
+            end_scale: measures::ENTER_START_SCALE,
         }
     }
 

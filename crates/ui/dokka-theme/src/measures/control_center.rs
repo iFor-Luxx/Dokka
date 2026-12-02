@@ -27,7 +27,10 @@ pub const DISMISS_SECONDS: f32 = 0.22;
 /// animación, sin repintar por fotograma (la anima Composition).
 pub const DISMISS_TOTAL_SECONDS: f32 = 0.25;
 /// Cuánto tarda el centro en brotar de su icono hasta su sitio al abrirse.
-pub const ENTER_SECONDS: f32 = 0.2;
+pub const ENTER_SECONDS: f32 = 0.38;
+/// Escala de partida de la entrada: nace cerca de su tamaño, no diminuto, para
+/// que el crecimiento se sienta contenido y natural.
+pub const ENTER_START_SCALE: f32 = 0.82;
 /// Escala final del conjunto al llegar a su icono.
 pub const DISMISS_END_SCALE: f32 = 0.3;
 /// Alto de la tarjeta de Sonido a todo lo ancho (≈ 68).
