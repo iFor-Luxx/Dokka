@@ -1,16 +1,15 @@
+use crate::text_format_cache::{ALIGN_CENTER, ALIGN_LEFT, ALIGN_RIGHT, FormatKey, TextFormatCache};
+
 use windows::Win32::Graphics::Direct2D::Common::D2D_RECT_F;
 use windows::Win32::Graphics::Direct2D::{
     D2D1_DRAW_TEXT_OPTIONS_NONE, ID2D1DeviceContext, ID2D1SolidColorBrush,
 };
 use windows::Win32::Graphics::DirectWrite::{
-    DWRITE_FACTORY_TYPE_SHARED, DWRITE_FONT_STRETCH_NORMAL, DWRITE_FONT_STYLE_NORMAL,
-    DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_WEIGHT_SEMI_BOLD, DWRITE_MEASURING_MODE_NATURAL,
-    DWRITE_PARAGRAPH_ALIGNMENT_CENTER, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_TEXT_ALIGNMENT_LEADING,
-    DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_TEXT_METRICS, DWriteCreateFactory, IDWriteFactory,
-    IDWriteFactory3, IDWriteFactory5, IDWriteFontCollection, IDWriteInMemoryFontFileLoader,
-    IDWriteTextFormat,
+    DWRITE_FACTORY_TYPE_SHARED, DWRITE_MEASURING_MODE_NATURAL, DWRITE_TEXT_METRICS,
+    DWriteCreateFactory, IDWriteFactory, IDWriteFactory3, IDWriteFactory5, IDWriteFontCollection,
+    IDWriteInMemoryFontFileLoader,
 };
-use windows::core::{HSTRING, Interface, Result, w};
+use windows::core::{HSTRING, Interface, Result};
 
 /// Caja generosa alrededor del centro para que nada se parta en líneas.
 const BOX_HALF_SIDE: f32 = 600.0;
@@ -52,11 +51,10 @@ impl<'a> CenteredText<'a> {
 #[derive(Debug)]
 pub struct TextPainter {
     factory: IDWriteFactory,
-    family: HSTRING,
-    icon_family: HSTRING,
-    icon_collection: IDWriteFontCollection,
     /// Mantiene viva la fuente en memoria mientras se usa.
     _icon_loader: IDWriteInMemoryFontFileLoader,
+    /// Caché acotada de formatos ya creados, por familia, tamaño, peso y alineación.
+    formats: TextFormatCache,
 }
 
 impl TextPainter {
@@ -66,19 +64,26 @@ impl TextPainter {
         // SAFETY: crea la fábrica compartida de DirectWrite.
         let factory: IDWriteFactory = unsafe { DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED)? };
         let (loader, collection) = Self::load_icons(&factory, icon_bytes)?;
+        let family = HSTRING::from(family);
+        let icon_family = HSTRING::from(ICON_FAMILY);
+        let formats = TextFormatCache::new(factory.clone(), family, icon_family, collection);
         Ok(Self {
             factory,
-            family: HSTRING::from(family),
-            icon_family: HSTRING::from(ICON_FAMILY),
-            icon_collection: collection,
             _icon_loader: loader,
+            formats,
         })
     }
 
     /// Ancho y alto que ocupa el texto en una línea.
     pub fn measure(&self, text: &str, size: f32, is_bold: bool) -> Result<(f32, f32)> {
         let characters: Vec<u16> = text.encode_utf16().collect();
-        let format = self.format(size, is_bold)?;
+        let key = FormatKey {
+            icons: false,
+            size_bits: size.to_bits(),
+            is_bold,
+            align: ALIGN_CENTER,
+        };
+        let format = self.formats.format_for(key)?;
         let mut metrics = DWRITE_TEXT_METRICS::default();
         // SAFETY: las cadenas viven durante la llamada y `metrics` es escribible.
         unsafe {
@@ -101,7 +106,19 @@ impl TextPainter {
         text: CenteredText<'_>,
     ) -> Result<()> {
         let characters: Vec<u16> = text.text.encode_utf16().collect();
-        let format = self.format(text.size, text.is_bold)?;
+        let align = if text.align_left {
+            ALIGN_LEFT
+        } else if text.align_right {
+            ALIGN_RIGHT
+        } else {
+            ALIGN_CENTER
+        };
+        let format = self.formats.format_for(FormatKey {
+            icons: false,
+            size_bits: text.size.to_bits(),
+            is_bold: text.is_bold,
+            align,
+        })?;
         let area = if text.align_left {
             D2D_RECT_F {
                 left: text.x,
@@ -125,16 +142,8 @@ impl TextPainter {
             }
         };
         // SAFETY: las cadenas y el rectángulo viven durante las llamadas.
+        // La alineación ya viene fijada en el formato cacheado.
         unsafe {
-            let align = if text.align_left {
-                DWRITE_TEXT_ALIGNMENT_LEADING
-            } else if text.align_right {
-                DWRITE_TEXT_ALIGNMENT_TRAILING
-            } else {
-                DWRITE_TEXT_ALIGNMENT_CENTER
-            };
-            format.SetTextAlignment(align)?;
-            format.SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER)?;
             context.DrawText(
                 &characters,
                 &format,
@@ -160,7 +169,12 @@ impl TextPainter {
     ) -> Result<()> {
         let mut encoded = [0u16; 2];
         let characters = glyph.encode_utf16(&mut encoded);
-        let format = self.icon_format(size)?;
+        let format = self.formats.format_for(FormatKey {
+            icons: true,
+            size_bits: size.to_bits(),
+            is_bold: false,
+            align: ALIGN_CENTER,
+        })?;
         let area = D2D_RECT_F {
             left: x - BOX_HALF_SIDE,
             top: y - BOX_HALF_SIDE,
@@ -168,9 +182,8 @@ impl TextPainter {
             bottom: y + BOX_HALF_SIDE,
         };
         // SAFETY: el formato, las cadenas y el rectángulo viven durante las llamadas.
+        // La alineación ya viene fijada en el formato cacheado.
         unsafe {
-            format.SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER)?;
-            format.SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER)?;
             context.DrawText(
                 characters,
                 &format,
@@ -209,41 +222,6 @@ impl TextPainter {
             let collection = factory3.CreateFontCollectionFromFontSet(&font_set)?;
             let icons: IDWriteFontCollection = collection.cast()?;
             Ok((loader, icons))
-        }
-    }
-
-    fn format(&self, size: f32, is_bold: bool) -> Result<IDWriteTextFormat> {
-        let weight = if is_bold {
-            DWRITE_FONT_WEIGHT_SEMI_BOLD
-        } else {
-            DWRITE_FONT_WEIGHT_NORMAL
-        };
-        // SAFETY: las cadenas son estáticas.
-        unsafe {
-            self.factory.CreateTextFormat(
-                &self.family,
-                None,
-                weight,
-                DWRITE_FONT_STYLE_NORMAL,
-                DWRITE_FONT_STRETCH_NORMAL,
-                size,
-                w!("es-ES"),
-            )
-        }
-    }
-
-    fn icon_format(&self, size: f32) -> Result<IDWriteTextFormat> {
-        // SAFETY: la familia y la colección viven con el pintor.
-        unsafe {
-            self.factory.CreateTextFormat(
-                &self.icon_family,
-                Some(&self.icon_collection),
-                DWRITE_FONT_WEIGHT_NORMAL,
-                DWRITE_FONT_STYLE_NORMAL,
-                DWRITE_FONT_STRETCH_NORMAL,
-                size,
-                w!("es-ES"),
-            )
         }
     }
 }

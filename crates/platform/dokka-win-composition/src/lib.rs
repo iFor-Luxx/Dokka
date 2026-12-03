@@ -22,6 +22,7 @@ mod installer_entry_layers;
 mod installer_entry_paint;
 mod installer_renderer;
 mod label_layer;
+mod label_measure;
 mod label_pointer;
 mod large_preview;
 mod layer_sync;
