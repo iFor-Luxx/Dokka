@@ -6,7 +6,7 @@ página se muestra o si se cierra. Da su `Scene` a pantalla completa: cuadrícul
 empieza arriba, casilla de búsqueda, puntos de página, iconos y nombres. Sin resultados muestra
 "Sin resultados" centrado. Trata cada icono como
 baldosa uniforme una sola vez por app y la reutiliza en cada redibujado y entre
-aperturas. El cambio de página
+aperturas (hasta 512, expulsando la menos usada sin tocar la página visible). El cambio de página
 desliza la cuadrícula (~0,3 s, frenando) y en los extremos cede y vuelve; la rueda y las flechas no
 encadenan cambios mientras se mueve. La transición vive en `motion/` y la escena dibuja la página
 destino desplazada, así las capas solo se actualizan. La casilla (`search_box.rs`) guarda el foco:

@@ -1,6 +1,7 @@
 # dokka-win-apps
 
-**Hace:** obtiene el icono de un ejecutable, lo guarda en memoria y abre apps (`AppLauncher`).
+**Hace:** obtiene el icono de un ejecutable, lo guarda en memoria (hasta 512,
+expulsando el menos usado) y abre apps (`AppLauncher`).
 También pide una app con el diálogo de Windows (`AppPicker`, en su propio hilo)
 y lista el Escritorio (`DesktopCatalog` como `AppCatalog`: `.lnk` filtrados por
 destino pero abiertos por el `.lnk`, `.url` solo de juegos y `.exe` sueltos).

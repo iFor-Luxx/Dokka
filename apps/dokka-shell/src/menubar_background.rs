@@ -1,8 +1,8 @@
 //! Apps en segundo plano de la barra: arranca la bandeja y la relee.
 //!
 //! La isla guarda la lista y decide el clic; aquí solo se mantiene el
-//! `TrayHost` como `Option` en la sesión. Hoy `start()` devuelve error:
-//! se registra una vez y la parte queda apagada, sin afectar al resto.
+//! `TrayHost` como `Option` en la sesión. El arranque no bloquea: un fallo
+//! se avisa una vez y la parte queda apagada, sin afectar al resto.
 
 use dokka_components::background_panel::BackgroundApp;
 use dokka_contracts::SystemTray;
@@ -11,8 +11,8 @@ use dokka_win_tray::TrayHost;
 
 use crate::dock_session::DockSession;
 
-/// Arranca o suelta la bandeja según Preferencias. Un error se avisa una
-/// sola vez y la parte queda apagada.
+/// Arranca o suelta la bandeja según Preferencias. Arrancar no espera a la
+/// ventana: el fallo se sabrá al releer y la parte queda apagada.
 pub(crate) fn apply_background_apps(session: &mut DockSession, enabled: bool) {
     if !enabled {
         session.background_host = None;
@@ -23,23 +23,27 @@ pub(crate) fn apply_background_apps(session: &mut DockSession, enabled: bool) {
     if session.background_host.is_some() {
         return;
     }
-    match TrayHost::start() {
-        Ok(host) => {
-            session.background_host = Some(host);
-            session.background_revision = 0;
-        }
-        Err(error) => {
-            session.background_host = None;
-            if !session.background_error_logged {
-                eprintln!("Dokka no pudo escuchar la bandeja: {error}");
-                session.background_error_logged = true;
-            }
-        }
-    }
+    session.background_host = Some(TrayHost::start());
+    session.background_revision = 0;
 }
 
 /// Pasa la lista a la isla solo si cambió la revisión del host.
+/// Si el arranque ya falló, se avisa una vez y la parte queda apagada.
 pub(crate) fn refresh_background_apps(session: &mut DockSession) {
+    let failure = session
+        .background_host
+        .as_mut()
+        .and_then(|host| host.startup_error().map(str::to_owned));
+    if let Some(reason) = failure {
+        session.background_host = None;
+        session.background_revision = 0;
+        session.menubar.set_background_apps(Vec::new());
+        if !session.background_error_logged {
+            eprintln!("Dokka no pudo escuchar la bandeja: {reason}");
+            session.background_error_logged = true;
+        }
+        return;
+    }
     let Some(host) = session.background_host.as_ref() else {
         return;
     };
