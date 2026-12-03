@@ -1,60 +1,67 @@
 //! Animación del desenfoque del Launchpad con el compositor.
 //!
 //! Reproduce el zoom de `dokka-launchpad` (`motion/zoom.rs`) sin escribir por
-//! fotograma: el radio sigue `ZOOM_BLUR_MAX * ease_out_cubic(progreso)` con el
-//! progreso lineal de la apertura (`ZOOM_OPEN_SECONDS`) o del cierre
-//! (`ZOOM_CLOSE_SECONDS`). Se muestrea la curva en fotogramas clave porque el
+//! fotograma: el radio sigue `blur_max * ease_out_cubic(progreso)` con el
+//! progreso lineal de la apertura (`open_seconds`) o del cierre
+//! (`close_seconds`). Se muestrea la curva en fotogramas clave porque el
 //! progreso lineal dentro de la cúbica no es una Bézier del pincel.
-//! Si el lanzamiento falla, quien llama vuelve al `InsertScalar` clásico.
-//!
-//! Valores duplicados aquí para no añadir dependencias: la plataforma no usa
-//! `dokka-theme` ni `dokka-animation` (como el rebote duplicado en
-//! `menubar_entrance.rs`). Si cambian en el tema, deben cambiar aquí:
-//! - `crates/ui/dokka-theme/src/measures/launchpad.rs`
-//! - `crates/engine/dokka-animation/src/ease.rs`
-//! - `crates/islands/dokka-launchpad/src/motion/zoom.rs`
+//! Los valores son medidas del tema (`dokka_theme::launchpad`) y los entrega
+//! el shell con `SceneRenderer::set_launchpad_blur_params`; sin parámetros no
+//! hay animación (camino clásico).
+//! Si el tramo que queda es mínimo, se fija el destino sin animar: no es un
+//! fallo y no gasta el aviso único.
 
+use dokka_animation::ease_out_cubic;
 use windows::Foundation::TimeSpan;
 use windows::UI::Composition::{CompositionEffectBrush, Compositor};
 use windows::core::{HSTRING, Result};
 
 use crate::blur_effect::BLUR_ANIMATABLE;
 
-/// Desenfoque máximo al empezar a abrir y al terminar de cerrar.
-pub(crate) const ZOOM_BLUR_MAX: f32 = 20.0;
-/// Segundos de la apertura (de lejos a nítido).
-const ZOOM_OPEN_SECONDS: f32 = 0.28;
-/// Segundos del cierre (de nítido a lejos).
-const ZOOM_CLOSE_SECONDS: f32 = 0.22;
+/// Medidas del zoom del Launchpad para animar su desenfoque: las entrega el
+/// shell desde `dokka_theme::launchpad`; la plataforma no escribe medidas.
+#[derive(Debug, Clone, Copy)]
+pub struct LaunchpadBlurParams {
+    /// Desenfoque máximo al empezar a abrir y al terminar de cerrar.
+    pub blur_max: f32,
+    /// Segundos de la apertura (de lejos a nítido).
+    pub open_seconds: f32,
+    /// Segundos del cierre (de nítido a lejos).
+    pub close_seconds: f32,
+}
+
 /// Muestras de la curva (24 tramos lineales la clavan sin coste).
 const SAMPLE_COUNT: u32 = 24;
 /// Duración mínima para animar: por debajo se fija el valor directamente.
 const MIN_SECONDS: f32 = 0.001;
 
-/// Frenada suave del zoom, igual que `dokka_animation::ease_out_cubic`.
-fn ease_out_cubic(time: f32) -> f32 {
-    let rest = (1.0 - time).clamp(0.0, 1.0);
-    1.0 - rest * rest * rest
-}
-
 /// Lanza el desenfoque desde `from` hasta su destino (0 al abrir, máximo al
 /// cerrar) con la duración restante del zoom. `opening` es `true` al abrir.
+/// Si apenas queda tramo, fija el destino sin animar y no es un fallo.
 pub(crate) fn start_blur_animation(
     compositor: &Compositor,
     brush: &CompositionEffectBrush,
     from: f32,
     opening: bool,
+    params: &LaunchpadBlurParams,
 ) -> Result<()> {
-    let clamped = from.clamp(0.0, ZOOM_BLUR_MAX);
-    let reached = (clamped / ZOOM_BLUR_MAX).clamp(0.0, 1.0);
-    let progress = 1.0 - (1.0 - reached).cbrt();
-    let remaining = if opening {
-        progress * ZOOM_OPEN_SECONDS
+    let max = params.blur_max.max(0.0);
+    let clamped = from.clamp(0.0, max);
+    let reached = if max > 0.0 {
+        (clamped / max).clamp(0.0, 1.0)
     } else {
-        (1.0 - progress) * ZOOM_CLOSE_SECONDS
+        1.0
+    };
+    let progress = 1.0 - (1.0 - reached).cbrt();
+    let (remaining, target) = if opening {
+        (progress * params.open_seconds, 0.0)
+    } else {
+        ((1.0 - progress) * params.close_seconds, max)
     };
     if remaining < MIN_SECONDS {
-        return Err(windows::core::Error::from_thread());
+        return brush
+            .Properties()?
+            .InsertScalar(&HSTRING::from(BLUR_ANIMATABLE), target);
     }
     let animation = compositor.CreateScalarKeyFrameAnimation()?;
     for step in 0..=SAMPLE_COUNT {
@@ -64,7 +71,7 @@ pub(crate) fn start_blur_animation(
         } else {
             progress + (1.0 - progress) * ratio
         };
-        animation.InsertKeyFrame(ratio, ZOOM_BLUR_MAX * ease_out_cubic(current))?;
+        animation.InsertKeyFrame(ratio, max * ease_out_cubic(current))?;
     }
     animation.SetDuration(span(remaining))?;
     brush.StartAnimation(&HSTRING::from(BLUR_ANIMATABLE), &animation)

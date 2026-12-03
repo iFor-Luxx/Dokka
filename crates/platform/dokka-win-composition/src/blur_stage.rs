@@ -6,8 +6,10 @@
 //! directo, sin efectos. El pincel se crea una sola vez y se reutiliza; si
 //! falla, se sigue con el zoom clásico y el fallo se escribe una vez. El radio
 //! lo anima el compositor una vez por transición (`blur_animation`, misma curva
-//! y duración que el zoom) y no se toca mientras corre. Un giro relanza desde
-//! el valor actual; si lanzarla falla, se fija el valor pedido ese fotograma.
+//! y duración que el zoom, con las medidas que entrega el shell desde el tema)
+//! y no se toca mientras corre. Sin medidas se aplica el zoom clásico, sin
+//! crear el efecto. Un giro relanza desde el valor actual; si lanzarla falla,
+//! se fija el valor pedido ese fotograma.
 
 use dokka_scene::Scene;
 use windows::UI::Composition::{
@@ -16,7 +18,7 @@ use windows::UI::Composition::{
 use windows::core::{HSTRING, Result};
 use windows_numerics::{Vector2, Vector3};
 
-use crate::blur_animation::{ZOOM_BLUR_MAX, start_blur_animation};
+use crate::blur_animation::{LaunchpadBlurParams, start_blur_animation};
 use crate::blur_effect::{BLUR_ANIMATABLE, SOURCE_NAME, create_blur_factory};
 
 /// Por debajo de este radio se considera reposo y se oculta la copia.
@@ -29,6 +31,7 @@ pub(crate) struct BlurStage {
     brush: Option<CompositionEffectBrush>,
     surface: Option<CompositionVisualSurface>,
     sprite: Option<SpriteVisual>,
+    params: Option<LaunchpadBlurParams>,
     unsupported: bool,
     warned: bool,
     animating: bool,
@@ -43,6 +46,7 @@ impl BlurStage {
             brush: None,
             surface: None,
             sprite: None,
+            params: None,
             unsupported: false,
             warned: false,
             animating: false,
@@ -50,6 +54,11 @@ impl BlurStage {
             last_blur: 0.0,
             last_active: false,
         }
+    }
+
+    /// Recibe las medidas del zoom (tema, vía shell y `SceneRenderer`).
+    pub(crate) fn set_params(&mut self, params: Option<LaunchpadBlurParams>) {
+        self.params = params;
     }
 
     /// Escribe el fallo del desenfoque una sola vez en consola.
@@ -96,7 +105,8 @@ impl BlurStage {
             })?;
             return content.SetCenterPoint(center);
         }
-        if self.unsupported {
+        // Sin medidas del tema no hay efecto: camino clásico, sin crearlo.
+        if self.params.is_none() || self.unsupported {
             self.animating = false;
             self.last_blur = scene.blur;
             self.last_active = true;
@@ -129,14 +139,7 @@ impl BlurStage {
             }
         };
         if let Err(err) = self.apply_blurred(
-            compositor,
-            &surface,
-            &brush,
-            &sprite,
-            holder,
-            content,
-            scene,
-            center,
+            compositor, &surface, &brush, &sprite, holder, content, scene, center,
         ) {
             let detail = format!("al aplicar el desenfoque: {err}");
             self.warn_once(&detail);
@@ -174,16 +177,34 @@ impl BlurStage {
         center: Vector3,
     ) -> Result<()> {
         let bounds = scene.panel.bounds;
-        surface.SetSourceSize(Vector2 { X: bounds.width, Y: bounds.height })?;
+        surface.SetSourceSize(Vector2 {
+            X: bounds.width,
+            Y: bounds.height,
+        })?;
         self.kick_blur_animation(compositor, brush, scene.blur)?;
         holder.SetOpacity(0.0)?;
         content.SetOpacity(1.0)?;
-        content.SetScale(Vector3 { X: 1.0, Y: 1.0, Z: 1.0 })?;
+        content.SetScale(Vector3 {
+            X: 1.0,
+            Y: 1.0,
+            Z: 1.0,
+        })?;
         content.SetCenterPoint(center)?;
-        sprite.SetSize(Vector2 { X: bounds.width, Y: bounds.height })?;
-        sprite.SetOffset(Vector3 { X: bounds.x, Y: bounds.y, Z: 0.0 })?;
+        sprite.SetSize(Vector2 {
+            X: bounds.width,
+            Y: bounds.height,
+        })?;
+        sprite.SetOffset(Vector3 {
+            X: bounds.x,
+            Y: bounds.y,
+            Z: 0.0,
+        })?;
         sprite.SetCenterPoint(center)?;
-        sprite.SetScale(Vector3 { X: scene.scale, Y: scene.scale, Z: 1.0 })?;
+        sprite.SetScale(Vector3 {
+            X: scene.scale,
+            Y: scene.scale,
+            Z: 1.0,
+        })?;
         sprite.SetOpacity(scene.opacity)?;
         sprite.SetIsHitTestVisible(false)?;
         sprite.SetIsVisible(true)
@@ -198,8 +219,11 @@ impl BlurStage {
         brush: &CompositionEffectBrush,
         blur: f32,
     ) -> Result<()> {
+        let Some(params) = self.params else {
+            return Ok(());
+        };
         let opening = if !self.last_active {
-            blur >= ZOOM_BLUR_MAX * 0.5
+            blur >= params.blur_max * 0.5
         } else if (blur - self.last_blur).abs() <= DIRECTION_EPS {
             self.anim_opening
         } else {
@@ -210,7 +234,7 @@ impl BlurStage {
         if self.animating && opening == self.anim_opening {
             return Ok(());
         }
-        match start_blur_animation(compositor, brush, blur, opening) {
+        match start_blur_animation(compositor, brush, blur, opening, &params) {
             Ok(()) => {
                 self.animating = true;
                 self.anim_opening = opening;
