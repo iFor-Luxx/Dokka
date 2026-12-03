@@ -52,11 +52,15 @@ impl DockPaint {
 
 /// Dibuja la escena del dock salvo que ya esté en pantalla.
 /// Solo guarda lo pintado si `draw` va bien.
+/// Con el diagnóstico cuenta dibujado y saltado, y el primer dibujo real fija
+/// el tiempo de arranque; apagado no hace nada más.
 pub(crate) fn paint_dock(session: &mut DockSession, scene: &Scene) -> Result<(), Box<dyn Error>> {
     if session.dock_paint.scene.as_ref() == Some(scene) {
+        session.frame_stats.note_dock_skipped();
         return Ok(());
     }
     session.renderer.draw(scene)?;
+    session.frame_stats.note_dock_drawn();
     session.dock_paint.scene = Some(scene.clone());
     Ok(())
 }

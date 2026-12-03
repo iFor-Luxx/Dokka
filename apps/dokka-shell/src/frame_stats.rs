@@ -6,11 +6,20 @@
 //! `handle_frame`), su dibujado (el `render_and_watch` posterior) y el total,
 //! etiquetado con qué animaba. Al cerrar la racha (o cada 5 s si sigue)
 //! añade un resumen al final de `%LOCALAPPDATA%\Dokka\frame_stats.txt`.
+//! Además mide el reposo (eventos que no son `Frame` por grupo), cuántas
+//! veces se dibujó o se saltó el dock y el arranque hasta el primer dibujo;
+//! en reposo escribe como mucho cada 5 s con los eventos que ya llegan.
+//! La memoria del proceso no se mide: requeriría `unsafe` o tocar `platform`.
 //! Sin la variable no hace nada: cada método sale con un `if` y no reserva
 //! memoria. Nunca tira Dokka: los errores al escribir se ignoran en silencio
-//! y no bloquea el hilo: solo escribe al cerrar la racha, no por fotograma.
+//! y no bloquea el hilo: solo escribe al cerrar la racha o cada 5 s.
 
 use std::time::Instant;
+
+use dokka_win_surface::SurfaceEvent;
+
+use crate::frame_stats_events::EventStats;
+use crate::frame_stats_startup::StartupStats;
 
 /// Lupa, saltos y entrada: todo lo del dock salvo el auto-ocultado.
 pub(crate) const TAG_DOCK: u8 = 1 << 0;
@@ -29,6 +38,8 @@ pub(crate) const TAG_UPDATE: u8 = 1 << 5;
 const MAX_SAMPLES: usize = 2048;
 /// Cada cuánto se escribe mientras la racha sigue viva.
 const FLUSH_SECS: u64 = 5;
+/// Cada cuánto se escribe en reposo como mucho, con los eventos que ya llegan.
+const IDLE_FLUSH_SECS: u64 = 5;
 
 /// Un fotograma: periodo entre inicios (`None` en el primero de la racha),
 /// lógica, dibujado y total en segundos, más qué animaba (varias a la vez).
@@ -50,6 +61,10 @@ pub(crate) struct FrameStats {
     pending_tags: u8,
     last_flush: Option<Instant>,
     samples: Vec<Sample>,
+    events: EventStats,
+    startup: StartupStats,
+    idle_last_flush: Option<Instant>,
+    idle_pending: u64,
 }
 
 impl FrameStats {
@@ -69,6 +84,10 @@ impl FrameStats {
                 pending_tags: 0,
                 last_flush: None,
                 samples: Vec::with_capacity(MAX_SAMPLES),
+                events: EventStats::new(true),
+                startup: StartupStats::new(true),
+                idle_last_flush: None,
+                idle_pending: 0,
             }
         } else {
             Self::disabled()
@@ -86,6 +105,10 @@ impl FrameStats {
             pending_tags: 0,
             last_flush: None,
             samples: Vec::new(),
+            events: EventStats::new(false),
+            startup: StartupStats::new(false),
+            idle_last_flush: None,
+            idle_pending: 0,
         }
     }
 
@@ -170,6 +193,60 @@ impl FrameStats {
         self.logic_end = None;
         self.pending_tags = 0;
         self.last_flush = None;
+    }
+
+    /// Guarda el inicio de `main` para el arranque y el por segundo.
+    pub(crate) fn note_boot(&mut self, start: Instant) {
+        if !self.enabled {
+            return;
+        }
+        self.startup.note_boot(start);
+    }
+
+    /// Anota un evento que no es `Frame` con lo que tardó, y escribe en reposo
+    /// como mucho cada pocos segundos con los eventos que ya llegan.
+    pub(crate) fn record_event(&mut self, event: &SurfaceEvent, secs: f32) {
+        if !self.enabled {
+            return;
+        }
+        let kind = crate::frame_stats_events::classify(event);
+        self.events.record(kind, secs);
+        self.idle_pending += 1;
+        self.maybe_idle_flush();
+    }
+
+    /// Un dibujo real del dock terminado.
+    pub(crate) fn note_dock_drawn(&mut self) {
+        if !self.enabled {
+            return;
+        }
+        self.startup.note_drawn();
+    }
+
+    /// Un repintado del dock saltado por no cambiar.
+    pub(crate) fn note_dock_skipped(&mut self) {
+        if !self.enabled {
+            return;
+        }
+        self.startup.note_skipped();
+    }
+
+    /// Escribe reposo, arranque y dibujo si pasó la cadencia y hay novedades.
+    /// Sin temporizadores: la llama quien ya atiende el evento.
+    fn maybe_idle_flush(&mut self) {
+        if self.idle_pending == 0 {
+            return;
+        }
+        let now = Instant::now();
+        if let Some(last) = self.idle_last_flush
+            && last.elapsed().as_secs() < IDLE_FLUSH_SECS
+        {
+            return;
+        }
+        let elapsed = self.startup.elapsed_secs();
+        crate::frame_stats_report::append_idle_report(&self.events, &self.startup, elapsed);
+        self.idle_pending = 0;
+        self.idle_last_flush = Some(now);
     }
 
     /// Escribe lo acumulado y limpia, sin pedir nada a quien llama.
