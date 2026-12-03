@@ -10,7 +10,9 @@ mod dock_session;
 mod dock_tick;
 mod floating_panels;
 mod frame_stats;
+mod frame_stats_events;
 mod frame_stats_report;
+mod frame_stats_startup;
 mod handle_event;
 mod handle_frame;
 mod launchpad;
@@ -62,6 +64,8 @@ use crate::pinned_apps::load_pinned;
 use crate::taskbar_mode::{hide_taskbar_window, load_taskbar_mode, show_taskbar_window};
 
 fn main() -> Result<(), Box<dyn Error>> {
+    // Inicio para el diagnóstico de arranque (solo mide con la variable).
+    let boot_start = std::time::Instant::now();
     // Recupera la barra si un cierre anterior la dejó oculta (con su sitio).
     show_taskbar_window();
     // El recorrido va antes de crear nada: así Dokka no sale en su fondo y al
@@ -114,6 +118,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     )?;
     let explorer = explorer_app();
     let mut session = DockSession::new(renderer, explorer.id.clone());
+    // El diagnóstico guarda el inicio real para el arranque y el por segundo.
+    session.frame_stats.note_boot(boot_start);
     // El seguimiento incluye SOLO Preferencias del proceso propio, minimizada.
     session.remember_settings_window(surface.settings_handle());
     let _watcher = ChangeWatcher::start();
