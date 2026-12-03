@@ -1,14 +1,13 @@
 //! Copia desenfocada del contenido durante el zoom del Launchpad.
 //!
-//! Captura el contenedor `content` con un `CompositionVisualSurface` y lo pinta
-//! con un pincel de desenfoque gaussiano sobre un `SpriteVisual` hermano, encima
-//! del contenido. El contenido cuelga de un `holder` propio: con desenfoque
-//! activo el `holder` se oculta y solo se ve la copia, así no hay doble imagen,
-//! y la captura no pierde nitidez porque es del `content`. En reposo el
-//! `holder` se muestra y el contenido se ve directo, sin efectos activos. La
-//! fábrica se usa una sola vez para crear el pincel, que se reutiliza; si no se
-//! pueden crear o el pincel falla, se sigue con el zoom y el desvanecido
-//! clásicos y el fallo se escribe una sola vez en consola.
+//! Captura el `content` con un `CompositionVisualSurface` y lo pinta con un
+//! pincel gaussiano sobre un `SpriteVisual` hermano. Con desenfoque activo el
+//! `holder` se oculta y solo se ve la copia; en reposo se muestra el contenido
+//! directo, sin efectos. El pincel se crea una sola vez y se reutiliza; si
+//! falla, se sigue con el zoom clásico y el fallo se escribe una vez. El radio
+//! lo anima el compositor una vez por transición (`blur_animation`, misma curva
+//! y duración que el zoom) y no se toca mientras corre. Un giro relanza desde
+//! el valor actual; si lanzarla falla, se fija el valor pedido ese fotograma.
 
 use dokka_scene::Scene;
 use windows::UI::Composition::{
@@ -17,20 +16,25 @@ use windows::UI::Composition::{
 use windows::core::{HSTRING, Result};
 use windows_numerics::{Vector2, Vector3};
 
+use crate::blur_animation::{ZOOM_BLUR_MAX, start_blur_animation};
 use crate::blur_effect::{BLUR_ANIMATABLE, SOURCE_NAME, create_blur_factory};
 
 /// Por debajo de este radio se considera reposo y se oculta la copia.
 const BLUR_ACTIVE_MIN: f32 = 0.01;
+/// Para decidir la dirección: por encima se considera giro, no ruido.
+const DIRECTION_EPS: f32 = 0.001;
 
 /// Versión desenfocada del contenido, creada de forma perezosa.
 pub(crate) struct BlurStage {
     brush: Option<CompositionEffectBrush>,
     surface: Option<CompositionVisualSurface>,
     sprite: Option<SpriteVisual>,
-    /// `true` si el efecto no se pudo crear: no se reintenta.
     unsupported: bool,
-    /// `true` si el fallo ya se escribió en consola: no se repite.
     warned: bool,
+    animating: bool,
+    anim_opening: bool,
+    last_blur: f32,
+    last_active: bool,
 }
 
 impl BlurStage {
@@ -41,6 +45,10 @@ impl BlurStage {
             sprite: None,
             unsupported: false,
             warned: false,
+            animating: false,
+            anim_opening: true,
+            last_blur: 0.0,
+            last_active: false,
         }
     }
 
@@ -73,6 +81,9 @@ impl BlurStage {
         };
         backdrop.SetOpacity(scene.opacity)?;
         if scene.blur <= BLUR_ACTIVE_MIN {
+            self.stop_blur_animation();
+            self.last_blur = scene.blur;
+            self.last_active = false;
             if let Some(sprite) = &self.sprite {
                 sprite.SetIsVisible(false)?;
             }
@@ -86,6 +97,9 @@ impl BlurStage {
             return content.SetCenterPoint(center);
         }
         if self.unsupported {
+            self.animating = false;
+            self.last_blur = scene.blur;
+            self.last_active = true;
             return self.apply_classic(holder, content, scene, center);
         }
         if self.brush.is_none()
@@ -94,6 +108,9 @@ impl BlurStage {
             let detail = format!("al crear el efecto: {err}");
             self.warn_once(&detail);
             self.unsupported = true;
+            self.animating = false;
+            self.last_blur = scene.blur;
+            self.last_active = true;
             return self.apply_classic(holder, content, scene, center);
         }
         let (surface, brush, sprite) = match (
@@ -105,24 +122,49 @@ impl BlurStage {
             _ => {
                 self.warn_once("efecto creado sin pincel ni copia");
                 self.unsupported = true;
+                self.animating = false;
+                self.last_blur = scene.blur;
+                self.last_active = true;
                 return self.apply_classic(holder, content, scene, center);
             }
         };
-        if let Err(err) =
-            Self::apply_blurred(&surface, &brush, &sprite, holder, content, scene, center)
-        {
+        if let Err(err) = self.apply_blurred(
+            compositor,
+            &surface,
+            &brush,
+            &sprite,
+            holder,
+            content,
+            scene,
+            center,
+        ) {
             let detail = format!("al aplicar el desenfoque: {err}");
             self.warn_once(&detail);
+            self.animating = false;
+            self.last_blur = scene.blur;
+            self.last_active = true;
             return self.apply_classic(holder, content, scene, center);
         }
         Ok(())
     }
 
-    /// Copia desenfocada sobre el contenido: el `holder` oculta el contenido
-    /// nítido bajo la copia; la captura es del `content`, así que no le afecta
-    /// y sigue limpia. La copia visible lleva el desvanecido y la escala de la
-    /// escena.
+    /// Detiene el radio animado sin tocar el valor base: la copia queda oculta.
+    fn stop_blur_animation(&mut self) {
+        if !self.animating {
+            return;
+        }
+        if let Some(brush) = &self.brush {
+            let _ = brush.StopAnimation(&HSTRING::from(BLUR_ANIMATABLE));
+        }
+        self.animating = false;
+    }
+
+    /// Copia desenfocada: el `holder` oculta el contenido nítido bajo la copia
+    /// y la copia lleva el desvanecido y la escala. El radio lo anima el
+    /// compositor una vez por transición; un giro relanza y un fallo fija.
     fn apply_blurred(
+        &mut self,
+        compositor: &Compositor,
         surface: &CompositionVisualSurface,
         brush: &CompositionEffectBrush,
         sprite: &SpriteVisual,
@@ -132,39 +174,59 @@ impl BlurStage {
         center: Vector3,
     ) -> Result<()> {
         let bounds = scene.panel.bounds;
-        surface.SetSourceSize(Vector2 {
-            X: bounds.width,
-            Y: bounds.height,
-        })?;
-        brush
-            .Properties()?
-            .InsertScalar(&HSTRING::from(BLUR_ANIMATABLE), scene.blur)?;
+        surface.SetSourceSize(Vector2 { X: bounds.width, Y: bounds.height })?;
+        self.kick_blur_animation(compositor, brush, scene.blur)?;
         holder.SetOpacity(0.0)?;
         content.SetOpacity(1.0)?;
-        content.SetScale(Vector3 {
-            X: 1.0,
-            Y: 1.0,
-            Z: 1.0,
-        })?;
+        content.SetScale(Vector3 { X: 1.0, Y: 1.0, Z: 1.0 })?;
         content.SetCenterPoint(center)?;
-        sprite.SetSize(Vector2 {
-            X: bounds.width,
-            Y: bounds.height,
-        })?;
-        sprite.SetOffset(Vector3 {
-            X: bounds.x,
-            Y: bounds.y,
-            Z: 0.0,
-        })?;
+        sprite.SetSize(Vector2 { X: bounds.width, Y: bounds.height })?;
+        sprite.SetOffset(Vector3 { X: bounds.x, Y: bounds.y, Z: 0.0 })?;
         sprite.SetCenterPoint(center)?;
-        sprite.SetScale(Vector3 {
-            X: scene.scale,
-            Y: scene.scale,
-            Z: 1.0,
-        })?;
+        sprite.SetScale(Vector3 { X: scene.scale, Y: scene.scale, Z: 1.0 })?;
         sprite.SetOpacity(scene.opacity)?;
         sprite.SetIsHitTestVisible(false)?;
         sprite.SetIsVisible(true)
+    }
+
+    /// Lanza el radio una vez por transición y no lo toca mientras corre. Al
+    /// arrancar desde reposo, lejos (cerca del máximo) es apertura y cerca es
+    /// cierre; en transición, el giro se ve en la tendencia pedida.
+    fn kick_blur_animation(
+        &mut self,
+        compositor: &Compositor,
+        brush: &CompositionEffectBrush,
+        blur: f32,
+    ) -> Result<()> {
+        let opening = if !self.last_active {
+            blur >= ZOOM_BLUR_MAX * 0.5
+        } else if (blur - self.last_blur).abs() <= DIRECTION_EPS {
+            self.anim_opening
+        } else {
+            blur < self.last_blur
+        };
+        self.last_blur = blur;
+        self.last_active = true;
+        if self.animating && opening == self.anim_opening {
+            return Ok(());
+        }
+        match start_blur_animation(compositor, brush, blur, opening) {
+            Ok(()) => {
+                self.animating = true;
+                self.anim_opening = opening;
+                Ok(())
+            }
+            Err(err) => {
+                let detail = format!("al animar el desenfoque: {err}");
+                self.warn_once(&detail);
+                self.animating = false;
+                self.anim_opening = opening;
+                brush
+                    .Properties()?
+                    .InsertScalar(&HSTRING::from(BLUR_ANIMATABLE), blur)?;
+                Ok(())
+            }
+        }
     }
 
     /// Zoom y desvanecido sin desenfoque, como antes del efecto.

@@ -1,6 +1,7 @@
 //! Dibujo de escenas con el compositor de Windows.
 #![allow(unsafe_code)]
 
+mod blur_animation;
 mod blur_effect;
 mod blur_stage;
 mod composition_error;
