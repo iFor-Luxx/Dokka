@@ -2,8 +2,9 @@ use std::time::Instant;
 
 use windows::Win32::Graphics::Dwm::DwmFlush;
 use windows::Win32::UI::WindowsAndMessaging::{
-    DispatchMessageW, GetMessageW, KillTimer, MSG, PM_REMOVE, PeekMessageW, SW_SHOWNOACTIVATE,
-    SetTimer, ShowWindow, TranslateMessage, WA_INACTIVE, WM_QUIT, WM_TIMER,
+    DispatchMessageW, GetMessageW, KillTimer, MSG, PM_NOREMOVE, PM_REMOVE, PeekMessageW,
+    SW_SHOWNOACTIVATE, SetTimer, ShowWindow, TranslateMessage, WA_INACTIVE, WM_MOUSEMOVE, WM_QUIT,
+    WM_TIMER,
 };
 
 use crate::menubar_loop::read_menubar;
@@ -64,7 +65,14 @@ impl Surface {
                     if message.message == WM_QUIT {
                         return Ok(());
                     }
+                    if is_superseded_move(&message) {
+                        continue;
+                    }
                     if let Some(event) = self.process(&message, refresh_message, &mut state) {
+                        // La caché solo vale dentro de un evento: se olvida
+                        // antes de entregar para que la app consulte como
+                        // mucho una vez a Windows por evento.
+                        self.invalidate_cursor_cache();
                         // Lo que decide si se sigue animando es el fotograma de abajo.
                         handle(self, event);
                     }
@@ -74,6 +82,7 @@ impl Surface {
                     .map_or(0.0, |last| now.duration_since(last).as_secs_f32())
                     .min(LONGEST_FRAME_SECONDS);
                 last_frame = Some(now);
+                self.invalidate_cursor_cache();
                 is_animating = handle(self, SurfaceEvent::Frame { seconds });
                 // Espera al siguiente refresco de pantalla.
                 // SAFETY: no recibe argumentos.
@@ -88,7 +97,11 @@ impl Surface {
                     -1 => return Err(windows::core::Error::from_thread().into()),
                     _ => {}
                 }
+                if is_superseded_move(&message) {
+                    continue;
+                }
                 if let Some(event) = self.process(&message, refresh_message, &mut state) {
+                    self.invalidate_cursor_cache();
                     is_animating = handle(self, event);
                 }
             }
@@ -191,6 +204,24 @@ impl Surface {
         }
         None
     }
+}
+
+/// `true` si el movimiento actual ya está superado por otro encolado detrás:
+/// solo movimientos consecutivos de la misma ventana y con los mismos botones
+/// (`wParam`). Nunca salta clics, salidas ni teclas porque esos mensajes
+/// rompen la racha. El último de la ráfaga conserva su `TrackMouseEvent`, así
+/// que el aviso de salida (`PointerLeft`) sigue llegando igual.
+fn is_superseded_move(current: &MSG) -> bool {
+    if current.message != WM_MOUSEMOVE {
+        return false;
+    }
+    let mut next = MSG::default();
+    // SAFETY: `next` es escribible durante la llamada; espiar no quita nada.
+    let has_next = unsafe { PeekMessageW(&mut next, None, 0, 0, PM_NOREMOVE) }.as_bool();
+    if !has_next {
+        return false;
+    }
+    next.message == WM_MOUSEMOVE && next.hwnd == current.hwnd && next.wParam == current.wParam
 }
 
 /// Traduce un evento del dock a su equivalente del Launchpad.
