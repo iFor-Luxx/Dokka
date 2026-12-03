@@ -7,18 +7,61 @@ use windows::Win32::Storage::FileSystem::{
 };
 use windows::core::HSTRING;
 
+/// Tope generoso: lo visible se toca en cada fotograma y así no sale.
+const MAX_NAMES: usize = 512;
+
 /// Nombres descriptivos ya consultados, como "Google Chrome".
+/// Guarda hasta `MAX_NAMES` y expulsa el menos usado.
 #[derive(Debug, Default)]
 pub struct NameCache {
-    names: HashMap<PathBuf, Option<String>>,
+    names: HashMap<PathBuf, Entry>,
+    /// Reloj propio: cada consulta suma uno y marca la entrada.
+    clock: u64,
+}
+
+/// Nombre guardado junto a su último uso.
+#[derive(Debug, Default)]
+struct Entry {
+    name: Option<String>,
+    used: u64,
 }
 
 impl NameCache {
     pub fn name_for(&mut self, executable: &Path) -> Option<String> {
-        self.names
-            .entry(executable.to_path_buf())
-            .or_insert_with(|| file_description(executable))
-            .clone()
+        self.clock = self.clock.wrapping_add(1);
+        let now = self.clock;
+        if let Some(entry) = self.names.get_mut(executable) {
+            entry.used = now;
+            return entry.name.clone();
+        }
+        let name = file_description(executable);
+        self.names.insert(
+            executable.to_path_buf(),
+            Entry {
+                name: name.clone(),
+                used: now,
+            },
+        );
+        self.evict();
+        name
+    }
+
+    /// Expulsa los menos usados hasta volver al tope. Solo se recorre al
+    /// superar el tope; la consulta habitual solo marca el contador.
+    fn evict(&mut self) {
+        let mut over = self.names.len().saturating_sub(MAX_NAMES);
+        while over > 0 {
+            let oldest = self
+                .names
+                .iter()
+                .min_by_key(|(_, entry)| entry.used)
+                .map(|(key, _)| key.clone());
+            let Some(oldest) = oldest else {
+                return;
+            };
+            self.names.remove(&oldest);
+            over -= 1;
+        }
     }
 }
 

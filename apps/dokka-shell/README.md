@@ -103,7 +103,7 @@ el margen habitual.
 
 **No hace:** no contiene lógica. Se cierra con Ctrl+C.
 
-Mientras la barra de Windows deba estar oculta, se vuelve a ocultar en cada aviso y cada segundo, y se reactiva su ocultar automático si se perdió sin escribir en disco.
+Mientras la barra de Windows deba estar oculta, se vuelve a ocultar en cada aviso y cada 5 segundos por el `Tick`, y se reactiva su ocultar automático si se perdió sin escribir en disco.
 
 Traer una ventana al frente pasa siempre por `window_activation.rs`.
 
@@ -121,3 +121,15 @@ los pedidos (`Open` abre la ventana; `Install` instala y la abre para ver el
 avance); la ventana (centrada con sombra, arrastrable, rueda, Esc, repintado por
 `painted`) ejecuta `install`/`cancel`/`retry`/`close` y busca al abrir sin nada
 conocido.
+
+Diagnóstico `DOKKA_FRAME_STATS=1` (temporal, `frame_stats*.rs`): escribe
+`%LOCALAPPDATA%\Dokka\frame_stats.txt` con las rachas de `Frame` (como antes,
+cada 5 s si siguen) y, en reposo, como mucho cada 5 s con los eventos que ya
+llegan (sin temporizadores): por grupo (`tick`, `refresh`, `puntero` con
+movimientos y salidas, `otros`) cuántos hubo, duración media/p95/máx y cuántos
+por segundo desde el arranque; arranque en ms desde el inicio de `main` hasta
+terminar el primer dibujo del dock (`pendiente` si aún no dibujó); y cuántas
+veces se dibujó el dock y cuántas se saltó por no cambiar (`dock_paint.rs`).
+Muestras acotadas a 2048 por serie. La memoria del proceso no se mide: con lo
+permitido (sin `unsafe` en `apps/`, sin dependencias nuevas, sin tocar
+`platform/`) no hay forma de leerla. Sin la variable no reserva ni mide.

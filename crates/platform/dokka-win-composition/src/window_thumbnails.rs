@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::ffi::c_void;
 
 use dokka_scene::{Rect, Thumbnail};
@@ -18,12 +18,29 @@ const FALLBACK_ASPECT: f32 = 1.6;
 /// Ventana de origen y cuántas veces apareció antes en la misma escena.
 type Key = (u64, usize);
 
+/// Cada cuántos `show` se vuelve a preguntar el tamaño de origen.
+/// La ventana puede redimensionarse con la previa abierta, así que no se
+/// cachea para siempre: con la previa quieta el tamaño se relee como mucho
+/// cada N fotogramas y `DwmUpdateThumbnailProperties` no se repite.
+const SOURCE_REFRESH_EVERY: u64 = 30;
+
+/// Lo último enviado a DWM por miniatura: si nada cambia, no se llama.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Placed {
+    rect: [i32; 4],
+    opacity: u8,
+    source: [i32; 2],
+    queried_at: u64,
+}
+
 /// Miniaturas en vivo que Windows compone sobre la ventana de Dokka.
 pub(crate) struct WindowThumbnails {
     destination: HWND,
     /// Píxeles por unidad lógica.
     scale: f32,
     registered: HashMap<Key, isize>,
+    placed: HashMap<Key, Placed>,
+    tick: u64,
 }
 
 impl WindowThumbnails {
@@ -32,6 +49,8 @@ impl WindowThumbnails {
             destination,
             scale,
             registered: HashMap::new(),
+            placed: HashMap::new(),
+            tick: 0,
         }
     }
 
@@ -58,24 +77,24 @@ impl WindowThumbnails {
             .chain(scaled.iter().map(|item| (item, opacity)))
             .collect();
         // Una misma ventana puede verse en el dock y en un panel a la vez.
-        let keys: Vec<Key> = all
-            .iter()
-            .enumerate()
-            .map(|(index, (item, _))| {
-                let before = all[..index]
-                    .iter()
-                    .filter(|(other, _)| other.window == item.window)
-                    .count();
-                (item.window, before)
-            })
-            .collect();
+        let mut seen: HashMap<u64, usize> = HashMap::new();
+        let mut keys: Vec<Key> = Vec::with_capacity(all.len());
+        for (item, _) in &all {
+            let count = seen.entry(item.window).or_insert(0);
+            keys.push((item.window, *count));
+            *count += 1;
+        }
+        self.tick = self.tick.wrapping_add(1);
+        let wanted: HashSet<Key> = keys.iter().copied().collect();
+        let placed = &mut self.placed;
         self.registered.retain(|key, handle| {
-            let wanted = keys.contains(key);
-            if !wanted {
+            let keep = wanted.contains(key);
+            if !keep {
                 // SAFETY: `handle` se registró aquí y se libera una sola vez.
                 let _ = unsafe { DwmUnregisterThumbnail(*handle) };
+                placed.remove(key);
             }
-            wanted
+            keep
         });
 
         for (key, (thumbnail, opacity)) in keys.into_iter().zip(all) {
@@ -93,35 +112,81 @@ impl WindowThumbnails {
                     handle
                 }
             };
-            self.place(handle, thumbnail, opacity)?;
+            self.place(key, handle, thumbnail, opacity)?;
         }
         Ok(())
     }
 
-    fn place(&self, handle: isize, thumbnail: &Thumbnail, opacity: u8) -> Result<()> {
-        // SAFETY: `handle` es un registro vigente.
-        let source = unsafe { DwmQueryThumbnailSourceSize(handle) }?;
-        let aspect = if source.cx > 0 && source.cy > 0 {
-            source.cx as f32 / source.cy as f32
+    fn place(&mut self, key: Key, handle: isize, thumbnail: &Thumbnail, opacity: u8) -> Result<()> {
+        let last = self.placed.get(&key).copied();
+        let tick = self.tick;
+        let due = match last {
+            None => true,
+            Some(sent) => tick.wrapping_sub(sent.queried_at) >= SOURCE_REFRESH_EVERY,
+        };
+        let source = if due {
+            // SAFETY: `handle` es un registro vigente.
+            let size = unsafe { DwmQueryThumbnailSourceSize(handle) }?;
+            [size.cx, size.cy]
+        } else {
+            last.map(|sent| sent.source).unwrap_or([0, 0])
+        };
+        let aspect = if source[0] > 0 && source[1] > 0 {
+            source[0] as f32 / source[1] as f32
         } else {
             FALLBACK_ASPECT
         };
         let area = fit_thumbnail(thumbnail, aspect);
         let pixels = |value: f32| (value * self.scale).round() as i32;
+        let rect = [
+            pixels(area.x),
+            pixels(area.y),
+            pixels(area.x + area.width),
+            pixels(area.y + area.height),
+        ];
+        let stamped = if due {
+            tick
+        } else {
+            last.map(|sent| sent.queried_at).unwrap_or(tick)
+        };
+        if last.map(|sent| (sent.rect, sent.opacity)) == Some((rect, opacity)) {
+            // Nada visible cambió: se guarda el refresco sin llamar a DWM.
+            self.placed.insert(
+                key,
+                Placed {
+                    rect,
+                    opacity,
+                    source,
+                    queried_at: stamped,
+                },
+            );
+            return Ok(());
+        }
         let properties = DWM_THUMBNAIL_PROPERTIES {
             dwFlags: DWM_TNP_RECTDESTINATION | DWM_TNP_VISIBLE | DWM_TNP_OPACITY,
             rcDestination: RECT {
-                left: pixels(area.x),
-                top: pixels(area.y),
-                right: pixels(area.x + area.width),
-                bottom: pixels(area.y + area.height),
+                left: rect[0],
+                top: rect[1],
+                right: rect[2],
+                bottom: rect[3],
             },
             opacity,
             fVisible: true.into(),
             ..Default::default()
         };
         // SAFETY: `properties` indica en `dwFlags` los campos que rellena.
-        unsafe { DwmUpdateThumbnailProperties(handle, &properties) }
+        unsafe { DwmUpdateThumbnailProperties(handle, &properties)? };
+        // Solo se guarda si tuvo éxito: si falla se reintenta el próximo fotograma.
+        self.placed.insert(
+            key,
+            Placed {
+                rect,
+                opacity,
+                source,
+                queried_at: stamped,
+            },
+        );
+        Ok(())
     }
 }
 

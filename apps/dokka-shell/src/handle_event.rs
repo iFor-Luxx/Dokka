@@ -31,6 +31,7 @@ pub(crate) fn handle_event(
         return handle_event_inner(session, surface, event);
     }
     let is_frame = matches!(&event, SurfaceEvent::Frame { .. });
+    let start = std::time::Instant::now();
     let result = handle_event_inner(session, surface, event);
     if is_frame {
         session.frame_stats.end_frame();
@@ -38,6 +39,10 @@ pub(crate) fn handle_event(
         if !session.is_animating() {
             session.frame_stats.finish_streak();
         }
+    } else {
+        session
+            .frame_stats
+            .record_event(&event, start.elapsed().as_secs_f32());
     }
     result
 }
@@ -213,14 +218,11 @@ fn handle_event_inner(
             session.resize(surface)?;
         }
         SurfaceEvent::Tick => {
-            crate::taskbar_mode::keep_taskbar_hidden(session);
+            crate::dock_tick::tick_dock(session, surface)?;
             session.update_clock_and_trash();
             crate::settings_system::tick_datetime(session);
             crate::updates::tick_updates(session, surface);
             preview_safety::check_preview_cursor(session, surface);
-            if session.refresh_occlusion() {
-                session.resize(surface)?;
-            }
             if session.launchpad.is_open() {
                 session.launchpad.tick();
             }

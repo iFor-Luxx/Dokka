@@ -3,12 +3,16 @@
 //! Parte de la herramienta temporal `frame_stats`: construye el texto y lo
 //! añade al final del fichero. No mide nada: ordena copias al escribir,
 //! nunca por fotograma. Los errores al escribir se ignoran en silencio.
+//! También escribe el resumen de reposo (eventos que no son `Frame`),
+//! arranque y dibujos del dock.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::frame_stats::{
     Sample, TAG_CONTROL, TAG_DOCK, TAG_HIDE, TAG_LAUNCHPAD, TAG_PREVIEWS, TAG_UPDATE,
 };
+use crate::frame_stats_events::EventStats;
+use crate::frame_stats_startup::StartupStats;
 
 /// Etiquetas en el orden del resumen, con su nombre de fichero.
 const LABELS: [(&str, u8); 6] = [
@@ -23,6 +27,19 @@ const LABELS: [(&str, u8); 6] = [
 /// Añade el resumen de la racha al final del fichero.
 pub(crate) fn append_report(samples: &[Sample]) {
     append_text(&build(samples));
+}
+
+/// Añade el resumen de reposo, arranque y dibujo al final del fichero.
+pub(crate) fn append_idle_report(events: &EventStats, startup: &StartupStats, elapsed_secs: f32) {
+    let mut out = String::new();
+    out.push_str(&format!(
+        "hora_unix={} reposo: desde_arranque_s={:.1}\n",
+        now_stamp(),
+        elapsed_secs
+    ));
+    out.push_str(&events.summary_text(elapsed_secs));
+    out.push_str(&startup.summary_text());
+    append_text(&out);
 }
 
 /// Texto del resumen: cabecera con la hora, total y desglose por etiqueta.

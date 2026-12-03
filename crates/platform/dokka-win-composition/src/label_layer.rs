@@ -6,6 +6,7 @@ use windows::UI::Composition::{
 use windows::core::Result;
 use windows_numerics::{Vector2, Vector3};
 
+use crate::label_measure::LabelMeasure;
 use crate::label_pointer::LabelPointer;
 use crate::painter::Painter;
 use crate::windows_color::windows_color;
@@ -25,6 +26,7 @@ pub(crate) struct LabelLayer {
     text_visual: SpriteVisual,
     chrome: Option<LabelChromeStyle>,
     text_style: Option<LabelTextStyle>,
+    measure: Option<LabelMeasure>,
     text_size: Vector2,
 }
 
@@ -97,6 +99,7 @@ impl LabelLayer {
             text_visual,
             chrome: None,
             text_style: None,
+            measure: None,
             text_size: Vector2::default(),
         })
     }
@@ -108,7 +111,21 @@ impl LabelLayer {
         label: &Label,
     ) -> Result<()> {
         self.set_visible(true)?;
-        let (text_width, text_height) = painter.measure_label(label)?;
+        let scale_bits = painter.scale().to_bits();
+        let (text_width, text_height) = match &self.measure {
+            Some(cached) if cached.matches(label, scale_bits) => cached.size,
+            _ => {
+                let size = painter.measure_label(label)?;
+                let measure = LabelMeasure {
+                    content: label.text.clone(),
+                    size_bits: label.font_size.to_bits(),
+                    scale_bits,
+                    size,
+                };
+                self.measure = Some(measure);
+                size
+            }
+        };
         let width = (text_width + label.padding_x * 2.0).ceil();
         let body = (text_height + label.padding_y * 2.0).ceil();
         match label.side {

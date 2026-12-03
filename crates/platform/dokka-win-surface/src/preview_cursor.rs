@@ -16,7 +16,25 @@ impl Surface {
     /// Tiene en cuenta el DPI y solo vale dentro de las zonas activas: la
     /// superpuesta y la vista grande dejan pasar el ratón, así que el cursor
     /// sobre sus botones sigue contando como sobre el dock.
+    /// La primera consulta de cada evento/fotograma pregunta a Windows y las
+    /// siguientes reutilizan ese valor hasta la próxima invalidación.
     pub fn cursor_over_dock(&self) -> Option<(f32, f32)> {
+        if let Some(cached) = self.cursor_cache.get() {
+            return cached;
+        }
+        let result = self.cursor_over_dock_uncached();
+        self.cursor_cache.set(Some(result));
+        result
+    }
+
+    /// Olvida el valor guardado: se llama antes de entregar cada evento a la
+    /// app y cuando cambian la ventana o las zonas activas.
+    pub(crate) fn invalidate_cursor_cache(&self) {
+        self.cursor_cache.set(None);
+    }
+
+    /// Consulta real a Windows, sin caché.
+    fn cursor_over_dock_uncached(&self) -> Option<(f32, f32)> {
         // SAFETY: `point` y `area` son escribibles durante cada llamada y la
         // ventana es propia.
         unsafe {
