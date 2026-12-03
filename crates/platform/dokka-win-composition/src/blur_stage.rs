@@ -18,41 +18,38 @@ use windows::UI::Composition::{
 use windows::core::{HSTRING, Result};
 use windows_numerics::{Vector2, Vector3};
 
-use crate::blur_animation::{LaunchpadBlurParams, start_blur_animation};
+use crate::blur_animation::LaunchpadBlurParams;
 use crate::blur_effect::{BLUR_ANIMATABLE, SOURCE_NAME, create_blur_factory};
+use crate::blur_transition::BlurTransition;
 
 /// Por debajo de este radio se considera reposo y se oculta la copia.
 const BLUR_ACTIVE_MIN: f32 = 0.01;
-/// Para decidir la dirección: por encima se considera giro, no ruido.
-const DIRECTION_EPS: f32 = 0.001;
+
+/// Superficie, pincel y copia del desenfoque, creados una sola vez.
+#[derive(Clone)]
+struct BlurTargets {
+    surface: CompositionVisualSurface,
+    brush: CompositionEffectBrush,
+    sprite: SpriteVisual,
+}
 
 /// Versión desenfocada del contenido, creada de forma perezosa.
 pub(crate) struct BlurStage {
-    brush: Option<CompositionEffectBrush>,
-    surface: Option<CompositionVisualSurface>,
-    sprite: Option<SpriteVisual>,
+    targets: Option<BlurTargets>,
     params: Option<LaunchpadBlurParams>,
     unsupported: bool,
     warned: bool,
-    animating: bool,
-    anim_opening: bool,
-    last_blur: f32,
-    last_active: bool,
+    transition: BlurTransition,
 }
 
 impl BlurStage {
     pub(crate) fn new() -> Self {
         Self {
-            brush: None,
-            surface: None,
-            sprite: None,
+            targets: None,
             params: None,
             unsupported: false,
             warned: false,
-            animating: false,
-            anim_opening: true,
-            last_blur: 0.0,
-            last_active: false,
+            transition: BlurTransition::new(),
         }
     }
 
@@ -63,8 +60,13 @@ impl BlurStage {
 
     /// Escribe el fallo del desenfoque una sola vez en consola.
     fn warn_once(&mut self, detail: &str) {
-        if !self.warned {
-            self.warned = true;
+        Self::warn_flagged(&mut self.warned, detail);
+    }
+
+    /// Marca el aviso único; la transición avisa por aquí sin duplicar el texto.
+    fn warn_flagged(warned: &mut bool, detail: &str) {
+        if !*warned {
+            *warned = true;
             eprintln!("[dokka-win-composition] desenfoque desactivado ({detail})");
         }
     }
@@ -90,11 +92,11 @@ impl BlurStage {
         };
         backdrop.SetOpacity(scene.opacity)?;
         if scene.blur <= BLUR_ACTIVE_MIN {
-            self.stop_blur_animation();
-            self.last_blur = scene.blur;
-            self.last_active = false;
-            if let Some(sprite) = &self.sprite {
-                sprite.SetIsVisible(false)?;
+            self.transition
+                .stop(self.targets.as_ref().map(|targets| &targets.brush));
+            self.transition.note_rest(scene.blur);
+            if let Some(targets) = &self.targets {
+                targets.sprite.SetIsVisible(false)?;
             }
             holder.SetOpacity(1.0)?;
             content.SetOpacity(scene.opacity)?;
@@ -107,59 +109,34 @@ impl BlurStage {
         }
         // Sin medidas del tema no hay efecto: camino clásico, sin crearlo.
         if self.params.is_none() || self.unsupported {
-            self.animating = false;
-            self.last_blur = scene.blur;
-            self.last_active = true;
+            self.transition.note_fallback(scene.blur);
             return self.apply_classic(holder, content, scene, center);
         }
-        if self.brush.is_none()
+        if self.targets.is_none()
             && let Err(err) = self.ensure(compositor, root, content)
         {
             let detail = format!("al crear el efecto: {err}");
             self.warn_once(&detail);
             self.unsupported = true;
-            self.animating = false;
-            self.last_blur = scene.blur;
-            self.last_active = true;
+            self.transition.note_fallback(scene.blur);
             return self.apply_classic(holder, content, scene, center);
         }
-        let (surface, brush, sprite) = match (
-            self.surface.clone(),
-            self.brush.clone(),
-            self.sprite.clone(),
-        ) {
-            (Some(surface), Some(brush), Some(sprite)) => (surface, brush, sprite),
+        let targets = match self.targets.clone() {
+            Some(targets) => targets,
             _ => {
                 self.warn_once("efecto creado sin pincel ni copia");
                 self.unsupported = true;
-                self.animating = false;
-                self.last_blur = scene.blur;
-                self.last_active = true;
+                self.transition.note_fallback(scene.blur);
                 return self.apply_classic(holder, content, scene, center);
             }
         };
-        if let Err(err) = self.apply_blurred(
-            compositor, &surface, &brush, &sprite, holder, content, scene, center,
-        ) {
+        if let Err(err) = self.apply_blurred(compositor, &targets, holder, content, scene, center) {
             let detail = format!("al aplicar el desenfoque: {err}");
             self.warn_once(&detail);
-            self.animating = false;
-            self.last_blur = scene.blur;
-            self.last_active = true;
+            self.transition.note_fallback(scene.blur);
             return self.apply_classic(holder, content, scene, center);
         }
         Ok(())
-    }
-
-    /// Detiene el radio animado sin tocar el valor base: la copia queda oculta.
-    fn stop_blur_animation(&mut self) {
-        if !self.animating {
-            return;
-        }
-        if let Some(brush) = &self.brush {
-            let _ = brush.StopAnimation(&HSTRING::from(BLUR_ANIMATABLE));
-        }
-        self.animating = false;
     }
 
     /// Copia desenfocada: el `holder` oculta el contenido nítido bajo la copia
@@ -168,20 +145,29 @@ impl BlurStage {
     fn apply_blurred(
         &mut self,
         compositor: &Compositor,
-        surface: &CompositionVisualSurface,
-        brush: &CompositionEffectBrush,
-        sprite: &SpriteVisual,
+        targets: &BlurTargets,
         holder: &ContainerVisual,
         content: &ContainerVisual,
         scene: &Scene,
         center: Vector3,
     ) -> Result<()> {
         let bounds = scene.panel.bounds;
-        surface.SetSourceSize(Vector2 {
+        targets.surface.SetSourceSize(Vector2 {
             X: bounds.width,
             Y: bounds.height,
         })?;
-        self.kick_blur_animation(compositor, brush, scene.blur)?;
+        {
+            let params = self.params;
+            let (transition, warned) = (&mut self.transition, &mut self.warned);
+            let mut warn = |detail: &str| Self::warn_flagged(&mut *warned, detail);
+            transition.kick(
+                compositor,
+                &targets.brush,
+                scene.blur,
+                params.as_ref(),
+                &mut warn,
+            )?;
+        }
         holder.SetOpacity(0.0)?;
         content.SetOpacity(1.0)?;
         content.SetScale(Vector3 {
@@ -190,67 +176,24 @@ impl BlurStage {
             Z: 1.0,
         })?;
         content.SetCenterPoint(center)?;
-        sprite.SetSize(Vector2 {
+        targets.sprite.SetSize(Vector2 {
             X: bounds.width,
             Y: bounds.height,
         })?;
-        sprite.SetOffset(Vector3 {
+        targets.sprite.SetOffset(Vector3 {
             X: bounds.x,
             Y: bounds.y,
             Z: 0.0,
         })?;
-        sprite.SetCenterPoint(center)?;
-        sprite.SetScale(Vector3 {
+        targets.sprite.SetCenterPoint(center)?;
+        targets.sprite.SetScale(Vector3 {
             X: scene.scale,
             Y: scene.scale,
             Z: 1.0,
         })?;
-        sprite.SetOpacity(scene.opacity)?;
-        sprite.SetIsHitTestVisible(false)?;
-        sprite.SetIsVisible(true)
-    }
-
-    /// Lanza el radio una vez por transición y no lo toca mientras corre. Al
-    /// arrancar desde reposo, lejos (cerca del máximo) es apertura y cerca es
-    /// cierre; en transición, el giro se ve en la tendencia pedida.
-    fn kick_blur_animation(
-        &mut self,
-        compositor: &Compositor,
-        brush: &CompositionEffectBrush,
-        blur: f32,
-    ) -> Result<()> {
-        let Some(params) = self.params else {
-            return Ok(());
-        };
-        let opening = if !self.last_active {
-            blur >= params.blur_max * 0.5
-        } else if (blur - self.last_blur).abs() <= DIRECTION_EPS {
-            self.anim_opening
-        } else {
-            blur < self.last_blur
-        };
-        self.last_blur = blur;
-        self.last_active = true;
-        if self.animating && opening == self.anim_opening {
-            return Ok(());
-        }
-        match start_blur_animation(compositor, brush, blur, opening, &params) {
-            Ok(()) => {
-                self.animating = true;
-                self.anim_opening = opening;
-                Ok(())
-            }
-            Err(err) => {
-                let detail = format!("al animar el desenfoque: {err}");
-                self.warn_once(&detail);
-                self.animating = false;
-                self.anim_opening = opening;
-                brush
-                    .Properties()?
-                    .InsertScalar(&HSTRING::from(BLUR_ANIMATABLE), blur)?;
-                Ok(())
-            }
-        }
+        targets.sprite.SetOpacity(scene.opacity)?;
+        targets.sprite.SetIsHitTestVisible(false)?;
+        targets.sprite.SetIsVisible(true)
     }
 
     /// Zoom y desvanecido sin desenfoque, como antes del efecto.
@@ -261,8 +204,8 @@ impl BlurStage {
         scene: &Scene,
         center: Vector3,
     ) -> Result<()> {
-        if let Some(sprite) = &self.sprite {
-            sprite.SetIsVisible(false)?;
+        if let Some(targets) = &self.targets {
+            targets.sprite.SetIsVisible(false)?;
         }
         holder.SetOpacity(1.0)?;
         content.SetOpacity(scene.opacity)?;
@@ -295,9 +238,11 @@ impl BlurStage {
         sprite.SetIsHitTestVisible(false)?;
         sprite.SetIsVisible(false)?;
         root.Children()?.InsertAtTop(&sprite)?;
-        self.surface = Some(surface);
-        self.brush = Some(brush);
-        self.sprite = Some(sprite);
+        self.targets = Some(BlurTargets {
+            surface,
+            brush,
+            sprite,
+        });
         Ok(())
     }
 }

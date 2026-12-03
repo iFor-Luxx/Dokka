@@ -4,6 +4,7 @@
 mod blur_animation;
 mod blur_effect;
 mod blur_stage;
+mod blur_transition;
 mod composition_error;
 mod controls_layer;
 mod cursor_layer;
