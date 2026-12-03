@@ -2,6 +2,7 @@ use dokka_scene::{Color, Panel, Scene, Shadow};
 use windows::UI::Composition::{Compositor, ContainerVisual};
 use windows::core::Result;
 
+use crate::blur_animation::LaunchpadBlurParams;
 use crate::blur_stage::BlurStage;
 use crate::cursor_layer::CursorLayer;
 use crate::divider_layer::DividerLayer;
@@ -228,6 +229,11 @@ impl SceneLayers {
             return Err(windows::core::Error::from_thread());
         };
         overlay.start_enter(compositor, order)
+    }
+
+    /// Recibe las medidas del zoom del Launchpad para animar su desenfoque.
+    pub(crate) fn set_blur_params(&mut self, params: Option<LaunchpadBlurParams>) {
+        self.blur.set_params(params);
     }
 
     /// Desvanece el fondo y deja escala, opacidad y desenfoque del contenido en

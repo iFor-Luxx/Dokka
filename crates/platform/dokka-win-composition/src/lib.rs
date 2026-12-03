@@ -1,8 +1,10 @@
 //! Dibujo de escenas con el compositor de Windows.
 #![allow(unsafe_code)]
 
+mod blur_animation;
 mod blur_effect;
 mod blur_stage;
+mod blur_transition;
 mod composition_error;
 mod controls_layer;
 mod cursor_layer;
@@ -54,6 +56,7 @@ mod window_handles;
 mod window_thumbnails;
 mod windows_color;
 
+pub use blur_animation::LaunchpadBlurParams;
 pub use composition_error::CompositionError;
 pub use installer_entry::InstallerEntryData;
 pub use installer_renderer::{InstallerPhoto, InstallerRenderer};

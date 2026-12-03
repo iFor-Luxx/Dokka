@@ -11,6 +11,7 @@ use windows::core::{Interface, Result};
 use windows_numerics::Vector3;
 
 use crate::CompositionError;
+use crate::blur_animation::LaunchpadBlurParams;
 use crate::controls_layer::ControlsLayer;
 use crate::large_preview::LargePreview;
 use crate::painter::Painter;
@@ -32,6 +33,8 @@ pub struct SceneRenderer {
     preview_error_logged: bool,
     layers: Option<SceneLayers>,
     launchpad_layers: Option<SceneLayers>,
+    /// Medidas del zoom del Launchpad (tema, vía shell) para su desenfoque.
+    launchpad_blur_params: Option<LaunchpadBlurParams>,
     settings_layers: Option<SceneLayers>,
     pub(crate) menubar_layers: Option<SceneLayers>,
     pub(crate) update_layers: Option<SceneLayers>,
@@ -100,16 +103,31 @@ impl SceneRenderer {
         self.preview.hide();
     }
 
+    /// Medidas del zoom del Launchpad (tema, vía shell) para su desenfoque.
+    /// Sin ellas, el Launchpad usa el zoom clásico.
+    pub fn set_launchpad_blur_params(&mut self, params: LaunchpadBlurParams) {
+        self.launchpad_blur_params = Some(params);
+        if let Some(layers) = self.launchpad_layers.as_mut() {
+            layers.set_blur_params(Some(params));
+        }
+    }
+
     /// Muestra el Launchpad a pantalla completa en su propio árbol visual.
     pub fn draw_launchpad(&mut self, scene: &Scene) -> std::result::Result<(), CompositionError> {
-        let layers = self.launchpad_layers.take();
-        self.launchpad_layers = Some(Self::apply_tree(
+        let taken = self.launchpad_layers.take();
+        let rebuilt = taken.as_ref().is_none_or(|layers| !layers.matches(scene));
+        let mut layers = Self::apply_tree(
             &self.compositor,
             &self.painter,
             &self.launchpad.root,
-            layers,
+            taken,
             scene,
-        )?);
+        )?;
+        if rebuilt {
+            layers.set_blur_params(self.launchpad_blur_params);
+            layers.apply_stage(&self.compositor, scene)?;
+        }
+        self.launchpad_layers = Some(layers);
         Ok(())
     }
     pub fn draw_settings(&mut self, scene: &Scene) -> std::result::Result<(), CompositionError> {
@@ -174,6 +192,7 @@ impl SceneRenderer {
             preview_error_logged: false,
             layers: None,
             launchpad_layers: None,
+            launchpad_blur_params: None,
             settings_layers: None,
             menubar_layers: None,
             update_layers: None,

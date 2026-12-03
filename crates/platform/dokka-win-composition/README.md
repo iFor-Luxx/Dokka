@@ -32,7 +32,10 @@ sus capas igual que los anteriores. La ventana blanca de actualización usa un s
 (`draw_update` en `scene_update.rs`, con `WindowHandles.update`). Durante su zoom, `blur_stage` captura el contenido con un `CompositionVisualSurface`
 y lo muestra desenfocado con un pincel gaussiano (`blur_effect`, propiedad animable `Blur.BlurAmount`); con desenfoque
 activo el `holder` se oculta y solo se ve la copia (sin doble imagen), y en reposo la
-copia se oculta y no hay efectos activos. Si el efecto no se puede crear, se sigue con zoom y desvanecido. La franja
+copia se oculta y no hay efectos activos. Las medidas del zoom (máximo y
+duraciones de `dokka_theme::launchpad`) las entrega el shell con
+`SceneRenderer::set_launchpad_blur_params`; sin ellas se aplica el zoom
+clásico, sin crear el efecto. Si el efecto no se puede crear, se sigue con zoom y desvanecido. La franja
 de Preferencias (`header_veil`) cuelga un desenfoque progresivo reutilizable (`gradual_blur_layer`: capas de borde duro cada vez
 más cortas y fuertes y un lavado del color de fondo en curva) con la cabecera por encima;
 si el desenfoque no se puede crear, queda el lavado. Los dibujos (incluidos los glifos Lucide, con la fuente en

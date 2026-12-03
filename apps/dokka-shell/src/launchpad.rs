@@ -5,6 +5,7 @@ use std::error::Error;
 use dokka_contracts::{AppCatalog, AppLauncher};
 use dokka_launchpad::{LaunchpadAction, merge_apps};
 use dokka_scene::Size;
+use dokka_win_composition::LaunchpadBlurParams;
 use dokka_win_surface::Surface;
 
 use crate::dock_session::DockSession;
@@ -44,6 +45,14 @@ pub(crate) fn open_launchpad(
         .collect();
     let apps = merge_apps(&catalog, &pinned, &session.explorer);
     session.launchpad.open(apps);
+    // El compositor anima el desenfoque con las medidas del tema.
+    session
+        .renderer
+        .set_launchpad_blur_params(LaunchpadBlurParams {
+            blur_max: dokka_theme::launchpad::ZOOM_BLUR_MAX,
+            open_seconds: dokka_theme::launchpad::ZOOM_OPEN_SECONDS,
+            close_seconds: dokka_theme::launchpad::ZOOM_CLOSE_SECONDS,
+        });
     surface.launchpad_show()?;
     surface.launchpad_opened()?;
     Ok(())
