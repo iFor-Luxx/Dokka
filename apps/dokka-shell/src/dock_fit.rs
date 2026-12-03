@@ -13,6 +13,9 @@ impl DockSession {
     /// En vertical encoge si hay muchas apps para caber bajo la barra superior;
     /// si algo no puede calcularse, abajo y visible (falla sola).
     pub(crate) fn resize(&mut self, surface: &mut Surface) -> Result<(), Box<dyn Error>> {
+        // La ventana se recoloca: la escena guardada ya no vale, se dibuja
+        // la próxima vez aunque sea igual (cubre a todos los que llaman).
+        self.dock_paint.forget();
         let position = self.preferences.dock.position;
         // Con una app ocupando, el dock baja hasta el monitor completo para
         // que la línea quede al borde; si no, usa el área de trabajo.

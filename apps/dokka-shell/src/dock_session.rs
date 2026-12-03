@@ -24,7 +24,7 @@ use dokka_win_control::{
 };
 use dokka_win_install::InstalledDokka;
 use dokka_win_media::MediaMonitor;
-use dokka_win_surface::{Surface, local_time};
+use dokka_win_surface::local_time;
 use dokka_win_system::SystemSystemInfo;
 use dokka_win_tracking::SystemWindows;
 use dokka_win_tray::TrayHost;
@@ -38,6 +38,13 @@ pub(crate) struct DockSession {
     /// Última barra ya dibujada: si no cambia, no se repinta para no hacer
     /// parpadear (la huella incluye mes, hover y apertura).
     pub(crate) menubar_painted: Option<dokka_menubar::MenubarPainted>,
+    /// Última escena del dock ya dibujada: si no cambia, no se repinta
+    /// (igual que `menubar_painted` para la barra). La olvida `dock_fit.rs`
+    /// al recolocar la ventana.
+    pub(crate) dock_paint: crate::dock_paint::DockPaint,
+    /// `Tick` vistos por el dock: la barra de Windows y la oclusión se releen
+    /// cada pocos.
+    pub(crate) dock_ticks: u64,
     /// El centro de control ya estaba abierto en el último dibujo: la entrada
     /// desde su icono solo se lanza al pasar de cerrado a abierto.
     pub(crate) control_was_open: bool,
@@ -113,9 +120,9 @@ pub(crate) struct DockSession {
     pub(crate) picker: AppPicker,
     pub(crate) taskbar_hidden: bool,
     taskbar_auto: bool,
-    windows: SystemWindows,
+    pub(crate) windows: SystemWindows,
     /// Valor bruto de la ventana propia de Preferencias, si ya se conoce.
-    settings_raw: Option<u64>,
+    pub(crate) settings_raw: Option<u64>,
     pub(crate) icons: IconCache,
     pub(crate) names: NameCache,
     pub(crate) renderer: SceneRenderer,
@@ -132,6 +139,8 @@ impl DockSession {
             dock: Dock::new(explorer.clone(), Arc::clone(&theme)),
             menubar: Menubar::new(Arc::clone(&theme)),
             menubar_painted: None,
+            dock_paint: crate::dock_paint::DockPaint::new(),
+            dock_ticks: 0,
             control_was_open: false,
             menubar_ticks: 0,
             menubar_music_source: None,
@@ -260,28 +269,6 @@ impl DockSession {
 
     pub(crate) fn taskbar_auto(&self) -> bool {
         self.taskbar_auto
-    }
-
-    /// Recuerda la ventana propia de Preferencias para incluirla minimizada
-    /// en el dock. Solo ella va al dock del proceso propio.
-    pub(crate) fn remember_settings_window(&mut self, handle: dokka_win_surface::SurfaceHandle) {
-        self.settings_raw = Some(handle.raw().0 as u64);
-        self.windows.set_settings_window(handle.raw());
-    }
-
-    /// `true` si este identificador bruto es la ventana de Preferencias.
-    pub(crate) fn is_settings_window_id(&self, window: u64) -> bool {
-        self.settings_raw.is_some_and(|known| known == window)
-    }
-
-    /// `true` si esta ventana es la propia de Preferencias.
-    pub(crate) fn is_settings_window(&self, window: WindowId, surface: &Surface) -> bool {
-        window.value() == surface.settings_handle().raw().0 as u64
-    }
-
-    /// `true` si esta app es la ventana de Preferencias (no se fija ni se lanza).
-    pub(crate) fn is_settings_app(info: &dokka_model::AppInfo) -> bool {
-        info.id.as_str() == dokka_win_tracking::SETTINGS_APP_ID
     }
 
     /// Copia actual de baterías que tiene la barra, para copiar solo si cambió.
