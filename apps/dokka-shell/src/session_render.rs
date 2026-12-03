@@ -40,7 +40,7 @@ pub(crate) fn render(
     if scene.overlay.is_some() || scene.submenu.is_some() {
         scene.labels.clear();
     }
-    session.renderer.draw(&scene)?;
+    crate::dock_paint::paint_dock(session, &scene)?;
     let controls = scene.overlay.and_then(|overlay| overlay.controls);
     surface.show_above(controls.as_ref().map(above_window_area))?;
     update_large_preview(session, surface);

@@ -103,7 +103,7 @@ el margen habitual.
 
 **No hace:** no contiene lógica. Se cierra con Ctrl+C.
 
-Mientras la barra de Windows deba estar oculta, se vuelve a ocultar en cada aviso y cada segundo, y se reactiva su ocultar automático si se perdió sin escribir en disco.
+Mientras la barra de Windows deba estar oculta, se vuelve a ocultar en cada aviso y cada 5 segundos por el `Tick`, y se reactiva su ocultar automático si se perdió sin escribir en disco.
 
 Traer una ventana al frente pasa siempre por `window_activation.rs`.
 
