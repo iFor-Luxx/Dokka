@@ -31,24 +31,19 @@ use crate::state::Shared;
 /// Temporizador que mantiene la ventana primera y poda iconos muertos.
 const TIMER_ID: usize = 1;
 /// Cada cuánto se revisan las ventanas y, solo si hace falta, se reordena, en milisegundos.
-const TIMER_MS: u32 = 200;
+/// El reenvío es por mensaje, no por temporizador: 2 s solo retrasa como
+/// mucho eso recuperar el primer puesto o podar un icono muerto.
+const TIMER_MS: u32 = 2000;
 
-/// Arranca el hilo y devuelve su espera junto con la ventana creada.
-pub(crate) fn spawn(shared: Arc<Mutex<Shared>>) -> Result<(JoinHandle<()>, HWND), String> {
+/// Arranca el hilo sin bloquear: devuelve el hilo y el aviso de arranque.
+/// Quien llama recoge el aviso con `try_recv` sin esperar en la interfaz.
+/// `HWND` no cruza hilos: viaja como número y se rehace al pedir el cierre.
+pub(crate) fn spawn(
+    shared: Arc<Mutex<Shared>>,
+) -> (JoinHandle<()>, mpsc::Receiver<Result<usize, String>>) {
     let (done, waiting) = mpsc::channel::<Result<usize, String>>();
     let thread = thread::spawn(move || run(shared, done));
-    match waiting.recv() {
-        // `HWND` no cruza hilos: viaja como número y se rehace aquí.
-        Ok(Ok(raw)) => Ok((thread, HWND(raw as *mut c_void))),
-        Ok(Err(reason)) => {
-            let _ = thread.join();
-            Err(reason)
-        }
-        Err(_) => {
-            let _ = thread.join();
-            Err("la bandeja no pudo arrancar".to_owned())
-        }
-    }
+    (thread, waiting)
 }
 
 /// Cuerpo del hilo: crea la ventana, avisa y atiende mensajes.
