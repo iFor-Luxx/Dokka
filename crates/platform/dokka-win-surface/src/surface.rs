@@ -1,3 +1,5 @@
+use std::cell::Cell;
+
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::WindowsAndMessaging::PostQuitMessage;
 
@@ -93,6 +95,9 @@ pub struct Surface {
     pub(crate) menubar_fullscreen: bool,
     /// Temporizador de vigilancia del cursor, solo con panel abierto o pendiente.
     pub(crate) watch_timer: Option<usize>,
+    /// Caché de `cursor_over_dock` válida solo dentro del evento/fotograma en
+    /// curso. `None` es caché inválida; `Some` es el valor ya consultado.
+    pub(crate) cursor_cache: Cell<Option<Option<(f32, f32)>>>,
 }
 
 impl Surface {
@@ -135,6 +140,7 @@ impl Surface {
             menubar_previous: None,
             menubar_fullscreen: false,
             watch_timer: None,
+            cursor_cache: Cell::new(None),
         })
     }
 
@@ -159,6 +165,8 @@ impl Surface {
 
     pub fn resize(&mut self, options: SurfaceOptions) -> Result<(), SurfaceError> {
         self.scale = place_dock_window(self.window, options)?;
+        // La ventana cambió de sitio o tamaño: el cursor guardado ya no vale.
+        self.invalidate_cursor_cache();
         Ok(())
     }
 }

@@ -33,5 +33,7 @@ impl Surface {
             SetWindowRgn(self.window, Some(region), true);
         }
         self.active_areas = pixels;
+        // Las zonas cambiaron: el cursor guardado ya no vale.
+        self.invalidate_cursor_cache();
     }
 }
