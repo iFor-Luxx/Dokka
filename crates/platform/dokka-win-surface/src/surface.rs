@@ -85,6 +85,9 @@ pub struct Surface {
     pub(crate) menubar_registered: bool,
     /// Escala de la barra; la misma que la del dock en el principal.
     pub(crate) menubar_scale: f32,
+    /// Último alto de la ventana de la barra en píxeles: si no cambia, no se
+    /// vuelve a pedir a Windows (redimensionar cada fotograma pesa).
+    pub(crate) menubar_window_px: i32,
     /// Zonas activas de la barra en píxeles, para no repetir llamadas iguales.
     pub(crate) menubar_active: Vec<[i32; 4]>,
     /// Foco anterior al abrir el menú de la barra.
@@ -133,6 +136,7 @@ impl Surface {
             menubar_registered: false,
             // Se actualiza en `menubar_show` con el DPI real de la barra.
             menubar_scale: scale,
+            menubar_window_px: 0,
             menubar_active: Vec::new(),
             menubar_previous: None,
             menubar_fullscreen: false,

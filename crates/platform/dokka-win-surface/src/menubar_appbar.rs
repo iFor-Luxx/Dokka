@@ -28,6 +28,7 @@ impl Surface {
         let monitor = primary_monitor_rect(self.menubar)?;
         let bar_px = (bar_height.max(0.0) * scale).round() as i32;
         let window_px = (window_height.max(bar_height).max(0.0) * scale).round() as i32;
+        self.menubar_window_px = window_px.max(1);
         self.register_appbar(&monitor, bar_px)?;
         self.position_appbar(&monitor, bar_px)?;
         // SAFETY: la ventana es propia; se ordena topmost sin activarse.
@@ -104,6 +105,10 @@ impl Surface {
             Err(_) => return,
         };
         let window_px = (window_height.max(1.0) * scale).round() as i32;
+        if window_px.max(1) == self.menubar_window_px {
+            return;
+        }
+        self.menubar_window_px = window_px.max(1);
         // SAFETY: la ventana es propia; se mantiene topmost sin activarse y sin
         // forzar su visibilidad (ante un pantalla completa sigue oculta).
         unsafe {

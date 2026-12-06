@@ -83,3 +83,15 @@ opt-level = 3
 opt-level = 3
 [profile.dev.package.dokka-win-text]
 opt-level = 3
+# El centro de control recalcula su rejilla y dibuja sus piezas en cada
+# fotograma al arrastrar: en dev, sin optimizar, iba lento y pesado.
+[profile.dev.package.dokka-model]
+opt-level = 3
+[profile.dev.package.dokka-components]
+opt-level = 3
+[profile.dev.package.dokka-menubar]
+opt-level = 3
+[profile.dev.package.dokka-scene]
+opt-level = 3
+[profile.dev.package.dokka-theme]
+opt-level = 3
