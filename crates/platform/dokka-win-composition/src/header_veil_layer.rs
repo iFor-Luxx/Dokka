@@ -175,15 +175,10 @@ pub(crate) fn veil_matches(current: &Option<HeaderVeilLayer>, next: &Option<Head
     }
 }
 
-type BlurStyle = (dokka_scene::Color, u32, u8, dokka_scene::BlurEdge);
+type BlurStyle = (dokka_scene::Color, u8, dokka_scene::BlurEdge);
 
 /// Lo que obliga a reconstruir el desenfoque si cambia.
 fn veil_style_of(veil: &HeaderVeil) -> BlurStyle {
     let blur = veil.blur;
-    (
-        blur.tint,
-        blur.blur_radius.to_bits(),
-        blur.layers,
-        blur.edge,
-    )
+    (blur.tint, blur.layers, blur.edge)
 }
