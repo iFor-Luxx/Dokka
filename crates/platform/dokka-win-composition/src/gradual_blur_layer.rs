@@ -7,9 +7,13 @@
 //! La idea (capas y curva) sigue a `GradualBlur` de React Bits; el código es
 //! propio. Si el desenfoque no se puede crear, queda solo el lavado.
 
+use std::cell::Cell;
+
 use dokka_scene::{BlurEdge, GradualBlur};
-use windows::UI::Composition::{CompositionMappingMode, Compositor, ContainerVisual, SpriteVisual};
-use windows::core::{Error, HSTRING, Result};
+use windows::UI::Composition::{
+    CompositionEffectBrush, CompositionMappingMode, Compositor, ContainerVisual, SpriteVisual,
+};
+use windows::core::{Error, HSTRING, Interface, Result};
 use windows_numerics::{Vector2, Vector3};
 
 use crate::gradual_blur_effect::{BACKDROP_NAME, GRADUAL_ANIMATABLE, create_gradual_blur_factory};
@@ -25,6 +29,10 @@ pub(crate) struct GradualBlurLayer {
     /// De la más alta (abajo en el orden) a la más corta (arriba).
     blurs: Vec<SpriteVisual>,
     wash: SpriteVisual,
+    /// Último radio aplicado a las capas, para ajustar en sitio si cambia.
+    radius: Cell<f32>,
+    /// Capas pedidas al crear (`layers.max(1)`); el pincel se lee del sprite.
+    count: u8,
 }
 
 impl GradualBlurLayer {
@@ -35,21 +43,43 @@ impl GradualBlurLayer {
         parent: &ContainerVisual,
         data: &GradualBlur,
     ) -> Result<(Self, Option<Error>)> {
+        let count = data.layers.max(1);
         let (blurs, failure) = match blur_stack(compositor, parent, data) {
             Ok(blurs) => (blurs, None),
             Err(error) => (Vec::new(), Some(error)),
         };
         let wash = wash_sprite(compositor, data)?;
         parent.Children()?.InsertAtTop(&wash)?;
-        Ok((Self { blurs, wash }, failure))
+        Ok((
+            Self {
+                blurs,
+                wash,
+                radius: Cell::new(data.blur_radius),
+                count,
+            },
+            failure,
+        ))
     }
 
-    /// Mueve, redimensiona y ajusta la intensidad.
+    /// Mueve, redimensiona y ajusta la intensidad y el radio.
     pub(crate) fn update(&self, data: &GradualBlur) -> Result<()> {
         let bounds = data.bounds;
         let width = bounds.width.max(0.0);
         let height = bounds.height.max(0.0);
         let visible = data.strength > ACTIVE_MIN && width > 0.0 && height > 0.0;
+        // El radio se ajusta en sitio sobre el pincel de cada capa, sin
+        // reconstruir; si no cambió no se escribe nada. Se lee desde el
+        // sprite con `cast` para no guardar otro dueño del pincel.
+        if data.blur_radius != self.radius.get() {
+            for (index, sprite) in self.blurs.iter().enumerate() {
+                let brush: CompositionEffectBrush = sprite.Brush()?.cast()?;
+                brush.Properties()?.InsertScalar(
+                    &HSTRING::from(GRADUAL_ANIMATABLE),
+                    layer_radius(data.blur_radius, index as u8, self.count),
+                )?;
+            }
+            self.radius.set(data.blur_radius);
+        }
         let count = self.blurs.len();
         for (index, sprite) in self.blurs.iter().enumerate() {
             let part = height * (count - index) as f32 / count as f32;
@@ -80,6 +110,14 @@ fn level(max: f32, t: f32) -> f32 {
     max * ((4.0 * t).exp2() - 1.0) / 15.0
 }
 
+/// Radio de una capa: lo que falta para llegar a su nivel (los gaussianos
+/// se suman en cuadratura). Se usa al crear y al actualizar.
+fn layer_radius(max: f32, index: u8, count: u8) -> f32 {
+    let from = level(max, f32::from(index) / f32::from(count));
+    let to = level(max, f32::from(index + 1) / f32::from(count));
+    (to * to - from * from).max(0.0).sqrt()
+}
+
 /// Crea las capas; el radio de cada una es lo que falta para llegar a su
 /// nivel (los gaussianos se suman en cuadratura).
 fn blur_stack(
@@ -91,9 +129,7 @@ fn blur_stack(
     let count = data.layers.max(1);
     let mut sprites = Vec::with_capacity(usize::from(count));
     for index in 0..count {
-        let from = level(data.blur_radius, f32::from(index) / f32::from(count));
-        let to = level(data.blur_radius, f32::from(index + 1) / f32::from(count));
-        let radius = (to * to - from * from).max(0.0).sqrt();
+        let radius = layer_radius(data.blur_radius, index, count);
         let brush = factory.CreateBrush()?;
         brush.SetSourceParameter(
             &HSTRING::from(BACKDROP_NAME),

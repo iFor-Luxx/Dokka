@@ -9,4 +9,6 @@ pub struct GradualBlurProps {
     pub tint: Color,
     /// De 0 (invisible) a 1 (plena).
     pub strength: f32,
+    /// Fuerza del desenfoque; `None` usa la del tema.
+    pub radius: Option<f32>,
 }

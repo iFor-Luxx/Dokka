@@ -34,6 +34,7 @@ pub(crate) fn header_veil(theme: &Theme, request: HeaderRequest) -> HeaderVeil {
         edge: BlurEdge::Top,
         tint: theme.settings.window,
         strength: measures::header_veil_strength(request.scroll),
+        radius: None,
     });
     HeaderVeil {
         blur,
