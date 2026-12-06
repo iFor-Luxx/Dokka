@@ -140,6 +140,19 @@ impl Menubar {
                 height: bounds.y - measures::HEIGHT + bounds.height,
             });
         }
+        // Arrastrando una pieza: la zona llega a todo el ancho de la barra
+        // (y hasta el borde inferior del panel) para que no desaparezca al
+        // cruzar el hueco entre el panel y la galería.
+        if self.control_motion.grabbed().is_some()
+            && let Some(bounds) = self.tray_bounds()
+        {
+            areas.push(Rect {
+                x: 0.0,
+                y: measures::HEIGHT,
+                width: bar_width,
+                height: bounds.y - measures::HEIGHT + bounds.height,
+            });
+        }
         areas
     }
 

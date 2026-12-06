@@ -179,14 +179,19 @@ impl Menubar {
     /// La columna sale de la `x` y la fila de unas bandas guardadas: mientras
     /// las entradas no cambian no hay `arrange`; si la casilla es la misma
     /// que la última, no hay `resolved` ni `compact`; solo un cambio real
-    /// coloca (`place`) una sola vez.
-    pub(crate) fn control_reorder(&mut self, x: f32, y: f32) {
+    /// coloca (`place`) una sola vez. El cursor se limita a una zona amplia.
+    pub(crate) fn control_reorder(&mut self, x: f32, y: f32, bar_width: f32) {
         let Some((item, original)) = self.control_motion.grabbed() else {
             return;
         };
         let Some(bounds) = self.tray_bounds() else {
             return;
         };
+        // Tope del arrastre, amplio: todo el ancho de la barra y desde ella
+        // hasta el borde inferior del panel; más allá la pieza se quedaría
+        // fuera de la ventana y desaparecería.
+        let x = x.clamp(0.0, bar_width);
+        let y = y.clamp(dokka_theme::menubar::HEIGHT, bounds.y + bounds.height);
         self.control_motion
             .cursor_moved((x - bounds.x, y - bounds.y));
         let Some(left_top) = self.control_motion.dragged_left_top() else {

@@ -83,7 +83,7 @@ impl Menubar {
         }
         if self.control_motion.grabbed().is_some() {
             if self.tray_kind() == Some(super::TrayKind::ControlCenter) {
-                self.control_reorder(x, y);
+                self.control_reorder(x, y, bar_width);
             }
             return None;
         }
