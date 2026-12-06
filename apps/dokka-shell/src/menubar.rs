@@ -67,7 +67,7 @@ pub(crate) fn render_menubar(
     // de dibujar para que nada quede cortado, también si lo dibujado no
     // cambió (un clic sin efecto la pudo devolver a su alto normal con
     // `reset_menubar_window`); si todo cabe no se toca.
-    if let Some(height) = session.menubar.control_window_height(screen_height) {
+    if let Some(height) = session.menubar.control_window_height(width, screen_height) {
         surface.menubar_set_window_height(height);
     }
     let finger = session.menubar.painted();

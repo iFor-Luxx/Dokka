@@ -36,8 +36,9 @@ impl Menubar {
 
     /// Caja de arrastre en modo editar: contiene el panel del centro y la
     /// galería si está abierta, ensanchada con su aire de sombra.
-    /// Verticalmente va desde la barra hasta el alto de la pantalla para
-    /// que la pieza agarrada nunca se recorte.
+    /// Verticalmente va desde la barra hasta una fila de casillas por
+    /// debajo del más bajo entre el panel y la galería, sin pasar de la
+    /// pantalla, para que la pieza agarrada nunca se recorte.
     pub(crate) fn control_drag_area(&self, bar_width: f32, screen_height: f32) -> Option<Rect> {
         if self.tray_kind() != Some(super::TrayKind::ControlCenter) {
             return None;
@@ -48,9 +49,11 @@ impl Menubar {
         }
         let mut left = panel.x;
         let mut right = panel.x + panel.width;
+        let mut lowest = panel.y + panel.height;
         if let Some(gallery) = self.gallery_rect(bar_width, screen_height) {
             left = left.min(gallery.x);
             right = right.max(gallery.x + gallery.width);
+            lowest = lowest.max(gallery.y + gallery.height);
         }
         let margin = measures::SHADOW_MARGIN;
         let left = (left - margin).max(0.0);
@@ -58,11 +61,18 @@ impl Menubar {
         if right <= left {
             return None;
         }
+        // Una fila extra de casillas para poder crear una fila nueva abajo.
+        let bottom =
+            (lowest + dokka_theme::control_center::CELL + dokka_theme::control_center::GAP)
+                .min(screen_height);
+        if bottom <= dokka_theme::menubar::HEIGHT {
+            return None;
+        }
         Some(Rect {
             x: left,
             y: dokka_theme::menubar::HEIGHT,
             width: right - left,
-            height: screen_height - dokka_theme::menubar::HEIGHT,
+            height: bottom - dokka_theme::menubar::HEIGHT,
         })
     }
 
@@ -79,14 +89,21 @@ impl Menubar {
     /// colocadas libremente, llega más abajo que la ventana normal. `None`
     /// si cabe; nunca pasa del alto de la pantalla. Con la galería abierta
     /// manda su propio alto.
-    pub fn control_window_height(&self, screen_height: f32) -> Option<f32> {
-        // Con una pieza agarrada la ventana llega hasta abajo para que al
-        // bajarla no se corte; al soltar vuelve al camino normal.
+    pub fn control_window_height(&self, bar_width: f32, screen_height: f32) -> Option<f32> {
+        // Con una pieza agarrada la ventana llega hasta el borde inferior
+        // de la caja de arrastre más su aire de sombra; al soltar vuelve
+        // al camino normal.
         if self.control_motion.grabbed().is_some()
             && self.tray_kind() == Some(super::TrayKind::ControlCenter)
             && !screen_height.is_nan()
             && screen_height > 0.0
         {
+            if let Some(area) = self.control_drag_area(bar_width, screen_height) {
+                return Some(
+                    (area.y + area.height + dokka_theme::menubar::PANEL_SHADOW_ROOM)
+                        .min(screen_height),
+                );
+            }
             return Some(screen_height);
         }
         if self.is_gallery_open() || self.tray_kind() != Some(super::TrayKind::ControlCenter) {
