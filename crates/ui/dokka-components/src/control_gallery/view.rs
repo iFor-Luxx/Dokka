@@ -39,12 +39,8 @@ pub fn gallery_panel(
         with_brightness,
         props.grid_scroll,
     );
-    let mut tiles = vec![
-        sidebar_tile(theme, gallery),
-        search_tile(theme, search),
-        accept_tile(theme, gallery),
-    ];
-    let mut flats = Vec::new();
+    let mut tiles = vec![sidebar_tile(theme, gallery), accept_tile(theme, gallery)];
+    let mut flats = vec![search_tile(theme, search)];
     let mut texts = vec![
         search_text(theme, search, &props.query),
         hint_text(theme, gallery),
