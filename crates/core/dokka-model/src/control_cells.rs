@@ -100,7 +100,54 @@ impl ControlCells {
             out.0[item as usize] = cell;
             placed.push((cell, item.span()));
         }
+        out.compact(hidden);
         out
+    }
+
+    /// Rellena los huecos: cada pieza visible, en orden de lectura, salta a
+    /// la primera casilla (de arriba a abajo y de izquierda a derecha) donde
+    /// quepa, aunque esté lejos de donde estaba. Se repite hasta que nada se
+    /// mueve; cada salto es a una casilla anterior, así que termina.
+    fn compact(&mut self, hidden: HiddenControls) {
+        let mut order: Vec<(ControlItem, usize)> = Vec::with_capacity(13);
+        for (index, item) in ControlItem::FACTORY_ORDER.into_iter().enumerate() {
+            if !hidden.contains(item) {
+                order.push((item, index));
+            }
+        }
+        loop {
+            order.sort_by_key(|(item, index)| {
+                let cell = self.0[*item as usize];
+                (cell.row, cell.col, *index)
+            });
+            let mut moved = false;
+            for (item, _) in &order {
+                let span = item.span();
+                let current = self.0[*item as usize];
+                let max_col = 4u8.saturating_sub(span.0);
+                let earlier = (0..=current.row)
+                    .flat_map(|row| (0..=max_col).map(move |col| ControlCell { col, row }))
+                    .take_while(|candidate| {
+                        (candidate.row, candidate.col) < (current.row, current.col)
+                    })
+                    .find(|candidate| {
+                        !order.iter().any(|(other, _)| {
+                            other != item
+                                && overlaps(
+                                    (*candidate, span),
+                                    (self.0[*other as usize], other.span()),
+                                )
+                        })
+                    });
+                if let Some(next) = earlier {
+                    self.0[*item as usize] = next;
+                    moved = true;
+                }
+            }
+            if !moved {
+                break;
+            }
+        }
     }
 
     /// Mueve esta pieza a `(col, row)` y aparta las solapadas hacia abajo
