@@ -13,6 +13,9 @@ pub(crate) struct IconLayer {
     sprite: Option<SpriteVisual>,
     image: Option<IconImage>,
     base_side: f32,
+    /// Último sitio y escala aplicados: quieto no toca nada.
+    last_offset: Option<(f32, f32)>,
+    last_scale: Option<f32>,
 }
 
 impl IconLayer {
@@ -47,6 +50,8 @@ impl IconLayer {
             sprite,
             image: icon.image.clone(),
             base_side,
+            last_offset: None,
+            last_scale: None,
         })
     }
 
@@ -70,16 +75,21 @@ impl IconLayer {
             self.image = Some(new.clone());
         }
         let scale = icon.side / self.base_side;
-        self.visual.SetScale(Vector3 {
-            X: scale,
-            Y: scale,
-            Z: 1.0,
-        })?;
-        self.visual.SetOffset(Vector3 {
-            X: icon.x,
-            Y: icon.y,
-            Z: 0.0,
-        })?;
+        // El icono quieto no se toca: cada ajuste obliga a componer.
+        if self.last_offset != Some((icon.x, icon.y)) || self.last_scale != Some(scale) {
+            self.visual.SetScale(Vector3 {
+                X: scale,
+                Y: scale,
+                Z: 1.0,
+            })?;
+            self.visual.SetOffset(Vector3 {
+                X: icon.x,
+                Y: icon.y,
+                Z: 0.0,
+            })?;
+            self.last_offset = Some((icon.x, icon.y));
+            self.last_scale = Some(scale);
+        }
         Ok(())
     }
 

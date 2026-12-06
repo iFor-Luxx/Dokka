@@ -1,11 +1,12 @@
 //! Centro de control: combina red, volumen, brillo y música con sus botones.
 
 use dokka_components::control_center_panel::{
-    ControlCenterHit, ControlCenterProps, control_center_brightness_value, control_center_cell_at,
-    control_center_hit, control_center_panel, control_center_size, control_center_slider_value,
-    control_center_targets,
+    ControlCenterHit, ControlCenterProps, control_center_brightness_value, control_center_hit,
+    control_center_panel, control_center_row_bands, control_center_size,
+    control_center_slider_value, control_center_targets,
 };
 use dokka_scene::Overlay;
+use dokka_theme::control_center as measures;
 
 use super::tray::tray_place;
 use crate::{Menubar, MenubarAction};
@@ -175,6 +176,10 @@ impl Menubar {
     /// Arrastrando una pieza en modo editar: su esquina superior izquierda
     /// marca la casilla destino; si cambia, la pieza se coloca allí y las
     /// solapadas se apartan hacia abajo con su resorte, sin guardar aún.
+    /// La columna sale de la `x` y la fila de unas bandas guardadas: mientras
+    /// las entradas no cambian no hay `arrange`; si la casilla es la misma
+    /// que la última, no hay `resolved` ni `compact`; solo un cambio real
+    /// coloca (`place`) una sola vez.
     pub(crate) fn control_reorder(&mut self, x: f32, y: f32) {
         let Some((item, original)) = self.control_motion.grabbed() else {
             return;
@@ -187,26 +192,41 @@ impl Menubar {
         let Some(left_top) = self.control_motion.dragged_left_top() else {
             return;
         };
-        let effective = self
-            .shown
-            .hidden_controls
-            .with_brightness_unavailable(self.brightness.is_some());
-        let Some((col, row)) = control_center_cell_at(
-            self.shown.control_cells,
-            self.shown.hidden_controls,
-            self.brightness.is_some(),
-            item,
-            left_top,
-        ) else {
+        // Columna barata desde la `x`, sin tocar la rejilla.
+        let (span_w, _) = item.span();
+        let max_col = 4u8.saturating_sub(span_w);
+        let raw = ((left_top.0 - measures::PADDING) / (measures::CELL + measures::GAP)).round();
+        let col = raw.clamp(0.0, max_col as f32) as u8;
+        // Bandas guardadas mientras nada cambia: un solo `arrange` por
+        // cambio de casillas, ninguno mientras el cursor sigue dentro.
+        let with_brightness = self.brightness.is_some();
+        let cells = self.shown.control_cells;
+        let hidden = self.shown.hidden_controls;
+        if !self
+            .control_motion
+            .reorder_bands_valid_for(cells, hidden, with_brightness)
+        {
+            let (bands, used) = control_center_row_bands(cells, hidden, with_brightness);
+            self.control_motion
+                .store_reorder_bands(cells, hidden, with_brightness, &bands, &used);
+        }
+        let probe_y = left_top.1 + measures::CELL * 0.5;
+        let Some(row) = self.control_motion.reorder_row_for(probe_y) else {
             return;
         };
-        let current = self
-            .shown
-            .control_cells
-            .resolved(effective, None)
-            .cell(item);
-        if current.col == col && current.row == row {
+        // Misma casilla que la última vez: sin `resolved` ni `compact`.
+        if self.control_motion.reorder_cell == Some((item, col, row)) {
             return;
+        }
+        let effective = hidden.with_brightness_unavailable(with_brightness);
+        if self.control_motion.reorder_cell.is_none() {
+            // Primer movimiento del arrastre: se parte de la casilla real,
+            // con una sola resolución si el cursor ya está en su sitio.
+            let current = cells.resolved(effective, None).cell(item);
+            self.control_motion.reorder_cell = Some((item, current.col, current.row));
+            if current.col == col && current.row == row {
+                return;
+            }
         }
         // Siempre se parte de cómo estaba al agarrar: las vecinas que se
         // apartan vuelven a su sitio si la pieza se aleja, en vez de bajar
@@ -214,6 +234,7 @@ impl Menubar {
         let mut next = original;
         next.place(item, col, row, effective);
         self.shown.control_cells = next;
+        self.control_motion.reorder_cell = Some((item, col, row));
         self.resize_control_center();
     }
 

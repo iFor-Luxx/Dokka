@@ -105,7 +105,7 @@ pub fn control_center_panel(
         flat_panels: pieces.flats,
         dividers: Vec::new(),
         cursors: Vec::new(),
-        dots: ghost_outline(theme, bounds, props),
+        dots: ghost_outline(theme, &layout, props.ghost),
         pointer: None,
         texts: pieces.texts,
         icons: pieces.icons,
@@ -143,19 +143,17 @@ fn lift_shadow(
 }
 
 /// Contorno punteado del hueco destino de la pieza agarrada.
-fn ghost_outline(theme: &Theme, bounds: Rect, props: &ControlCenterProps) -> Vec<Dot> {
-    let Some(item) = props.ghost else {
+/// Reutiliza el trazado ya calculado para dibujar: pedir otro `arrange`
+/// aquí repetía el reparto entero en cada fotograma del arrastre.
+fn ghost_outline(
+    theme: &Theme,
+    layout: &super::layout::ControlLayout,
+    ghost: Option<ControlItem>,
+) -> Vec<Dot> {
+    let Some(item) = ghost else {
         return Vec::new();
     };
-    let slot = arrange(
-        bounds,
-        props.cells,
-        props.hidden,
-        props.brightness.is_some(),
-        false,
-    )
-    .rect(item);
-    let Some(slot) = slot else {
+    let Some(slot) = layout.rect(item) else {
         return Vec::new();
     };
     ghost_dots(theme, slot, ghost_radius(item, slot))

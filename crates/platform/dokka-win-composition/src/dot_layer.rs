@@ -9,6 +9,8 @@ pub(crate) struct DotLayer {
     visual: ShapeVisual,
     shape: CompositionSpriteShape,
     color: Color,
+    /// Último sitio aplicado: quieto no toca nada, como la sombra.
+    last_offset: Option<(f32, f32)>,
 }
 
 impl DotLayer {
@@ -39,6 +41,7 @@ impl DotLayer {
             visual,
             shape,
             color: dot.color,
+            last_offset: None,
         })
     }
 
@@ -50,11 +53,15 @@ impl DotLayer {
             self.shape.SetFillBrush(&brush)?;
             self.color = dot.color;
         }
-        self.visual.SetOffset(Vector3 {
-            X: dot.x,
-            Y: dot.y,
-            Z: 0.0,
-        })?;
+        // El punto quieto no se mueve: cada ajuste obliga a componer.
+        if self.last_offset != Some((dot.x, dot.y)) {
+            self.visual.SetOffset(Vector3 {
+                X: dot.x,
+                Y: dot.y,
+                Z: 0.0,
+            })?;
+            self.last_offset = Some((dot.x, dot.y));
+        }
         Ok(())
     }
 

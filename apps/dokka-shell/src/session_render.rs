@@ -21,9 +21,26 @@ pub(crate) fn render(
     session: &mut DockSession,
     surface: &mut Surface,
 ) -> Result<(), Box<dyn Error>> {
-    update_media(session);
-    update_pinned(session);
+    // Sin panel no hay nada que leer de Windows: la consulta por ventana
+    // cuesta más que todo el dibujo de la barra.
+    if session.previews.has_panel() {
+        update_media(session);
+        update_pinned(session);
+    }
+    // Solo se mueve la barra: el dock está quieto y sus apps son las
+    // mismas, así que su escena sería idéntica; se salta entera (mapas,
+    // dibujo y zonas activas) y solo se repintan las ventanas pequeñas.
+    if dock_steady(session) {
+        render_settings(session, surface)?;
+        crate::update_window::render_update(session, surface)?;
+        // Un fallo de la barra superior no debe llevarse por delante el resto.
+        if let Err(error) = crate::menubar::render_menubar(session, surface) {
+            eprintln!("Dokka no pudo dibujar la barra superior: {error}");
+        }
+        return Ok(());
+    }
     let mut scene = dock_scene(session);
+    remember_dock_apps(session);
     if session.launchpad.is_open() {
         // Con el Launchpad no hay menú ni vistas previas.
         scene.overlay = None;
@@ -76,6 +93,43 @@ pub(crate) fn render(
         eprintln!("Dokka no pudo dibujar la barra superior: {error}");
     }
     Ok(())
+}
+
+/// `true` si el dock pintaría lo mismo que la última vez: sin
+/// Launchpad, sin animación, sin menú ni vistas previas y con las mismas
+/// apps. Entonces un evento de la barra no lo toca.
+fn dock_steady(session: &DockSession) -> bool {
+    if !session.bar_only || session.dock.is_hide_animating() {
+        return false;
+    }
+    if session.launchpad.is_open()
+        || session.dock.is_animating()
+        || session.dock.is_menu_open()
+        || session.previews.has_panel()
+        || session.previews.large_preview_window().is_some()
+    {
+        return false;
+    }
+    let apps = session.state.apps();
+    let Some(known) = session.dock_apps.as_ref() else {
+        return false;
+    };
+    known.len() == apps.len()
+        && known
+            .iter()
+            .zip(apps.iter())
+            .all(|(known, app)| *known == app.info.id)
+}
+
+/// Recuerda qué apps se acaban de dibujar para el camino rápido.
+fn remember_dock_apps(session: &mut DockSession) {
+    let apps: Vec<AppId> = session
+        .state
+        .apps()
+        .iter()
+        .map(|app| app.info.id.clone())
+        .collect();
+    session.dock_apps = Some(apps);
 }
 
 fn dock_scene(session: &mut DockSession) -> Scene {

@@ -24,6 +24,8 @@ pub(crate) fn handle_event(
     surface: &mut Surface,
     event: SurfaceEvent,
 ) -> Result<(), Box<dyn Error>> {
+    // Solo un fotograma o un evento de la barra deja el dock como estaba.
+    session.bar_only = matches!(event, SurfaceEvent::Frame { .. });
     if crate::update_window::handle_update_event(session, surface, event)? {
         return preview_safety::render_and_watch(session, surface);
     }
@@ -31,6 +33,7 @@ pub(crate) fn handle_event(
         return preview_safety::render_and_watch(session, surface);
     }
     if crate::menubar::handle_menubar_event(session, surface, event)? {
+        session.bar_only = true;
         // El icono abre la ventana; "Instalar"/"Probar" instala y la abre.
         match session.menubar.take_update_request() {
             Some(dokka_menubar::UpdateRequest::Open) => {

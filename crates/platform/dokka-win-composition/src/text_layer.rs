@@ -32,6 +32,8 @@ pub(crate) struct TextLayer {
     visual: SpriteVisual,
     style: Option<TextStyle>,
     size: Vector2,
+    /// Último sitio aplicado: quieto no toca nada, como la sombra.
+    last_offset: Option<(f32, f32)>,
 }
 
 impl TextLayer {
@@ -42,6 +44,7 @@ impl TextLayer {
             visual,
             style: None,
             size: Vector2::default(),
+            last_offset: None,
         })
     }
 
@@ -65,11 +68,17 @@ impl TextLayer {
             TextAlign::Left => text.x,
             TextAlign::Right => text.x - self.size.X,
         };
+        let offset = (left, text.center_y - self.size.Y / 2.0);
+        // El texto quieto no se mueve: cada ajuste obliga a componer.
+        if self.last_offset == Some(offset) {
+            return Ok(());
+        }
         self.visual.SetOffset(Vector3 {
-            X: left,
-            Y: text.center_y - self.size.Y / 2.0,
+            X: offset.0,
+            Y: offset.1,
             Z: 0.0,
         })?;
+        self.last_offset = Some(offset);
         Ok(())
     }
 

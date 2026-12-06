@@ -6,6 +6,8 @@ use windows::UI::Composition::{
 use windows::core::Result;
 use windows_numerics::{Vector2, Vector3};
 
+use std::cell::Cell;
+
 use crate::windows_color::windows_color;
 
 /// Cristal desenfocado con tinte y borde, que puede cambiar de tamaño.
@@ -17,6 +19,10 @@ pub(crate) struct PanelLayer {
     glass_clip: Option<RectangleClip>,
     tint: ShapeVisual,
     tint_outline: CompositionRoundedRectangleGeometry,
+    /// Último sitio y tamaño aplicados: quieto no toca nada, como la sombra.
+    last_offset: Cell<(f32, f32)>,
+    last_size: Cell<(f32, f32)>,
+    last_outline: Cell<(f32, f32)>,
 }
 
 impl PanelLayer {
@@ -39,6 +45,9 @@ impl PanelLayer {
             glass_clip: Some(glass_clip),
             tint,
             tint_outline,
+            last_offset: Cell::new((panel.bounds.x, panel.bounds.y)),
+            last_size: Cell::new((panel.bounds.width, panel.bounds.height)),
+            last_outline: Cell::new(outline_size(panel)),
         })
     }
 
@@ -66,6 +75,9 @@ impl PanelLayer {
             glass_clip: Some(glass_clip),
             tint,
             tint_outline,
+            last_offset: Cell::new((panel.bounds.x, panel.bounds.y)),
+            last_size: Cell::new((panel.bounds.width, panel.bounds.height)),
+            last_outline: Cell::new(outline_size(panel)),
         })
     }
 
@@ -84,11 +96,32 @@ impl PanelLayer {
             glass_clip: None,
             tint,
             tint_outline,
+            last_offset: Cell::new((panel.bounds.x, panel.bounds.y)),
+            last_size: Cell::new((panel.bounds.width, panel.bounds.height)),
+            last_outline: Cell::new(outline_size(panel)),
         })
     }
 
     pub(crate) fn update(&self, panel: &Panel) -> Result<()> {
         let bounds = panel.bounds;
+        // Una pieza quieta no toca nada: cada ajuste obliga al compositor
+        // a repintar, como ya hace la sombra.
+        if self.last_offset.get() == (bounds.x, bounds.y)
+            && self.last_size.get() == (bounds.width, bounds.height)
+        {
+            let outline = outline_size(panel);
+            if self.last_outline.get() == outline {
+                return Ok(());
+            }
+            self.tint_outline.SetSize(Vector2 {
+                X: outline.0,
+                Y: outline.1,
+            })?;
+            self.last_outline.set(outline);
+            return Ok(());
+        }
+        self.last_offset.set((bounds.x, bounds.y));
+        self.last_size.set((bounds.width, bounds.height));
         let offset = Vector3 {
             X: bounds.x,
             Y: bounds.y,
@@ -108,11 +141,22 @@ impl PanelLayer {
         self.tint.SetSize(size)?;
         // Un panel escondido mide cero: restarle el borde daría un tamaño negativo,
         // que Windows rechaza y corta el resto del dibujo.
+        let outline = outline_size(panel);
         self.tint_outline.SetSize(Vector2 {
-            X: (bounds.width - panel.border_width).max(0.0),
-            Y: (bounds.height - panel.border_width).max(0.0),
-        })
+            X: outline.0,
+            Y: outline.1,
+        })?;
+        self.last_outline.set(outline);
+        Ok(())
     }
+}
+
+/// Tamaño del trazo del tinte con su borde recortado, sin negativos.
+fn outline_size(panel: &Panel) -> (f32, f32) {
+    (
+        (panel.bounds.width - panel.border_width).max(0.0),
+        (panel.bounds.height - panel.border_width).max(0.0),
+    )
 }
 
 /// Visual del tinte con su borde, compartido por el cristal y el plano.
