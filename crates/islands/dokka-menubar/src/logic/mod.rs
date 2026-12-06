@@ -17,6 +17,7 @@ mod music;
 mod network;
 mod open;
 mod pointer;
+mod pointer_move;
 mod search;
 mod shown;
 mod tray;

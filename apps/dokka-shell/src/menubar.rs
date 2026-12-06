@@ -149,7 +149,8 @@ pub(crate) fn handle_menubar_event(
         }
         SurfaceEvent::MenubarMoved { x, y } => {
             let width = surface.menubar_width();
-            if let Some(action) = session.menubar.pointer_moved(x, y, width) {
+            let screen_height = surface.menubar_monitor_height();
+            if let Some(action) = session.menubar.pointer_moved(x, y, width, screen_height) {
                 run_menubar_action(session, surface, action)?;
             }
             session.menubar.update_control_cursor(x, y);

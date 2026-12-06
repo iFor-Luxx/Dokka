@@ -34,6 +34,38 @@ impl Menubar {
         ))
     }
 
+    /// Caja de arrastre en modo editar: contiene el panel del centro y la
+    /// galería si está abierta, ensanchada con su aire de sombra.
+    /// Verticalmente va desde la barra hasta el alto de la pantalla para
+    /// que la pieza agarrada nunca se recorte.
+    pub(crate) fn control_drag_area(&self, bar_width: f32, screen_height: f32) -> Option<Rect> {
+        if self.tray_kind() != Some(super::TrayKind::ControlCenter) {
+            return None;
+        }
+        let panel = self.tray_bounds()?;
+        if screen_height.is_nan() || screen_height <= dokka_theme::menubar::HEIGHT {
+            return None;
+        }
+        let mut left = panel.x;
+        let mut right = panel.x + panel.width;
+        if let Some(gallery) = self.gallery_rect(bar_width, screen_height) {
+            left = left.min(gallery.x);
+            right = right.max(gallery.x + gallery.width);
+        }
+        let margin = measures::SHADOW_MARGIN;
+        let left = (left - margin).max(0.0);
+        let right = (right + margin).min(bar_width);
+        if right <= left {
+            return None;
+        }
+        Some(Rect {
+            x: left,
+            y: dokka_theme::menubar::HEIGHT,
+            width: right - left,
+            height: screen_height - dokka_theme::menubar::HEIGHT,
+        })
+    }
+
     /// Alto de ventana necesario con la galería: todo el alto de la
     /// pantalla, como el buscador, para que quepa centrada.
     pub fn gallery_window_height(&self, screen_height: f32) -> f32 {
@@ -48,6 +80,15 @@ impl Menubar {
     /// si cabe; nunca pasa del alto de la pantalla. Con la galería abierta
     /// manda su propio alto.
     pub fn control_window_height(&self, screen_height: f32) -> Option<f32> {
+        // Con una pieza agarrada la ventana llega hasta abajo para que al
+        // bajarla no se corte; al soltar vuelve al camino normal.
+        if self.control_motion.grabbed().is_some()
+            && self.tray_kind() == Some(super::TrayKind::ControlCenter)
+            && !screen_height.is_nan()
+            && screen_height > 0.0
+        {
+            return Some(screen_height);
+        }
         if self.is_gallery_open() || self.tray_kind() != Some(super::TrayKind::ControlCenter) {
             return None;
         }
