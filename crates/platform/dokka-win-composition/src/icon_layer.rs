@@ -1,8 +1,9 @@
-use dokka_scene::{Icon, IconImage};
+use dokka_scene::{DRAWING_SIDE, Icon, IconImage};
 use windows::UI::Composition::{Compositor, ContainerVisual, SpriteVisual, Visual};
 use windows::core::{Interface, Result};
 use windows_numerics::{Vector2, Vector3};
 
+use crate::paint_drawing::{DRAWING_BLEED, drawing_span};
 use crate::painter::Painter;
 use crate::windows_color::windows_color;
 
@@ -29,21 +30,30 @@ impl IconLayer {
         // (o de tamaño 0) y debe pintarse a tamaño completo para no salir
         // borroso al crecer ni dividir por cero. El tamaño del visual es
         // la base, así lo mostrado (base × escala) coincide con el hueco.
+        // Con dibujo propio el visual aloja además el aire anti-recorte de
+        // la superficie: el contenido (0..DRAWING_SIDE) sigue ocupando la
+        // base dentro de él y el tamaño visible no cambia.
         let base_side = icon.side.max(1.0);
         let size = Vector2 {
             X: base_side,
             Y: base_side,
         };
+        let span = drawing_span() / DRAWING_SIDE;
+        let mut visual_size = size;
         let (visual, sprite): (Visual, _) = match &icon.image {
             Some(image) => {
                 let sprite = compositor.CreateSpriteVisual()?;
                 let surface = painter.paint(image, icon.side)?;
                 sprite.SetBrush(&compositor.CreateSurfaceBrushWithSurface(&surface)?)?;
+                visual_size = Vector2 {
+                    X: base_side * span,
+                    Y: base_side * span,
+                };
                 (sprite.cast()?, Some(sprite))
             }
             None => (placeholder(compositor, icon, size)?, None),
         };
-        visual.SetSize(size)?;
+        visual.SetSize(visual_size)?;
         parent.Children()?.InsertAtTop(&visual)?;
         Ok(Self {
             visual,
@@ -75,19 +85,24 @@ impl IconLayer {
             self.image = Some(new.clone());
         }
         let scale = icon.side / self.base_side;
+        // El aire anti-recorte desplaza el origen del visual: el contenido
+        // empieza `shift` a la derecha y abajo de su esquina, así cae en el
+        // hueco con el mismo tamaño y posición que antes.
+        let shift = icon.side * DRAWING_BLEED / DRAWING_SIDE;
+        let offset = (icon.x - shift, icon.y - shift);
         // El icono quieto no se toca: cada ajuste obliga a componer.
-        if self.last_offset != Some((icon.x, icon.y)) || self.last_scale != Some(scale) {
+        if self.last_offset != Some(offset) || self.last_scale != Some(scale) {
             self.visual.SetScale(Vector3 {
                 X: scale,
                 Y: scale,
                 Z: 1.0,
             })?;
             self.visual.SetOffset(Vector3 {
-                X: icon.x,
-                Y: icon.y,
+                X: offset.0,
+                Y: offset.1,
                 Z: 0.0,
             })?;
-            self.last_offset = Some((icon.x, icon.y));
+            self.last_offset = Some(offset);
             self.last_scale = Some(scale);
         }
         Ok(())

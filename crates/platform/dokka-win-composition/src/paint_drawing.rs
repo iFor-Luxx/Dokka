@@ -21,6 +21,24 @@ pub(crate) const MIN_DRAWING_PIXELS: u32 = 256;
 /// Sobremuestreo sobre el tamaño en pantalla, como los textos.
 pub(crate) const DRAWING_OVERSAMPLE: f32 = 2.0;
 
+/// Aire en unidades del lienzo a cada lado del dibujo: el trazo y el
+/// antialias del borde ya no se cortan en la superficie. Reutiliza el
+/// sobremuestreo como margen para no añadir números nuevos; el visual
+/// (`icon_layer`) lo compensa y el tamaño visible no cambia.
+pub(crate) const DRAWING_BLEED: f32 = DRAWING_OVERSAMPLE;
+
+/// Lado del lienzo con aire, en las mismas unidades del dibujo.
+pub(crate) fn drawing_span() -> f32 {
+    DRAWING_SIDE + DRAWING_BLEED * 2.0
+}
+
+/// Lado en píxeles de la superficie con aire: cubre el lienzo con aire
+/// con la misma densidad que `pixels`, redondeando hacia arriba para no
+/// truncar el borde derecho ni el inferior.
+fn surface_side(pixels: u32) -> u32 {
+    (pixels as f32 * drawing_span() / DRAWING_SIDE).ceil() as u32
+}
+
 /// Píxeles del mapa para un icono de `side` unidades lógicas
 /// visto a `scale` píxeles por unidad: el doble del lado en pantalla,
 /// sin bajar del mínimo de los iconos grandes del dock.
@@ -34,26 +52,34 @@ pub(crate) fn paint_drawing(
     drawing: &Drawing,
     pixels: u32,
 ) -> Result<CompositionDrawingSurface> {
-    paint_surface(device, pixels, pixels, |context, offset| {
-        let scale = pixels as f32 / DRAWING_SIDE;
-        let transform = Matrix3x2 {
-            M11: scale,
-            M12: 0.0,
-            M21: 0.0,
-            M22: scale,
-            M31: offset.x as f32,
-            M32: offset.y as f32,
-        };
-        // SAFETY: el contexto está en pleno dibujo.
-        unsafe {
-            context.SetTransform(&transform);
-            context.SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
-        }
-        for shape in &drawing.shapes {
-            paint_shape(context, text, shape)?;
-        }
-        Ok(())
-    })
+    paint_surface(
+        device,
+        surface_side(pixels),
+        surface_side(pixels),
+        |context, offset| {
+            // Misma densidad que antes: el contenido se pinta igual de nítido;
+            // solo se desplaza el aire de cada lado.
+            let density = pixels as f32 / DRAWING_SIDE;
+            let bleed = DRAWING_BLEED * density;
+            let transform = Matrix3x2 {
+                M11: density,
+                M12: 0.0,
+                M21: 0.0,
+                M22: density,
+                M31: offset.x as f32 + bleed,
+                M32: offset.y as f32 + bleed,
+            };
+            // SAFETY: el contexto está en pleno dibujo.
+            unsafe {
+                context.SetTransform(&transform);
+                context.SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
+            }
+            for shape in &drawing.shapes {
+                paint_shape(context, text, shape)?;
+            }
+            Ok(())
+        },
+    )
 }
 
 fn paint_shape(context: &ID2D1DeviceContext, text: &TextPainter, shape: &Shape) -> Result<()> {
