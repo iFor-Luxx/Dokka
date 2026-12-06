@@ -83,7 +83,7 @@ impl OverlayLayers {
                     compositor,
                     tile,
                     shadow,
-                    &others_of(&overlay.tiles, index, &shadow),
+                    &others_of(&overlay.tiles, index, shadow),
                 );
             }
         }
