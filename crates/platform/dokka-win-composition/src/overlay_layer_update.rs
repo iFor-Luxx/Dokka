@@ -79,7 +79,12 @@ impl OverlayLayers {
         for (index, (shadow, tile)) in self.tile_shadows.iter_mut().zip(&overlay.tiles).enumerate()
         {
             if let (Some(layer), Some(shadow)) = (shadow, &shadow_for(overlay, tile)) {
-                let _ = layer.update(compositor, tile, shadow, &others_of(&overlay.tiles, index));
+                let _ = layer.update(
+                    compositor,
+                    tile,
+                    shadow,
+                    &others_of(&overlay.tiles, index, &shadow),
+                );
             }
         }
         if let (Some(layer), Some(pill)) = (&self.pill, &overlay.pill) {

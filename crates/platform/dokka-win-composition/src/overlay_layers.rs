@@ -101,7 +101,7 @@ impl OverlayLayers {
                         pieces.parent(&container, index),
                         tile,
                         &shadow,
-                        &others_of(&overlay.tiles, index),
+                        &others_of(&overlay.tiles, index, &shadow),
                     )
                     .ok()
                 })

@@ -187,12 +187,27 @@ pub(crate) fn shadow_for(overlay: &Overlay, tile: &Panel) -> Option<Shadow> {
     Some(base)
 }
 
-/// Todas las piezas menos la `index`: lo que su sombra debe excluir.
-pub(crate) fn others_of(tiles: &[Panel], index: usize) -> Vec<Panel> {
+/// Las piezas que su sombra debe excluir: solo las que caen dentro del
+/// alcance de la sombra. Las lejanas no cambian el recorte y, al animar,
+/// obligarían a rehacerlo cada fotograma sin ningún efecto visible.
+pub(crate) fn others_of(tiles: &[Panel], index: usize, shadow: &Shadow) -> Vec<Panel> {
+    let Some(own) = tiles.get(index) else {
+        return Vec::new();
+    };
+    let reach = shadow_margin(shadow);
+    let (left, top) = (own.bounds.x - reach, own.bounds.y - reach);
+    let right = own.bounds.x + own.bounds.width + reach;
+    let bottom = own.bounds.y + own.bounds.height + reach;
     tiles
         .iter()
         .enumerate()
-        .filter(|(other, _)| *other != index)
+        .filter(|(other, tile)| {
+            *other != index
+                && tile.bounds.x < right
+                && tile.bounds.x + tile.bounds.width > left
+                && tile.bounds.y < bottom
+                && tile.bounds.y + tile.bounds.height > top
+        })
         .map(|(_, other)| *other)
         .collect()
 }
