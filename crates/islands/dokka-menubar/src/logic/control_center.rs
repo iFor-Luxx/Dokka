@@ -193,7 +193,7 @@ impl Menubar {
             (x, y),
             self.control_motion.grab_offset(),
             self.control_motion.grabbed_size(),
-            self.control_drag_area(bar_width, screen_height),
+            &self.control_drag_zones(bar_width, screen_height),
             bar_width,
             bounds.y + bounds.height,
         );
