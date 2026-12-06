@@ -15,8 +15,8 @@ use dokka_theme::{Theme, control_gallery as measures};
 use super::super::control_center_panel::{ControlCenterIcons, preview_panels};
 use super::categories::{CATEGORY_COUNT, category_name, item_name};
 use super::chrome::{
-    accept_label, accept_tile, capped, column_divider, footer_divider, hint_text, search_cursor,
-    search_icon, search_text, search_tile,
+    accept_label, accept_tile, capped, footer_divider, hint_text, search_cursor, search_icon,
+    search_text, search_tile, sidebar_tile,
 };
 use super::layout::{category_row, grid_view, list_view, place_sections, search_box};
 use super::props::ControlGalleryProps;
@@ -39,7 +39,11 @@ pub fn gallery_panel(
         with_brightness,
         props.grid_scroll,
     );
-    let mut tiles = vec![search_tile(theme, search), accept_tile(theme, gallery)];
+    let mut tiles = vec![
+        sidebar_tile(theme, gallery),
+        search_tile(theme, search),
+        accept_tile(theme, gallery),
+    ];
     let mut flats = Vec::new();
     let mut texts = vec![
         search_text(theme, search, &props.query),
@@ -47,10 +51,7 @@ pub fn gallery_panel(
     ];
     texts.push(accept_label(theme, gallery));
     let mut overlay_icons = vec![search_icon(theme, magnifier, search)];
-    let mut dividers = vec![
-        column_divider(theme, gallery),
-        footer_divider(theme, gallery),
-    ];
+    let mut dividers = vec![footer_divider(theme, gallery)];
     let mut layers = Layers {
         tiles: &mut tiles,
         flats: &mut flats,
@@ -133,12 +134,12 @@ fn add_categories(
                 bounds: row,
                 corner_radius: measures::ROW_RADIUS,
                 border_width: 0.0,
-                tint: theme.settings.hover,
-                border: theme.settings.hover,
+                tint: theme.settings.selection,
+                border: theme.settings.selection,
             });
         }
         let badge = Rect {
-            x: row.x + measures::PADDING,
+            x: gallery.x + measures::BADGE_LEFT,
             y: row.y + (row.height - measures::BADGE_SIDE) / 2.0,
             width: measures::BADGE_SIDE,
             height: measures::BADGE_SIDE,
@@ -167,7 +168,11 @@ fn add_categories(
             content: category_name(index).to_owned(),
             size: measures::ROW_TEXT_SIZE,
             is_bold: index == selected,
-            color: theme.tray.text,
+            color: if index == selected {
+                theme.settings.row_text_selected
+            } else {
+                theme.settings.row_text
+            },
             align: TextAlign::Left,
         });
     }
