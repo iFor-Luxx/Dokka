@@ -100,9 +100,11 @@ impl Menubar {
                 areas.push(expand(dokka_theme::search::results_box(bounds), margin));
             } else if self.is_control_editing() {
                 // Al editar, la burbuja ya va en el tamaño; los "−"
-                // sobresalen de cada pieza y se incluyen con su aire.
-                let margin = dokka_theme::control_center::REMOVE_DIAMETER / 2.0;
-                areas.push(expand(
+                // sobresalen de cada pieza y se incluyen con su aire, más
+                // el aire de la sombra para no recortarla.
+                let margin = (dokka_theme::control_center::REMOVE_DIAMETER / 2.0)
+                    .max(measures::PANEL_SHADOW_ROOM);
+                areas.push(expand_below_bar(
                     Rect {
                         x: bounds.x,
                         y: measures::HEIGHT,
@@ -112,12 +114,16 @@ impl Menubar {
                     margin,
                 ));
             } else {
-                areas.push(Rect {
-                    x: bounds.x,
-                    y: measures::HEIGHT,
-                    width: bounds.width,
-                    height: bounds.y - measures::HEIGHT + bounds.height,
-                });
+                // La región incluye el aire de la sombra para no recortarla.
+                areas.push(expand_below_bar(
+                    Rect {
+                        x: bounds.x,
+                        y: measures::HEIGHT,
+                        width: bounds.width,
+                        height: bounds.y - measures::HEIGHT + bounds.height,
+                    },
+                    measures::PANEL_SHADOW_ROOM,
+                ));
             }
             if let Some(gallery) = self.gallery_rect(bar_width, screen_height) {
                 // La ventana cubre la sombra de la galería para no recortarla.
@@ -278,5 +284,17 @@ fn expand(area: Rect, margin: f32) -> Rect {
         y: area.y - margin,
         width: area.width + margin * 2.0,
         height: area.height + margin * 2.0,
+    }
+}
+
+/// Como `expand` pero sin subir por encima de la franja: solo crecen lados y abajo.
+fn expand_below_bar(area: Rect, margin: f32) -> Rect {
+    let expanded = expand(area, margin);
+    let top_cut = (measures::HEIGHT - expanded.y).max(0.0);
+    Rect {
+        x: expanded.x,
+        y: expanded.y + top_cut,
+        width: expanded.width,
+        height: expanded.height - top_cut,
     }
 }
