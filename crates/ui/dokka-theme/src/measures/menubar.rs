@@ -13,6 +13,8 @@ pub const HEIGHT: f32 = 30.0;
 /// calendario (291) siguen igual. La galería del modo editar no cabe aquí:
 /// usa todo el alto de la pantalla mientras está abierta.
 pub const WINDOW_HEIGHT: f32 = 560.0;
+/// Aire bajo un panel para que su sombra no se corte al crecer la ventana.
+pub const PANEL_SHADOW_ROOM: f32 = 24.0;
 /// Lado del icono de Dokka (Lucide), igual que los de la derecha.
 pub const ICON_SIDE: f32 = 16.0;
 /// Tamaño del glifo: llena el lienzo de 100, fuente efectiva 20 a 20 de lado.

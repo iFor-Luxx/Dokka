@@ -43,6 +43,25 @@ impl Menubar {
         screen_height
     }
 
+    /// Alto extra de ventana si el centro de control, con sus piezas
+    /// colocadas libremente, llega más abajo que la ventana normal. `None`
+    /// si cabe; nunca pasa del alto de la pantalla. Con la galería abierta
+    /// manda su propio alto.
+    pub fn control_window_height(&self, screen_height: f32) -> Option<f32> {
+        if self.is_gallery_open() || self.tray_kind() != Some(super::TrayKind::ControlCenter) {
+            return None;
+        }
+        let panel = self.tray_bounds()?;
+        let needed = panel.y + panel.height + dokka_theme::menubar::PANEL_SHADOW_ROOM;
+        if needed <= dokka_theme::menubar::WINDOW_HEIGHT {
+            return None;
+        }
+        if screen_height.is_nan() || screen_height <= 0.0 {
+            return Some(needed);
+        }
+        Some(needed.min(screen_height))
+    }
+
     fn gallery_props(&self) -> ControlGalleryProps {
         ControlGalleryProps {
             center: self.control_props(),

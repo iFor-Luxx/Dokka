@@ -67,6 +67,11 @@ pub(crate) fn render_menubar(
     if session.menubar_painted.as_ref() == Some(&finger) {
         return Ok(());
     }
+    // Las piezas libres pueden bajar más que la ventana normal: crece antes
+    // de dibujar para que nada quede cortado.
+    if let Some(height) = session.menubar.control_window_height(screen_height) {
+        surface.menubar_set_window_height(height);
+    }
     let scene = session.menubar.scene(width, screen_height);
     session.renderer.draw_menubar(&scene)?;
     let areas: Vec<[f32; 4]> = session
