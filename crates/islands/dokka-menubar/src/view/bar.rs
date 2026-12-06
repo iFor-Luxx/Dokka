@@ -146,12 +146,10 @@ impl Menubar {
                 height: bounds.y - measures::HEIGHT + bounds.height,
             });
         }
-        // Arrastrando una pieza: la misma caja del tope, sin huecos entre el
-        // panel y la galería y hasta abajo, para que no se recorte.
-        if self.control_motion.grabbed().is_some()
-            && let Some(area) = self.control_drag_area(bar_width, screen_height)
-        {
-            areas.push(area);
+        // Arrastrando una pieza: sus zonas (panel, galería y pasillo)
+        // para que no se recorte.
+        if self.control_motion.grabbed().is_some() {
+            areas.extend(self.control_drag_zones(bar_width, screen_height));
         }
         areas
     }
