@@ -179,7 +179,8 @@ impl Menubar {
     /// La columna sale de la `x` y la fila de unas bandas guardadas: mientras
     /// las entradas no cambian no hay `arrange`; si la casilla es la misma
     /// que la última, no hay `resolved` ni `compact`; solo un cambio real
-    /// coloca (`place`) una sola vez. Tope: caja del panel con la galería.
+    /// coloca (`place`) una sola vez. Tope: la pieza entera con su sombra
+    /// dentro de la caja del panel con la galería.
     pub(crate) fn control_reorder(&mut self, x: f32, y: f32, bar_width: f32, screen_height: f32) {
         let Some((item, original)) = self.control_motion.grabbed() else {
             return;
@@ -187,18 +188,15 @@ impl Menubar {
         let Some(bounds) = self.tray_bounds() else {
             return;
         };
-        // Caja del panel con la galería hasta abajo; sin pantalla válida se
-        // mantiene el tope anterior, sin adivinar.
-        let (x, y) = match self.control_drag_area(bar_width, screen_height) {
-            Some(area) => (
-                x.clamp(area.x, area.x + area.width),
-                y.clamp(area.y, area.y + area.height),
-            ),
-            None => (
-                x.clamp(0.0, bar_width),
-                y.clamp(dokka_theme::menubar::HEIGHT, bounds.y + bounds.height),
-            ),
-        };
+        // Tope sobre la pieza entera con su sombra, no sobre el cursor.
+        let (x, y) = super::drag_limit::limit_reorder_cursor(
+            (x, y),
+            self.control_motion.grab_offset(),
+            self.control_motion.grabbed_size(),
+            self.control_drag_area(bar_width, screen_height),
+            bar_width,
+            bounds.y + bounds.height,
+        );
         self.control_motion
             .cursor_moved((x - bounds.x, y - bounds.y));
         let Some(left_top) = self.control_motion.dragged_left_top() else {

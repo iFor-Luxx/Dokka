@@ -58,6 +58,27 @@ impl ControlMotion {
         Some((grab.cursor.0 - grab.offset.0, grab.cursor.1 - grab.offset.1))
     }
 
+    /// Dónde se agarró dentro de la pieza: la esquina se dibuja en
+    /// `cursor - offset`, así que el tope del arrastre lo necesita.
+    pub(crate) fn grab_offset(&self) -> Option<(f32, f32)> {
+        self.grab.map(|grab| grab.offset)
+    }
+
+    /// Tamaño actual de la pieza agarrada, con la escala de levantada
+    /// incluida (el mismo que se dibuja). `None` si no hay arrastre.
+    pub(crate) fn grabbed_size(&self) -> Option<(f32, f32)> {
+        let grab = self.grab?;
+        let rect = self.rects().get(grab.item)?;
+        if !rect.width.is_finite()
+            || !rect.height.is_finite()
+            || rect.width <= 0.0
+            || rect.height <= 0.0
+        {
+            return None;
+        }
+        Some((rect.width, rect.height))
+    }
+
     /// Pieza levantada y cuánto (de 0 a 1); sigue valiendo al aterrizar.
     pub(crate) fn lifted_amount(&self) -> Option<(ControlItem, f32)> {
         let item = self.lifted?;

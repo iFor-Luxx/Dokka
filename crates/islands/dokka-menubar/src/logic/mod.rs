@@ -10,6 +10,7 @@ mod control_gallery;
 mod control_idle;
 mod control_motion;
 mod control_motion_grab;
+mod drag_limit;
 mod hover_open;
 mod language;
 mod menu;
