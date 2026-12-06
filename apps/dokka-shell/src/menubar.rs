@@ -63,14 +63,16 @@ pub(crate) fn render_menubar(
     }
     let width = surface.menubar_width();
     let screen_height = surface.menubar_monitor_height();
+    // Las piezas libres pueden bajar más que la ventana normal: crece antes
+    // de dibujar para que nada quede cortado, también si lo dibujado no
+    // cambió (un clic sin efecto la pudo devolver a su alto normal con
+    // `reset_menubar_window`); si todo cabe no se toca.
+    if let Some(height) = session.menubar.control_window_height(screen_height) {
+        surface.menubar_set_window_height(height);
+    }
     let finger = session.menubar.painted();
     if session.menubar_painted.as_ref() == Some(&finger) {
         return Ok(());
-    }
-    // Las piezas libres pueden bajar más que la ventana normal: crece antes
-    // de dibujar para que nada quede cortado.
-    if let Some(height) = session.menubar.control_window_height(screen_height) {
-        surface.menubar_set_window_height(height);
     }
     let scene = session.menubar.scene(width, screen_height);
     session.renderer.draw_menubar(&scene)?;
