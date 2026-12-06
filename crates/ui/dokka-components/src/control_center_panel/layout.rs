@@ -2,13 +2,13 @@
 //! golpe y arrastre.
 //!
 //! Rejilla de cuatro columnas: se recorren los controles visibles en el
-//! orden de fábrica y cada uno va al primer hueco libre (por filas, de
+//! orden elegido y cada uno va al primer hueco libre (por filas, de
 //! izquierda a derecha) donde quepa. Anchos por alto en celdas: Red y
 //! Preferencias 2x1, Música 2x2, Pantalla y Sonido 4x1, el resto 1x1. Una
 //! fila con deslizador mide su alto; las demás, `CELL`. Hueco `GAP` y aire
 //! `PADDING` como siempre. Con nada oculto cada pieza cae donde caía.
 
-use dokka_model::{ControlItem, HiddenControls};
+use dokka_model::{ControlItem, ControlOrder, HiddenControls};
 use dokka_scene::Rect;
 use dokka_theme::control_center as measures;
 
@@ -53,11 +53,12 @@ impl ControlLayout {
 /// Reparte los controles visibles sobre la rejilla de cuatro columnas.
 pub(crate) fn arrange(
     bounds: Rect,
+    order: ControlOrder,
     hidden: HiddenControls,
     with_brightness: bool,
 ) -> ControlLayout {
     let mut visible = Vec::with_capacity(13);
-    for item in ControlItem::FACTORY_ORDER {
+    for item in order.items() {
         if hidden.contains(item) {
             continue;
         }

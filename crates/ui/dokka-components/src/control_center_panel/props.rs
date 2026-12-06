@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use dokka_model::{HiddenControls, NetworkState, NowPlayingInfo, VolumeState};
+use dokka_model::{ControlOrder, HiddenControls, NetworkState, NowPlayingInfo, VolumeState};
 use dokka_scene::Bitmap;
 
 /// Estado que pinta el panel: red, volumen, reproducción en curso, carátula,
@@ -18,6 +18,8 @@ pub struct ControlCenterProps {
     pub brightness: Option<f32>,
     /// Controles ocultos; no se dibujan ni responden.
     pub hidden: HiddenControls,
+    /// Orden elegido de las piezas; la rejilla lo reparte sin huecos.
+    pub order: ControlOrder,
 }
 
 /// Zona pulsable del panel.
@@ -45,4 +47,6 @@ pub enum ControlCenterHit {
     Edit,
     /// Botón "−" de este control (solo al editar): se oculta al momento.
     Remove(dokka_model::ControlItem),
+    /// Pieza visible para arrastrar en modo editar (no su "−").
+    Grab(dokka_model::ControlItem),
 }

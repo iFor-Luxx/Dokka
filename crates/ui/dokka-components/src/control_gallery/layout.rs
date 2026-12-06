@@ -12,24 +12,28 @@ use dokka_theme::control_gallery as measures;
 use super::super::control_center_panel::preview_size;
 use super::categories::{CATEGORY_COUNT, visible_items};
 
-/// Casilla "Buscar controles" arriba de la columna.
+/// Casilla "Buscar controles" dentro del panel lateral.
 pub fn search_box(gallery: Rect) -> Rect {
     Rect {
-        x: gallery.x + measures::PADDING,
-        y: gallery.y + measures::PADDING,
-        width: measures::LEFT_WIDTH - measures::PADDING * 2.0,
+        x: gallery.x + measures::SIDEBAR_INSET + measures::SIDEBAR_MARGIN,
+        y: gallery.y + measures::SIDEBAR_INSET + measures::SIDEBAR_MARGIN,
+        width: measures::LEFT_WIDTH - measures::SIDEBAR_INSET - measures::SIDEBAR_MARGIN * 2.0,
         height: measures::SEARCH_HEIGHT,
     }
 }
 
 /// Caja visible de las filas de categorías (lo que sobra se recorta).
 pub fn list_view(gallery: Rect) -> Rect {
-    let top = gallery.y + measures::PADDING + measures::SEARCH_HEIGHT + measures::SECTION_GAP;
+    let top = gallery.y + measures::ROWS_TOP;
     Rect {
         x: gallery.x,
         y: top,
         width: measures::LEFT_WIDTH,
-        height: (gallery.y + gallery.height - measures::FOOTER_HEIGHT - top).max(0.0),
+        height: (gallery.y + gallery.height
+            - measures::SIDEBAR_INSET
+            - measures::SIDEBAR_MARGIN
+            - top)
+            .max(0.0),
     }
 }
 
@@ -37,16 +41,17 @@ pub fn list_view(gallery: Rect) -> Rect {
 pub fn category_row(gallery: Rect, index: usize, list_scroll: f32) -> Rect {
     let view = list_view(gallery);
     Rect {
-        x: view.x + measures::ROW_MARGIN,
-        y: view.y + index as f32 * measures::ROW_HEIGHT - list_scroll,
-        width: view.width - measures::ROW_MARGIN * 2.0,
-        height: measures::ROW_HEIGHT,
+        x: gallery.x + measures::SIDEBAR_INSET + measures::SIDEBAR_MARGIN,
+        y: view.y + index as f32 * measures::ROW_PITCH - list_scroll
+            + (measures::ROW_PITCH - measures::ROW_HIGHLIGHT_HEIGHT) / 2.0,
+        width: measures::LEFT_WIDTH - measures::SIDEBAR_INSET - measures::SIDEBAR_MARGIN * 2.0,
+        height: measures::ROW_HIGHLIGHT_HEIGHT,
     }
 }
 
 /// Alto de todas las filas, para recortar el desplazamiento.
 pub fn list_height() -> f32 {
-    CATEGORY_COUNT as f32 * measures::ROW_HEIGHT
+    CATEGORY_COUNT as f32 * measures::ROW_PITCH
 }
 
 /// Desplazamiento recortado de la columna.
@@ -61,12 +66,12 @@ pub fn grid_view(gallery: Rect) -> Rect {
     measures::grid_box(gallery)
 }
 
-/// Línea del pie fijo.
+/// Línea del pie fijo, solo bajo la zona derecha.
 pub fn footer_line(gallery: Rect) -> Rect {
     Rect {
-        x: gallery.x + measures::PADDING,
+        x: gallery.x + measures::LEFT_WIDTH + measures::PADDING,
         y: gallery.y + gallery.height - measures::FOOTER_HEIGHT,
-        width: gallery.width - measures::PADDING * 2.0,
+        width: (gallery.width - measures::LEFT_WIDTH - measures::PADDING * 2.0).max(0.0),
         height: measures::DIVIDER_HEIGHT,
     }
 }
@@ -110,18 +115,19 @@ pub fn place_sections(
     grid_scroll: f32,
 ) -> Vec<PlacedSection> {
     let (mut sections, view) = lay_sections(gallery, selected, query, with_brightness, grid_scroll);
-    // Recorta lo que cae fuera de la caja visible.
+    // Recorta lo que no cae entero en la caja visible: la celda es la pieza
+    // más su etiqueta.
+    let bottom = view.y + view.height;
     for section in &mut sections {
         section.items.retain(|placed| {
-            placed.tile.y + placed.tile.height + measures::LABEL_GAP + measures::LABEL_HEIGHT
-                >= view.y
-                && placed.tile.y <= view.y + view.height
+            let cell_bottom =
+                placed.tile.y + placed.tile.height + measures::LABEL_GAP + measures::LABEL_HEIGHT;
+            placed.tile.y >= view.y && cell_bottom <= bottom
         });
     }
     sections.retain(|section| {
         !section.items.is_empty()
-            || (section.title.y + section.title.height >= view.y
-                && section.title.y <= view.y + view.height)
+            || (section.title.y >= view.y && section.title.y + section.title.height <= bottom)
     });
     sections
 }

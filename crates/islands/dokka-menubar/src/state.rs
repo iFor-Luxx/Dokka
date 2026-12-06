@@ -20,8 +20,8 @@ use dokka_icons::{
     control_center_volume_icon, control_center_wifi_icon, menubar_icon, update_tray_icon,
 };
 use dokka_model::{
-    AudioOutput, DeviceBattery, MenubarPreferences, NetworkKind, NetworkState, NowPlayingInfo,
-    UpdateNotice, VolumeState,
+    AudioOutput, ControlItem, ControlOrder, DeviceBattery, MenubarPreferences, NetworkKind,
+    NetworkState, NowPlayingInfo, UpdateNotice, VolumeState,
 };
 use dokka_scene::{Bitmap, Drawing, Rect};
 use dokka_theme::Theme;
@@ -74,8 +74,8 @@ pub struct Menubar {
     pub(crate) search_highlighted: Option<usize>,
     pub(crate) search_cursor: bool,
     pub(crate) dragging_slider: bool,
-    /// `true` si lo arrastrado es el brillo (si no, el volumen del centro).
     pub(crate) dragging_brightness: bool,
+    pub(crate) dragging_control: Option<(ControlItem, ControlOrder)>,
     /// `Tick` seguidos sin uso con el cursor fuera del centro.
     pub(crate) control_idle_ticks: u32,
     /// `true` si el cursor está sobre el panel del centro.
@@ -198,6 +198,7 @@ impl Menubar {
             search_cursor: false,
             dragging_slider: false,
             dragging_brightness: false,
+            dragging_control: None,
             control_idle_ticks: 0,
             control_cursor_inside: false,
             brightness: None,
@@ -292,9 +293,9 @@ impl Menubar {
         self.background_hovered = None;
         self.dragging_slider = false;
         self.dragging_brightness = false;
+        self.dragging_control = None;
         self.control_idle_ticks = 0;
         self.control_cursor_inside = false;
-        // Cerrar sale del modo editar: al reabrir no hay "−" ni burbuja a medias.
-        self.control_editing = false;
+        self.control_editing = false; // sale del modo editar: sin "−" ni burbuja a medias
     }
 }

@@ -14,6 +14,7 @@ impl Menubar {
     pub fn set_shown(&mut self, shown: MenubarPreferences) {
         let order_changed = self.shown.order != shown.order;
         let hidden_changed = self.shown.hidden_controls != shown.hidden_controls;
+        let control_order_changed = self.shown.control_order != shown.control_order;
         let bar_changed = self.shown.battery_bar != shown.battery_bar;
         let panel_changed = self.shown.battery_panel != shown.battery_panel;
         self.shown = shown;
@@ -32,6 +33,10 @@ impl Menubar {
             return;
         }
         if hidden_changed && self.tray_kind() == Some(TrayKind::ControlCenter) {
+            self.resize_control_center();
+            return;
+        }
+        if control_order_changed && self.tray_kind() == Some(TrayKind::ControlCenter) {
             self.resize_control_center();
             return;
         }
