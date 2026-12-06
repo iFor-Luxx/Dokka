@@ -20,6 +20,8 @@ pub(crate) struct PanelLayer {
     tint: ShapeVisual,
     tint_outline: CompositionRoundedRectangleGeometry,
     /// Último sitio y tamaño aplicados: quieto no toca nada, como la sombra.
+    /// Empiezan en NaN (nunca iguales): la primera actualización siempre aplica,
+    /// porque al crear la capa no se les da tamaño ni sitio.
     last_offset: Cell<(f32, f32)>,
     last_size: Cell<(f32, f32)>,
     last_outline: Cell<(f32, f32)>,
@@ -45,9 +47,9 @@ impl PanelLayer {
             glass_clip: Some(glass_clip),
             tint,
             tint_outline,
-            last_offset: Cell::new((panel.bounds.x, panel.bounds.y)),
-            last_size: Cell::new((panel.bounds.width, panel.bounds.height)),
-            last_outline: Cell::new(outline_size(panel)),
+            last_offset: Cell::new((f32::NAN, f32::NAN)),
+            last_size: Cell::new((f32::NAN, f32::NAN)),
+            last_outline: Cell::new((f32::NAN, f32::NAN)),
         })
     }
 
@@ -75,9 +77,9 @@ impl PanelLayer {
             glass_clip: Some(glass_clip),
             tint,
             tint_outline,
-            last_offset: Cell::new((panel.bounds.x, panel.bounds.y)),
-            last_size: Cell::new((panel.bounds.width, panel.bounds.height)),
-            last_outline: Cell::new(outline_size(panel)),
+            last_offset: Cell::new((f32::NAN, f32::NAN)),
+            last_size: Cell::new((f32::NAN, f32::NAN)),
+            last_outline: Cell::new((f32::NAN, f32::NAN)),
         })
     }
 
@@ -96,9 +98,9 @@ impl PanelLayer {
             glass_clip: None,
             tint,
             tint_outline,
-            last_offset: Cell::new((panel.bounds.x, panel.bounds.y)),
-            last_size: Cell::new((panel.bounds.width, panel.bounds.height)),
-            last_outline: Cell::new(outline_size(panel)),
+            last_offset: Cell::new((f32::NAN, f32::NAN)),
+            last_size: Cell::new((f32::NAN, f32::NAN)),
+            last_outline: Cell::new((f32::NAN, f32::NAN)),
         })
     }
 
