@@ -19,6 +19,7 @@ mod paint;
 mod preview;
 mod props;
 mod slider;
+mod targets;
 mod view;
 
 pub use hit::{
@@ -27,5 +28,6 @@ pub use hit::{
 };
 pub use icons::ControlCenterIcons;
 pub(crate) use preview::{preview_panels, preview_size};
-pub use props::{ControlCenterHit, ControlCenterProps};
+pub use props::{ControlCenterHit, ControlCenterProps, ControlMotionRects};
+pub use targets::{control_center_swap_target, control_center_targets};
 pub use view::{control_center_panel, control_center_size};

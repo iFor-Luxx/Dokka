@@ -31,7 +31,7 @@ impl Menubar {
         bar_width: f32,
         screen_height: f32,
     ) -> Option<MenubarAction> {
-        if let Some((_, original)) = self.dragging_control.take()
+        if let Some((_, original)) = self.control_motion.release()
             && self.shown.control_order != original
         {
             return Some(MenubarAction::ControlOrderChanged(self.shown.control_order));
@@ -78,7 +78,7 @@ impl Menubar {
             self.move_over_calendar(x, y, bar_width);
             return None;
         }
-        if self.dragging_control.is_some() {
+        if self.control_motion.grabbed().is_some() {
             if self.tray_kind() == Some(super::TrayKind::ControlCenter) {
                 self.control_reorder(x, y);
             }

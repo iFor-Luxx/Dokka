@@ -62,7 +62,7 @@ impl Menubar {
         });
         self.dragging_slider = false;
         self.dragging_brightness = false;
-        self.dragging_control = None;
+        self.control_motion.reset();
         self.control_idle_ticks = 0;
         self.control_cursor_inside = false;
         true

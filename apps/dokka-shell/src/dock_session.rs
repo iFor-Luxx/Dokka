@@ -220,6 +220,7 @@ impl DockSession {
         self.dock.is_animating()
             || self.previews.is_waiting()
             || self.menubar.is_control_closing()
+            || self.menubar.is_control_moving()
             || (self.launchpad.is_open() && self.launchpad.is_moving())
             || (self.launchpad.is_open() && self.launchpad.is_zooming())
     }

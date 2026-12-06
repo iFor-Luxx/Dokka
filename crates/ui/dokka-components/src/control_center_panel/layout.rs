@@ -12,6 +12,8 @@ use dokka_model::{ControlItem, ControlOrder, HiddenControls};
 use dokka_scene::Rect;
 use dokka_theme::control_center as measures;
 
+use super::props::ControlMotionRects;
+
 /// Ancho por alto en celdas de cada control.
 pub(crate) fn cell_span(item: ControlItem) -> (usize, usize) {
     match item {
@@ -126,6 +128,34 @@ pub(crate) fn arrange(
         });
     }
     ControlLayout { rects, height }
+}
+
+/// Reparte los controles visibles sobre la rejilla de cuatro columnas.
+pub(crate) fn arrange_moving(
+    bounds: Rect,
+    order: ControlOrder,
+    hidden: HiddenControls,
+    with_brightness: bool,
+    motion: ControlMotionRects,
+) -> ControlLayout {
+    let base = arrange(bounds, order, hidden, with_brightness);
+    let mut rects: [Option<Rect>; 13] = [None; 13];
+    for item in ControlItem::FACTORY_ORDER {
+        if let Some(local) = motion.get(item) {
+            rects[item as usize] = Some(Rect {
+                x: local.x + bounds.x,
+                y: local.y + bounds.y,
+                width: local.width,
+                height: local.height,
+            });
+        } else {
+            rects[item as usize] = base.rect(item);
+        }
+    }
+    ControlLayout {
+        rects,
+        height: base.height(),
+    }
 }
 
 /// `true` si el hueco de este tamaño cabe libre aquí (lo que aún no

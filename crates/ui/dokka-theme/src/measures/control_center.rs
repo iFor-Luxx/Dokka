@@ -114,3 +114,21 @@ pub const REMOVE_DIAMETER: f32 = 22.0;
 /// Grosor de la línea del menos, como rectángulo plano (no es texto).
 pub const REMOVE_LINE_WIDTH: f32 = 10.0;
 pub const REMOVE_LINE_HEIGHT: f32 = 2.0;
+
+/// Escala de la pieza agarrada, alrededor de su centro.
+pub const LIFT_SCALE: f32 = 1.06;
+/// Duración del levantar/bajar la escala de la pieza agarrada.
+pub const LIFT_SECONDS: f32 = 0.30;
+/// Duración de las vecinas al apartarse a su hueco.
+pub const MOVE_SECONDS: f32 = 0.40;
+/// Duración del aterrizaje de la pieza al soltar.
+pub const DROP_SECONDS: f32 = 0.35;
+/// Frecuencia del resorte al levantar/bajar: una oscilación por duración.
+pub const LIFT_STIFFNESS: f32 = core::f32::consts::TAU / LIFT_SECONDS;
+/// Frecuencia del resorte de las vecinas al apartarse.
+pub const MOVE_STIFFNESS: f32 = core::f32::consts::TAU / MOVE_SECONDS;
+/// Frecuencia del resorte al aterrizar la pieza soltada.
+pub const DROP_STIFFNESS: f32 = core::f32::consts::TAU / DROP_SECONDS;
+/// Margen a cada lado que se recorta de la vecina: el cambio se dispara
+/// cuando el centro de la pieza agarrada cae en su mitad central.
+pub const SWAP_INNER_FRACTION: f32 = 0.25;

@@ -49,6 +49,9 @@ pub struct MenubarPainted {
     /// Salida del centro por piezas en curso: estable mientras dura, no pide
     /// repintar por fotograma (la anima Composition).
     pub control_closing: bool,
+    /// Paso del movimiento de piezas en modo editar: cambia en cada
+    /// fotograma mientras algo se desliza o aterriza.
+    pub control_motion: u32,
     pub volume_level: f32,
     pub volume_muted: bool,
     pub brightness: Option<f32>,
@@ -107,6 +110,7 @@ impl PartialEq for MenubarPainted {
             && self.tray_open == other.tray_open
             && self.tray_hovered == other.tray_hovered
             && self.control_closing == other.control_closing
+            && self.control_motion == other.control_motion
             && self.volume_level == other.volume_level
             && self.volume_muted == other.volume_muted
             && self.brightness == other.brightness
@@ -184,6 +188,7 @@ impl crate::Menubar {
             tray_open: self.tray_kind(),
             tray_hovered: self.tray_hovered,
             control_closing: self.is_control_closing(),
+            control_motion: self.control_motion.serial(),
             volume_level: self.volume.level,
             volume_muted: self.volume.is_muted,
             brightness: self.brightness,

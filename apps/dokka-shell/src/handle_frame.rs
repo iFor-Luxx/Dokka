@@ -13,6 +13,9 @@ pub(crate) fn handle_frame(
     seconds: f32,
 ) -> Result<(), Box<dyn Error>> {
     session.dock.advance(seconds);
+    // El movimiento de piezas del centro avanza aquí; pide fotogramas
+    // mientras algo se desliza o aterriza (ver `is_animating`).
+    session.menubar.advance_control_motion(seconds);
     // La salida del centro solo cuenta el tiempo hasta su cierre real:
     // la animan las capas de Composition sin repintar por fotograma.
     crate::menubar_dismiss::advance_menubar(session, surface, seconds);

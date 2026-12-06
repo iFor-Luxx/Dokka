@@ -8,7 +8,7 @@ use super::capsules::add_capsules;
 use super::circles::add_circles;
 use super::edit::{add_edit_chrome, total_height};
 use super::icons::ControlCenterIcons;
-use super::layout::arrange;
+use super::layout::{arrange, arrange_moving};
 use super::music::add_music;
 use super::paint::Pieces;
 use super::slider::add_slider;
@@ -46,11 +46,12 @@ pub fn control_center_panel(
     props: &ControlCenterProps,
     editing: bool,
 ) -> Overlay {
-    let layout = arrange(
+    let layout = arrange_moving(
         bounds,
         props.order,
         props.hidden,
         props.brightness.is_some(),
+        props.motion,
     );
     let mut pieces = Pieces::new();
     add_capsules(&mut pieces, theme, &layout, props, icons);

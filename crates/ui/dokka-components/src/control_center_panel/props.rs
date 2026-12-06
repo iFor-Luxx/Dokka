@@ -2,8 +2,10 @@
 
 use std::sync::Arc;
 
-use dokka_model::{ControlOrder, HiddenControls, NetworkState, NowPlayingInfo, VolumeState};
-use dokka_scene::Bitmap;
+use dokka_model::{
+    ControlItem, ControlOrder, HiddenControls, NetworkState, NowPlayingInfo, VolumeState,
+};
+use dokka_scene::{Bitmap, Rect};
 
 /// Estado que pinta el panel: red, volumen, reproducción en curso, carátula,
 /// brillo y qué controles están ocultos.
@@ -20,6 +22,33 @@ pub struct ControlCenterProps {
     pub hidden: HiddenControls,
     /// Orden elegido de las piezas; la rejilla lo reparte sin huecos.
     pub order: ControlOrder,
+    /// Posición animada de cada pieza en coordenadas locales del panel;
+    /// `None` usa su destino (reposo). Lo rellena la isla por fotograma.
+    pub motion: ControlMotionRects,
+}
+
+/// Posición animada de cada pieza en coordenadas locales del panel
+/// (origen en su esquina). `None` es su destino sin animar.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct ControlMotionRects {
+    rects: [Option<Rect>; 13],
+}
+
+impl ControlMotionRects {
+    /// Rectángulos locales ya calculados, uno por pieza de fábrica.
+    pub fn new(rects: [Option<Rect>; 13]) -> Self {
+        Self { rects }
+    }
+
+    /// Rectángulo local de esta pieza, si se está animando.
+    pub fn get(self, item: ControlItem) -> Option<Rect> {
+        self.rects[item as usize]
+    }
+
+    /// Fija el rectángulo local de esta pieza (`None` vuelve a su destino).
+    pub fn set(&mut self, item: ControlItem, rect: Option<Rect>) {
+        self.rects[item as usize] = rect;
+    }
 }
 
 /// Zona pulsable del panel.
