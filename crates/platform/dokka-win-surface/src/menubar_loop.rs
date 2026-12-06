@@ -1,7 +1,6 @@
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetFocus, ReleaseCapture, SetCapture, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent, VK_BACK,
-    VK_DOWN, VK_ESCAPE, VK_RETURN, VK_UP,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     MSG, WM_CHAR, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL,
@@ -25,20 +24,8 @@ pub(crate) fn read_menubar(
     is_pressed: &mut bool,
 ) -> Option<SurfaceEvent> {
     match message.message {
-        WM_KEYDOWN if message.wParam.0 == VK_ESCAPE.0 as usize => {
-            Some(SurfaceEvent::MenubarDismissed)
-        }
-        WM_KEYDOWN if message.wParam.0 == VK_RETURN.0 as usize => {
-            focused_event(message.hwnd, SurfaceEvent::MenubarEnter)
-        }
         WM_KEYDOWN if message.wParam.0 == VK_BACK.0 as usize => {
             focused_event(message.hwnd, SurfaceEvent::MenubarBackspace)
-        }
-        WM_KEYDOWN if message.wParam.0 == VK_UP.0 as usize => {
-            focused_event(message.hwnd, SurfaceEvent::MenubarUp)
-        }
-        WM_KEYDOWN if message.wParam.0 == VK_DOWN.0 as usize => {
-            focused_event(message.hwnd, SurfaceEvent::MenubarDown)
         }
         WM_CHAR => typed_character(message),
         WM_MOUSEWHEEL => {
