@@ -1,10 +1,10 @@
-//! Destinos de la rejilla en coordenadas locales y vecina bajo el cursor.
+//! Destinos de la rejilla en coordenadas locales y casilla bajo el cursor.
 //!
 //! La isla decide a dónde va cada pieza con `arrange` sobre un panel en el
 //! origen; el componente solo traduce esa rejilla a rectángulos locales y
-//! dice sobre qué vecina cae el centro de la pieza agarrada.
+//! dice sobre qué casilla cae la esquina de la pieza agarrada.
 
-use dokka_model::{ControlItem, ControlOrder, HiddenControls};
+use dokka_model::{ControlCells, ControlItem, HiddenControls};
 use dokka_scene::Rect;
 use dokka_theme::control_center as measures;
 
@@ -13,7 +13,7 @@ use super::props::ControlMotionRects;
 
 /// Destino local de cada pieza visible (origen en la esquina del panel).
 pub fn control_center_targets(
-    order: ControlOrder,
+    cells: ControlCells,
     hidden: HiddenControls,
     with_brightness: bool,
 ) -> ControlMotionRects {
@@ -23,7 +23,7 @@ pub fn control_center_targets(
         width: measures::WIDTH,
         height: 0.0,
     };
-    let layout = arrange(dummy, order, hidden, with_brightness);
+    let layout = arrange(dummy, cells, hidden, with_brightness, false);
     let mut rects: [Option<Rect>; 13] = [None; 13];
     for item in ControlItem::FACTORY_ORDER {
         rects[item as usize] = layout.rect(item);
@@ -31,34 +31,62 @@ pub fn control_center_targets(
     ControlMotionRects::new(rects)
 }
 
-/// Vecina visible distinta de la arrastrada cuya caja de destino, encogida
-/// `SWAP_INNER_FRACTION` a cada lado, contiene `center` (en locales).
-/// `None` si el centro no cae en la mitad central de ninguna vecina.
-pub fn control_center_swap_target(
-    order: ControlOrder,
+/// Casilla `(col, row)` bajo la esquina superior izquierda de la pieza
+/// arrastrada, en coordenadas locales del panel. La columna sale de la
+/// `x` redondeada a la casilla más cercana; la fila sale de la banda
+/// vertical que contiene el punto medio de una celda bajo esa esquina.
+/// Siempre hay destino: fuera por arriba es la primera fila y por debajo
+/// la última (la vacía extra al editar).
+pub fn control_center_cell_at(
+    cells: ControlCells,
     hidden: HiddenControls,
     with_brightness: bool,
     dragged: ControlItem,
-    center: (f32, f32),
-) -> Option<ControlItem> {
-    let targets = control_center_targets(order, hidden, with_brightness);
-    for item in order.items() {
-        if item == dragged {
-            continue;
-        }
-        let Some(slot) = targets.get(item) else {
-            continue;
-        };
-        let margin_x = slot.width * measures::SWAP_INNER_FRACTION;
-        let margin_y = slot.height * measures::SWAP_INNER_FRACTION;
-        let (cx, cy) = center;
-        if cx >= slot.x + margin_x
-            && cx < slot.x + slot.width - margin_x
-            && cy >= slot.y + margin_y
-            && cy < slot.y + slot.height - margin_y
-        {
-            return Some(item);
+    left_top: (f32, f32),
+) -> Option<(u8, u8)> {
+    let (span_w, _) = dragged.span();
+    let max_col = 4u8.saturating_sub(span_w);
+    let raw = ((left_top.0 - measures::PADDING) / (measures::CELL + measures::GAP)).round();
+    let col = raw.clamp(0.0, max_col as f32) as u8;
+    let dummy = Rect {
+        x: 0.0,
+        y: 0.0,
+        width: measures::WIDTH,
+        height: 0.0,
+    };
+    let layout = arrange(dummy, cells, hidden, with_brightness, true);
+    let bands = layout.row_bands();
+    let used = layout.used_rows();
+    if bands.is_empty() {
+        return Some((col, 0));
+    }
+    let probe_y = left_top.1 + measures::CELL * 0.5;
+    let mut display_row = None;
+    for (index, (top, height)) in bands.iter().copied().enumerate() {
+        let low = top - measures::GAP / 2.0;
+        let high = top + height + measures::GAP / 2.0;
+        if probe_y >= low && probe_y < high {
+            display_row = Some(index);
+            break;
         }
     }
-    None
+    let display = match display_row {
+        Some(found) => found,
+        None => {
+            let (first_top, _) = bands[0];
+            if probe_y < first_top - measures::GAP / 2.0 {
+                0
+            } else {
+                bands.len().saturating_sub(1)
+            }
+        }
+    };
+    let row = match used.get(display) {
+        Some(kept) => *kept,
+        None => match used.last() {
+            Some(last) => last.saturating_add(1),
+            None => 0,
+        },
+    };
+    Some((col, row))
 }

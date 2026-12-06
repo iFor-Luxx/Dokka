@@ -7,7 +7,7 @@
 
 use dokka_config::PreferencesFile;
 use dokka_contracts::PreferencesStore;
-use dokka_model::{ControlOrder, HiddenControls, Preferences};
+use dokka_model::{ControlCells, HiddenControls, Preferences};
 use dokka_win_surface::Surface;
 
 use crate::dock_session::DockSession;
@@ -78,16 +78,25 @@ pub(crate) fn apply_preferences(
     }
 }
 
-/// Guarda los controles ocultos del centro por el mismo camino que
-/// Preferencias (mismo archivo) y lo aplica en el acto: la barra reacomoda
-/// sin cerrar y la copia de la ventana de Preferencias (abierta o no) queda
-/// actualizada para que un cambio posterior allí no los devuelva.
-pub(crate) fn apply_hidden_controls(session: &mut DockSession, hidden: HiddenControls) {
-    if session.preferences.menubar.hidden_controls == hidden {
+/// Guarda los controles del centro por el mismo camino que Preferencias
+/// (mismo archivo) y lo aplica en el acto: ocultar deja las casillas de
+/// las demás, mostrar coloca en la primera libre y soltar aparta las
+/// solapadas; la barra reacomoda sin cerrar y la copia de la ventana de
+/// Preferencias (abierta o no) queda actualizada para que un cambio
+/// posterior allí no los devuelva ni los mueva.
+pub(crate) fn apply_controls(
+    session: &mut DockSession,
+    hidden: HiddenControls,
+    cells: ControlCells,
+) {
+    if session.preferences.menubar.hidden_controls == hidden
+        && session.preferences.menubar.control_cells == cells
+    {
         return;
     }
     let mut preferences = session.preferences;
     preferences.menubar.hidden_controls = hidden;
+    preferences.menubar.control_cells = cells;
     let saved = PreferencesFile::in_user_folder().and_then(|file| file.save(&preferences));
     if let Err(error) = saved {
         eprintln!("No se pudieron guardar las preferencias: {error}");
@@ -95,29 +104,7 @@ pub(crate) fn apply_hidden_controls(session: &mut DockSession, hidden: HiddenCon
     session.preferences = preferences;
     session.menubar.set_shown(preferences.menubar);
     // La isla de Preferencias guarda su propia copia al abrir; se sincroniza
-    // también si está abierta para no pisar lo oculto desde el centro.
-    session
-        .settings
-        .set_values(preferences, session.taskbar_auto());
-}
-
-/// Guarda el orden del centro tras arrastrar, por el mismo camino que
-/// Preferencias (mismo archivo) y lo aplica en el acto: la barra reacomoda
-/// sin cerrar y la copia de la ventana de Preferencias queda actualizada.
-pub(crate) fn apply_control_order(session: &mut DockSession, order: ControlOrder) {
-    if session.preferences.menubar.control_order == order {
-        return;
-    }
-    let mut preferences = session.preferences;
-    preferences.menubar.control_order = order;
-    let saved = PreferencesFile::in_user_folder().and_then(|file| file.save(&preferences));
-    if let Err(error) = saved {
-        eprintln!("No se pudieron guardar las preferencias: {error}");
-    }
-    session.preferences = preferences;
-    session.menubar.set_shown(preferences.menubar);
-    // La isla de Preferencias guarda su propia copia al abrir; se sincroniza
-    // también si está abierta para no pisar el orden desde el centro.
+    // también si está abierta para no pisar lo editado desde el centro.
     session
         .settings
         .set_values(preferences, session.taskbar_auto());

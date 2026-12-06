@@ -2,7 +2,7 @@
 
 mod onboarding_marker;
 mod pinned_apps_file;
-mod preferences_control_order;
+mod preferences_control_cells;
 mod preferences_dock;
 mod preferences_file;
 mod preferences_general;

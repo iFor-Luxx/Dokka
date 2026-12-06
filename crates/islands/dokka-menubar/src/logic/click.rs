@@ -31,10 +31,13 @@ impl Menubar {
         bar_width: f32,
         screen_height: f32,
     ) -> Option<MenubarAction> {
-        if let Some((_, original)) = self.control_motion.release()
-            && self.shown.control_order != original
+        if let Some((_, original_cells)) = self.control_motion.release()
+            && self.shown.control_cells != original_cells
         {
-            return Some(MenubarAction::ControlOrderChanged(self.shown.control_order));
+            return Some(MenubarAction::ControlsChanged {
+                hidden: self.shown.hidden_controls,
+                cells: self.shown.control_cells,
+            });
         }
         if std::mem::take(&mut self.dragging_slider) {
             return None;

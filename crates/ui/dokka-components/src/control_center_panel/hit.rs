@@ -22,9 +22,10 @@ pub fn control_center_hit(
 ) -> Option<ControlCenterHit> {
     let layout = arrange(
         bounds,
-        props.order,
+        props.cells,
         props.hidden,
         props.brightness.is_some(),
+        editing,
     );
     if editing {
         if let Some(item) = remove_at(&layout, x, y) {
@@ -103,9 +104,10 @@ fn contains(area: Rect, x: f32, y: f32) -> bool {
 pub fn control_center_slider_value(bounds: Rect, x: f32, props: &ControlCenterProps) -> f32 {
     let layout = arrange(
         bounds,
-        props.order,
+        props.cells,
         props.hidden,
         props.brightness.is_some(),
+        false,
     );
     let Some(card) = layout.rect(ControlItem::Sound) else {
         return props.volume.level;
@@ -120,9 +122,10 @@ pub fn control_center_slider_value(bounds: Rect, x: f32, props: &ControlCenterPr
 pub fn control_center_brightness_value(bounds: Rect, x: f32, props: &ControlCenterProps) -> f32 {
     let layout = arrange(
         bounds,
-        props.order,
+        props.cells,
         props.hidden,
         props.brightness.is_some(),
+        false,
     );
     let Some(card) = layout.rect(ControlItem::Brightness) else {
         return props.brightness.unwrap_or(0.0);
@@ -141,9 +144,10 @@ pub fn control_center_piece_at(
 ) -> Option<ControlItem> {
     let layout = arrange(
         bounds,
-        props.order,
+        props.cells,
         props.hidden,
         props.brightness.is_some(),
+        false,
     );
     piece_at(&layout, x, y)
 }

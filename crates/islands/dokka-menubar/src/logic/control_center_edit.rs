@@ -31,12 +31,16 @@ impl Menubar {
         self.resize_control_center();
     }
 
-    /// Oculta este control al momento, reacomoda y devuelve lo guardable.
-    pub(crate) fn hide_control(&mut self, item: ControlItem) -> HiddenControls {
+    /// Oculta este control al momento, sin tocar las casillas de las demás
+    /// (queda su hueco), reacomoda y devuelve lo guardable.
+    pub(crate) fn hide_control(
+        &mut self,
+        item: ControlItem,
+    ) -> (HiddenControls, dokka_model::ControlCells) {
         let mut hidden = self.shown.hidden_controls;
         hidden.insert(item);
         self.shown.hidden_controls = hidden;
         self.resize_control_center();
-        hidden
+        (hidden, self.shown.control_cells)
     }
 }

@@ -1,4 +1,4 @@
-use dokka_model::{ControlItem, ControlOrder, HiddenControls};
+use dokka_model::{ControlCells, ControlItem, HiddenControls};
 use dokka_scene::{Dot, LiftShadow, Overlay, Panel, Rect, Shadow, Size};
 use dokka_theme::{Theme, control_center as measures, tray_glass as glass};
 
@@ -14,11 +14,11 @@ use super::music::add_music;
 use super::paint::Pieces;
 use super::slider::add_slider;
 
-/// Tamaño del panel: rejilla repartida según los ocultos, más la burbuja de
-/// editar bajo ella (solo sin editar); con todo oculto solo queda el aire
-/// exterior más la burbuja.
+/// Tamaño del panel: rejilla con sus casillas, más la burbuja de editar
+/// bajo ella (solo sin editar); con todo oculto solo queda el aire
+/// exterior más la burbuja. Al editar hay una fila vacía de más al final.
 pub fn control_center_size(
-    order: ControlOrder,
+    cells: ControlCells,
     hidden: HiddenControls,
     brightness: Option<f32>,
     editing: bool,
@@ -29,17 +29,17 @@ pub fn control_center_size(
         width: measures::WIDTH,
         height: 0.0,
     };
-    let grid = arrange(dummy, order, hidden, brightness.is_some()).height();
+    let grid = arrange(dummy, cells, hidden, brightness.is_some(), editing).height();
     Size {
         width: measures::WIDTH,
         height: total_height(grid, editing),
     }
 }
 
-/// Rejilla Tahoe de cuatro columnas sobre fondo invisible, repartida según
-/// los ocultos: cada zona añade lo suyo si su control se ve. Sin editar se
-/// suma la burbuja centrada bajo la rejilla; al editar, cada pieza visible
-/// lleva su botón "−" y la burbuja desaparece.
+/// Rejilla Tahoe de cuatro columnas con sus casillas sobre fondo invisible:
+/// cada zona añade lo suyo si su control se ve. Sin editar se suma la
+/// burbuja centrada bajo la rejilla; al editar, cada pieza visible lleva
+/// su botón "−" y la burbuja desaparece.
 pub fn control_center_panel(
     theme: &Theme,
     icons: &ControlCenterIcons,
@@ -49,9 +49,10 @@ pub fn control_center_panel(
 ) -> Overlay {
     let layout = arrange_moving(
         bounds,
-        props.order,
+        props.cells,
         props.hidden,
         props.brightness.is_some(),
+        editing,
         props.motion,
     );
     let mut pieces = Pieces::new();
@@ -148,9 +149,10 @@ fn ghost_outline(theme: &Theme, bounds: Rect, props: &ControlCenterProps) -> Vec
     };
     let slot = arrange(
         bounds,
-        props.order,
+        props.cells,
         props.hidden,
         props.brightness.is_some(),
+        false,
     )
     .rect(item);
     let Some(slot) = slot else {

@@ -29,12 +29,13 @@ pub enum MenubarAction {
     Calculator,
     ScreenClip,
     Clock,
-    /// Ocultar controles del centro: los guarda el shell por el mismo camino
-    /// que Preferencias y actualiza su copia para no devolverlos.
-    HiddenControlsChanged(dokka_model::HiddenControls),
-    /// Orden nuevo del centro tras arrastrar en modo editar: el shell lo
-    /// guarda por el mismo camino que Preferencias.
-    ControlOrderChanged(dokka_model::ControlOrder),
+    /// Controles del centro tras editar: ocultar, mostrar desde la galería
+    /// o soltar tras arrastrar. El shell los guarda por el mismo camino que
+    /// Preferencias y actualiza su copia para no devolverlos.
+    ControlsChanged {
+        hidden: dokka_model::HiddenControls,
+        cells: dokka_model::ControlCells,
+    },
     /// Abrir el resultado visible con este índice.
     SearchOpen(usize),
     /// Clic izquierdo en una app en segundo plano: activarla.

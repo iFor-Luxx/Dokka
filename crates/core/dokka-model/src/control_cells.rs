@@ -1,0 +1,156 @@
+//! Casilla propia de cada pieza del Centro de control en la rejilla.
+//!
+//! Cada pieza visible tiene su esquina superior izquierda `(col, row)`;
+//! `col` va de 0 a 4 menos el ancho de la pieza. Los huecos horizontales
+//! se permiten: una fila sin piezas visibles se colapsa al dibujar.
+
+use super::control_item::{ControlItem, HiddenControls};
+
+/// Esquina superior izquierda de una pieza en la rejilla de 4 columnas.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct ControlCell {
+    pub col: u8,
+    pub row: u8,
+}
+
+/// Casilla de cada una de las 13 piezas (índice = pieza como número).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ControlCells([ControlCell; 13]);
+
+impl Default for ControlCells {
+    fn default() -> Self {
+        // Flujo de fábrica: cada pieza en la primera casilla libre donde
+        // quepa, por filas de arriba a abajo y de izquierda a derecha.
+        let mut cells = Self([ControlCell { col: 0, row: 0 }; 13]);
+        let mut placed: Vec<(ControlCell, (u8, u8))> = Vec::with_capacity(13);
+        for item in ControlItem::FACTORY_ORDER {
+            let span = item.span();
+            let max_col = 4u8.saturating_sub(span.0);
+            let at = (0..=64u8)
+                .flat_map(|row| (0..=max_col).map(move |col| ControlCell { col, row }))
+                .find(|candidate| {
+                    !placed
+                        .iter()
+                        .any(|other| overlaps((*candidate, span), *other))
+                })
+                .unwrap_or_default();
+            cells.0[item as usize] = at;
+            placed.push((at, span));
+        }
+        cells
+    }
+}
+
+impl ControlCells {
+    /// Casilla guardada de esta pieza.
+    pub fn cell(self, item: ControlItem) -> ControlCell {
+        self.0[item as usize]
+    }
+
+    /// Fija la casilla guardada de esta pieza.
+    pub fn set(&mut self, item: ControlItem, cell: ControlCell) {
+        self.0[item as usize] = cell;
+    }
+
+    /// Copia con las visibles en casillas sin solape: se ordenan por
+    /// (fila, columna, índice de fábrica) y cada una baja filas hasta no
+    /// solapar con las ya colocadas; `first` va la primera si se pide.
+    /// Las ocultas quedan como estaban.
+    pub fn resolved(self, hidden: HiddenControls, first: Option<ControlItem>) -> Self {
+        let mut ordered: Vec<(ControlItem, u8, u8, usize)> = Vec::with_capacity(13);
+        for (factory_index, item) in ControlItem::FACTORY_ORDER.into_iter().enumerate() {
+            if hidden.contains(item) {
+                continue;
+            }
+            let cell = self.0[item as usize];
+            ordered.push((item, cell.row, cell.col, factory_index));
+        }
+        ordered.sort_by_key(|entry| (entry.1, entry.2, entry.3));
+        if let Some(leading) = first
+            && let Some(at) = ordered.iter().position(|entry| entry.0 == leading)
+        {
+            let entry = ordered.remove(at);
+            ordered.insert(0, entry);
+        }
+        let mut out = self;
+        let mut placed: Vec<(ControlCell, (u8, u8))> = Vec::with_capacity(ordered.len());
+        for (item, _, _, _) in ordered {
+            let (span_w, _) = item.span();
+            let max_col = 4u8.saturating_sub(span_w);
+            let mut cell = self.0[item as usize];
+            if cell.col > max_col {
+                cell.col = max_col;
+            }
+            loop {
+                let mut clash = false;
+                for placed_entry in &placed {
+                    if overlaps((cell, item.span()), *placed_entry) {
+                        clash = true;
+                        break;
+                    }
+                }
+                if !clash {
+                    break;
+                }
+                let Some(next) = cell.row.checked_add(1) else {
+                    break;
+                };
+                cell.row = next;
+            }
+            out.0[item as usize] = cell;
+            placed.push((cell, item.span()));
+        }
+        out
+    }
+
+    /// Mueve esta pieza a `(col, row)` y aparta las solapadas hacia abajo
+    /// (una fila cada vez); la arrastrada nunca se mueve al resolver.
+    pub fn place(&mut self, item: ControlItem, col: u8, row: u8, hidden: HiddenControls) {
+        let (span_w, _) = item.span();
+        let max_col = 4u8.saturating_sub(span_w);
+        let clipped = col.min(max_col);
+        self.0[item as usize] = ControlCell { col: clipped, row };
+        *self = self.resolved(hidden, Some(item));
+    }
+
+    /// Coloca esta pieza en la primera casilla libre donde quepa (por
+    /// filas, de izquierda a derecha), sin mover las demás.
+    pub fn auto_place(&mut self, item: ControlItem, hidden: HiddenControls) {
+        let (span_w, _) = item.span();
+        let max_col = 4u8.saturating_sub(span_w);
+        let base = self.resolved(hidden, None);
+        let mut others: Vec<(ControlCell, (u8, u8))> = Vec::with_capacity(12);
+        for other in ControlItem::FACTORY_ORDER {
+            if other == item || hidden.contains(other) {
+                continue;
+            }
+            others.push((base.0[other as usize], other.span()));
+        }
+        for row in 0..=u8::MAX {
+            for col in 0..=max_col {
+                let candidate = ControlCell { col, row };
+                let mut clash = false;
+                for placed_entry in &others {
+                    if overlaps((candidate, item.span()), *placed_entry) {
+                        clash = true;
+                        break;
+                    }
+                }
+                if !clash {
+                    self.0[item as usize] = candidate;
+                    return;
+                }
+            }
+        }
+    }
+}
+
+/// `true` si dos rectángulos de casillas se solapan.
+fn overlaps(first: (ControlCell, (u8, u8)), second: (ControlCell, (u8, u8))) -> bool {
+    let (a_cell, (a_w, a_h)) = first;
+    let (b_cell, (b_w, b_h)) = second;
+    a_cell.col < b_cell.col.saturating_add(b_w)
+        && b_cell.col < a_cell.col.saturating_add(a_w)
+        && a_cell.row < b_cell.row.saturating_add(b_h)
+        && b_cell.row < a_cell.row.saturating_add(a_h)
+}

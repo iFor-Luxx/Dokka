@@ -1,9 +1,9 @@
 //! Centro de control: combina red, volumen, brillo y música con sus botones.
 
 use dokka_components::control_center_panel::{
-    ControlCenterHit, ControlCenterProps, control_center_brightness_value, control_center_hit,
-    control_center_panel, control_center_size, control_center_slider_value,
-    control_center_swap_target, control_center_targets,
+    ControlCenterHit, ControlCenterProps, control_center_brightness_value, control_center_cell_at,
+    control_center_hit, control_center_panel, control_center_size, control_center_slider_value,
+    control_center_targets,
 };
 use dokka_scene::Overlay;
 
@@ -25,7 +25,7 @@ impl Menubar {
             tray_place(
                 anchor,
                 control_center_size(
-                    self.shown.control_order,
+                    self.shown.control_cells,
                     self.shown.hidden_controls,
                     self.brightness,
                     self.control_editing,
@@ -36,7 +36,7 @@ impl Menubar {
         self.control_idle_ticks = 0;
         self.control_cursor_inside = false;
         self.control_motion.snap(control_center_targets(
-            self.shown.control_order,
+            self.shown.control_cells,
             self.shown.hidden_controls,
             self.brightness.is_some(),
         ));
@@ -55,7 +55,7 @@ impl Menubar {
     /// Recoloca el alto del centro abierto según ocultos, brillo y burbuja.
     pub(crate) fn resize_control_center(&mut self) {
         let size = control_center_size(
-            self.shown.control_order,
+            self.shown.control_cells,
             self.shown.hidden_controls,
             self.brightness,
             self.control_editing,
@@ -70,7 +70,7 @@ impl Menubar {
             ..open
         });
         self.control_motion.retarget(control_center_targets(
-            self.shown.control_order,
+            self.shown.control_cells,
             self.shown.hidden_controls,
             self.brightness.is_some(),
         ));
@@ -84,7 +84,7 @@ impl Menubar {
             artwork: self.artwork(),
             brightness: self.brightness,
             hidden: self.shown.hidden_controls,
-            order: self.shown.control_order,
+            cells: self.shown.control_cells,
             motion: self.control_motion.rects(),
             lifted: self.control_motion.lifted_amount(),
             ghost: self.control_motion.ghost(),
@@ -94,7 +94,7 @@ impl Menubar {
     pub(crate) fn control_overlay(&self) -> Overlay {
         let props = self.control_props();
         let size = control_center_size(
-            props.order,
+            props.cells,
             props.hidden,
             props.brightness,
             self.control_editing,
@@ -131,7 +131,7 @@ impl Menubar {
             {
                 self.control_motion.grab(
                     item,
-                    self.shown.control_order,
+                    self.shown.control_cells,
                     (x - bounds.x, y - bounds.y),
                 );
             }
@@ -172,9 +172,9 @@ impl Menubar {
         }
     }
 
-    /// Arrastrando una pieza en modo editar: si su centro cae en la mitad
-    /// central de otra pieza, la arrastrada pasa a su sitio y las demás se
-    /// deslizan a su hueco con su resorte, sin guardar aún.
+    /// Arrastrando una pieza en modo editar: su esquina superior izquierda
+    /// marca la casilla destino; si cambia, la pieza se coloca allí y las
+    /// solapadas se apartan hacia abajo con su resorte, sin guardar aún.
     pub(crate) fn control_reorder(&mut self, x: f32, y: f32) {
         let Some((item, _)) = self.control_motion.grabbed() else {
             return;
@@ -184,19 +184,31 @@ impl Menubar {
         };
         self.control_motion
             .cursor_moved((x - bounds.x, y - bounds.y));
-        let Some(center) = self.control_motion.dragged_center() else {
+        let Some(left_top) = self.control_motion.dragged_left_top() else {
             return;
         };
-        let Some(target) = control_center_swap_target(
-            self.shown.control_order,
+        let effective = self
+            .shown
+            .hidden_controls
+            .with_brightness_unavailable(self.brightness.is_some());
+        let Some((col, row)) = control_center_cell_at(
+            self.shown.control_cells,
             self.shown.hidden_controls,
             self.brightness.is_some(),
             item,
-            center,
+            left_top,
         ) else {
             return;
         };
-        self.shown.control_order.move_before(item, target);
+        let current = self
+            .shown
+            .control_cells
+            .resolved(effective, None)
+            .cell(item);
+        if current.col == col && current.row == row {
+            return;
+        }
+        self.shown.control_cells.place(item, col, row, effective);
         self.resize_control_center();
     }
 
@@ -215,8 +227,8 @@ impl Menubar {
         let hit = control_center_hit(bounds, x, y, &self.control_props(), self.control_editing);
         match hit {
             Some(ControlCenterHit::Remove(item)) => {
-                let hidden = self.hide_control(item);
-                Some(MenubarAction::HiddenControlsChanged(hidden))
+                let (hidden, cells) = self.hide_control(item);
+                Some(MenubarAction::ControlsChanged { hidden, cells })
             }
             Some(ControlCenterHit::Edit) => {
                 self.enter_control_edit();

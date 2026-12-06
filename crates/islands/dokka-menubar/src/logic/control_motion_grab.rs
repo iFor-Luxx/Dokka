@@ -3,7 +3,7 @@
 //! La pieza agarrada va pegada al cursor (sin resorte); al soltar, su
 //! resorte arranca con la velocidad que llevaba el cursor.
 
-use dokka_model::{ControlItem, ControlOrder};
+use dokka_model::{ControlCells, ControlItem};
 use dokka_theme::control_center as measures;
 
 use super::TrayKind;
@@ -15,7 +15,7 @@ impl ControlMotion {
     pub(crate) fn grab(
         &mut self,
         item: ControlItem,
-        original_order: ControlOrder,
+        original_cells: ControlCells,
         cursor_local: (f32, f32),
     ) {
         let slot = item as usize;
@@ -24,7 +24,7 @@ impl ControlMotion {
         };
         self.grab = Some(Grab {
             item,
-            original_order,
+            original_cells,
             offset: (cursor_local.0 - x.value(), cursor_local.1 - y.value()),
             cursor: cursor_local,
         });
@@ -43,19 +43,16 @@ impl ControlMotion {
         self.serial = self.serial.wrapping_add(1);
     }
 
-    /// Pieza agarrada y orden en que estaba, si hay arrastre.
-    pub(crate) fn grabbed(&self) -> Option<(ControlItem, ControlOrder)> {
-        self.grab.map(|grab| (grab.item, grab.original_order))
+    /// Pieza agarrada y casillas en que estaba, si hay arrastre.
+    pub(crate) fn grabbed(&self) -> Option<(ControlItem, ControlCells)> {
+        self.grab.map(|grab| (grab.item, grab.original_cells))
     }
 
-    /// Centro de la pieza agarrada (cursor menos agarre más su mitad).
-    pub(crate) fn dragged_center(&self) -> Option<(f32, f32)> {
+    /// Esquina superior izquierda de la pieza agarrada (cursor menos
+    /// agarre): con ella se busca la casilla destino en la rejilla.
+    pub(crate) fn dragged_left_top(&self) -> Option<(f32, f32)> {
         let grab = self.grab?;
-        let (width, height) = self.size[grab.item as usize]?;
-        Some((
-            grab.cursor.0 - grab.offset.0 + width / 2.0,
-            grab.cursor.1 - grab.offset.1 + height / 2.0,
-        ))
+        Some((grab.cursor.0 - grab.offset.0, grab.cursor.1 - grab.offset.1))
     }
 
     /// Pieza levantada y cuánto (de 0 a 1); sigue valiendo al aterrizar.
@@ -71,7 +68,7 @@ impl ControlMotion {
 
     /// Suelta la pieza: su resorte arranca con la velocidad del cursor y la
     /// escala vuelve a 1. Devuelve lo que estaba agarrado.
-    pub(crate) fn release(&mut self) -> Option<(ControlItem, ControlOrder)> {
+    pub(crate) fn release(&mut self) -> Option<(ControlItem, ControlCells)> {
         let grab = self.grab.take()?;
         let slot = grab.item as usize;
         let position = (grab.cursor.0 - grab.offset.0, grab.cursor.1 - grab.offset.1);
@@ -89,7 +86,7 @@ impl ControlMotion {
         }
         self.lift.set_stiffness(measures::LIFT_STIFFNESS);
         self.lift.set_target(0.0);
-        Some((grab.item, grab.original_order))
+        Some((grab.item, grab.original_cells))
     }
 }
 
