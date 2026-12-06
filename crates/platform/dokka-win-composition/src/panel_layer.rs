@@ -1,6 +1,7 @@
 use dokka_scene::Panel;
 use windows::UI::Composition::{
-    CompositionRoundedRectangleGeometry, Compositor, ContainerVisual, ShapeVisual, SpriteVisual,
+    CompositionRoundedRectangleGeometry, Compositor, ContainerVisual, RectangleClip, ShapeVisual,
+    SpriteVisual,
 };
 use windows::core::Result;
 use windows_numerics::{Vector2, Vector3};
@@ -13,7 +14,7 @@ use crate::windows_color::windows_color;
 /// el fondo y tape el tinte.
 pub(crate) struct PanelLayer {
     glass: Option<SpriteVisual>,
-    glass_outline: Option<CompositionRoundedRectangleGeometry>,
+    glass_clip: Option<RectangleClip>,
     tint: ShapeVisual,
     tint_outline: CompositionRoundedRectangleGeometry,
 }
@@ -24,10 +25,10 @@ impl PanelLayer {
         parent: &ContainerVisual,
         panel: &Panel,
     ) -> Result<Self> {
-        let glass_outline = rounded(compositor, panel.corner_radius)?;
+        let glass_clip = glass_clip(compositor, panel)?;
         let glass = compositor.CreateSpriteVisual()?;
         glass.SetBrush(&compositor.CreateHostBackdropBrush()?)?;
-        glass.SetClip(&compositor.CreateGeometricClipWithGeometry(&glass_outline)?)?;
+        glass.SetClip(&glass_clip)?;
 
         let (tint, tint_outline) = tint_visual(compositor, panel)?;
         let children = parent.Children()?;
@@ -35,7 +36,7 @@ impl PanelLayer {
         children.InsertAtTop(&tint)?;
         Ok(Self {
             glass: Some(glass),
-            glass_outline: Some(glass_outline),
+            glass_clip: Some(glass_clip),
             tint,
             tint_outline,
         })
@@ -51,10 +52,10 @@ impl PanelLayer {
         parent: &ContainerVisual,
         panel: &Panel,
     ) -> Result<Self> {
-        let glass_outline = rounded(compositor, panel.corner_radius)?;
+        let glass_clip = glass_clip(compositor, panel)?;
         let glass = compositor.CreateSpriteVisual()?;
         glass.SetBrush(&compositor.CreateHostBackdropBrush()?)?;
-        glass.SetClip(&compositor.CreateGeometricClipWithGeometry(&glass_outline)?)?;
+        glass.SetClip(&glass_clip)?;
 
         let (tint, tint_outline) = tile_visual(compositor, panel)?;
         let children = parent.Children()?;
@@ -62,7 +63,7 @@ impl PanelLayer {
         children.InsertAtTop(&tint)?;
         Ok(Self {
             glass: Some(glass),
-            glass_outline: Some(glass_outline),
+            glass_clip: Some(glass_clip),
             tint,
             tint_outline,
         })
@@ -80,7 +81,7 @@ impl PanelLayer {
         parent.Children()?.InsertAtTop(&tint)?;
         Ok(Self {
             glass: None,
-            glass_outline: None,
+            glass_clip: None,
             tint,
             tint_outline,
         })
@@ -97,10 +98,11 @@ impl PanelLayer {
             X: bounds.width,
             Y: bounds.height,
         };
-        if let (Some(glass), Some(glass_outline)) = (&self.glass, &self.glass_outline) {
+        if let (Some(glass), Some(clip)) = (&self.glass, &self.glass_clip) {
             glass.SetOffset(offset)?;
             glass.SetSize(size)?;
-            glass_outline.SetSize(size)?;
+            clip.SetRight(size.X)?;
+            clip.SetBottom(size.Y)?;
         }
         self.tint.SetOffset(offset)?;
         self.tint.SetSize(size)?;
@@ -162,4 +164,22 @@ fn rounded(compositor: &Compositor, radius: f32) -> Result<CompositionRoundedRec
         Y: radius,
     })?;
     Ok(outline)
+}
+
+/// Recorte redondeado del cristal. Un recorte de rectángulo lo resuelve la
+/// GPU sin máscara aparte, a diferencia del recorte geométrico, que obliga a
+/// pintar cada pieza en una superficie intermedia en cada fotograma.
+fn glass_clip(compositor: &Compositor, panel: &Panel) -> Result<RectangleClip> {
+    let clip = compositor.CreateRectangleClip()?;
+    let radius = Vector2 {
+        X: panel.corner_radius,
+        Y: panel.corner_radius,
+    };
+    clip.SetTopLeftRadius(radius)?;
+    clip.SetTopRightRadius(radius)?;
+    clip.SetBottomLeftRadius(radius)?;
+    clip.SetBottomRightRadius(radius)?;
+    clip.SetRight(panel.bounds.width)?;
+    clip.SetBottom(panel.bounds.height)?;
+    Ok(clip)
 }

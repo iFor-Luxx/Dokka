@@ -128,23 +128,11 @@ impl ShadowLayer {
         shadow: &Shadow,
         occluders: &[Panel],
     ) -> Result<()> {
-        self.visual.SetOffset(Vector3 {
-            X: panel.bounds.x,
-            Y: panel.bounds.y,
-            Z: 0.0,
-        })?;
-        let size = Vector2 {
-            X: panel.bounds.width,
-            Y: panel.bounds.height,
-        };
-        self.visual.SetSize(size)?;
-        self.mask_visual.SetSize(size)?;
-        self.mask_geometry.SetSize(size)?;
-        self.mask_geometry.SetCornerRadius(Vector2 {
-            X: panel.corner_radius,
-            Y: panel.corner_radius,
-        })?;
-        self.mask_surface.SetSourceSize(size)?;
+        // Una pieza quieta no toca nada: cada ajuste obliga al compositor a
+        // repintar su máscara y su difuminado.
+        if !same_shape(&self.panel, panel) {
+            self.move_to(panel)?;
+        }
         if self.shadow.color != shadow.color {
             self.drop.SetColor(windows_color(shadow.color))?;
         }
@@ -173,6 +161,29 @@ impl ShadowLayer {
         self.occluders = occluders.to_vec();
         self.margin = margin;
         Ok(())
+    }
+}
+
+impl ShadowLayer {
+    /// Coloca y redimensiona la sombra y su máscara según el panel.
+    fn move_to(&self, panel: &Panel) -> Result<()> {
+        self.visual.SetOffset(Vector3 {
+            X: panel.bounds.x,
+            Y: panel.bounds.y,
+            Z: 0.0,
+        })?;
+        let size = Vector2 {
+            X: panel.bounds.width,
+            Y: panel.bounds.height,
+        };
+        self.visual.SetSize(size)?;
+        self.mask_visual.SetSize(size)?;
+        self.mask_geometry.SetSize(size)?;
+        self.mask_geometry.SetCornerRadius(Vector2 {
+            X: panel.corner_radius,
+            Y: panel.corner_radius,
+        })?;
+        self.mask_surface.SetSourceSize(size)
     }
 }
 
