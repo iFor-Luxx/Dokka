@@ -12,12 +12,12 @@ use dokka_model::ControlItem;
 use dokka_scene::Rect;
 use dokka_theme::control_center as measures;
 
-/// Agarre en curso: qué pieza, en qué orden estaba, dónde se agarró y dónde
-/// va el cursor (todo en coordenadas locales del panel).
+/// Agarre en curso: qué pieza, en qué casillas estaba, dónde se agarró y
+/// dónde va el cursor (todo en coordenadas locales del panel).
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Grab {
     pub(crate) item: ControlItem,
-    pub(crate) original_order: dokka_model::ControlOrder,
+    pub(crate) original_cells: dokka_model::ControlCells,
     pub(crate) offset: (f32, f32),
     pub(crate) cursor: (f32, f32),
 }

@@ -2,7 +2,7 @@
 //!
 //! La isla guarda la categoría, lo escrito y los dos desplazamientos; el
 //! componente `control_gallery` solo recibe y dibuja. Un clic en un control
-//! quitado lo añade al momento con el mismo `HiddenControlsChanged` (se
+//! quitado lo añade al momento con el mismo `ControlsChanged` (se
 //! guarda por el mismo camino); lo que ya está en el centro sale atenuado
 //! y no responde. "Aceptar" cierra la galería y el modo editar.
 
@@ -172,9 +172,16 @@ impl Menubar {
                 let mut hidden = self.shown.hidden_controls;
                 hidden.remove(item);
                 self.shown.hidden_controls = hidden;
+                // Al volver a mostrar, la pieza va a la primera casilla
+                // libre donde quepa, sin mover las demás.
+                let effective = hidden.with_brightness_unavailable(self.brightness.is_some());
+                self.shown.control_cells.auto_place(item, effective);
                 self.resize_control_center();
                 self.clamp_gallery_scroll(bar_width, screen_height);
-                Some(MenubarAction::HiddenControlsChanged(hidden))
+                Some(MenubarAction::ControlsChanged {
+                    hidden,
+                    cells: self.shown.control_cells,
+                })
             }
             GalleryHit::Search => None,
             GalleryHit::Accept => {

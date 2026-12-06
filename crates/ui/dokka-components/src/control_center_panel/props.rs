@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use dokka_model::{
-    ControlItem, ControlOrder, HiddenControls, NetworkState, NowPlayingInfo, VolumeState,
+    ControlCells, ControlItem, HiddenControls, NetworkState, NowPlayingInfo, VolumeState,
 };
 use dokka_scene::{Bitmap, Rect};
 
@@ -20,8 +20,8 @@ pub struct ControlCenterProps {
     pub brightness: Option<f32>,
     /// Controles ocultos; no se dibujan ni responden.
     pub hidden: HiddenControls,
-    /// Orden elegido de las piezas; la rejilla lo reparte sin huecos.
-    pub order: ControlOrder,
+    /// Casilla propia de cada pieza; la rejilla colapsa las filas vacías.
+    pub cells: ControlCells,
     /// Posición animada de cada pieza en coordenadas locales del panel;
     /// `None` usa su destino (reposo). Lo rellena la isla por fotograma.
     pub motion: ControlMotionRects,

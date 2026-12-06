@@ -77,6 +77,17 @@ impl ControlItem {
             _ => None,
         }
     }
+
+    /// Ancho por alto en casillas: Red y Preferencias 2x1, Música 2x2,
+    /// Pantalla y Sonido 4x1, el resto 1x1.
+    pub fn span(self) -> (u8, u8) {
+        match self {
+            Self::Network | Self::Settings => (2, 1),
+            Self::Music => (2, 2),
+            Self::Brightness | Self::Sound => (4, 1),
+            _ => (1, 1),
+        }
+    }
 }
 
 /// Conjunto de controles ocultos, como máscara de bits. Vacío por defecto.
@@ -103,88 +114,16 @@ impl HiddenControls {
     pub fn remove(&mut self, item: ControlItem) {
         self.0 &= !(1 << (item as u16));
     }
-}
 
-/// Orden elegido por el usuario para las piezas del Centro de control.
-/// Siempre trae las 13 piezas una vez: así un archivo viejo o roto nunca
-/// pierde piezas al leerlo.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct ControlOrder([ControlItem; 13]);
-
-impl Default for ControlOrder {
-    fn default() -> Self {
-        Self(ControlItem::FACTORY_ORDER)
-    }
-}
-
-impl ControlOrder {
-    /// Las 13 piezas en el orden elegido.
-    pub fn items(self) -> [ControlItem; 13] {
-        self.0
-    }
-
-    /// Orden desde piezas ya leídas: toma las que lleguen sin repetir y
-    /// añade al final, en orden de fábrica, las que falten.
-    pub fn from_names_lossy(items: impl IntoIterator<Item = ControlItem>) -> Self {
-        let mut kept: Vec<ControlItem> = Vec::with_capacity(13);
-        for item in items {
-            if !kept.contains(&item) {
-                kept.push(item);
-            }
-        }
-        for item in ControlItem::FACTORY_ORDER {
-            if !kept.contains(&item) {
-                kept.push(item);
-            }
-        }
-        let mut order = ControlItem::FACTORY_ORDER;
-        for (slot, item) in kept.into_iter().take(13).enumerate() {
-            order[slot] = item;
-        }
-        Self(order)
-    }
-
-    /// Saca `item` de su sitio y lo deja justo antes de `target`; si
-    /// `item` estaba antes que `target`, queda justo después (así arrastrar
-    /// hacia abajo también cambia el orden). Igual pieza, sin cambios.
-    pub fn move_before(&mut self, item: ControlItem, target: ControlItem) {
-        if item == target {
-            return;
-        }
-        let mut placed: Vec<ControlItem> = self.0.to_vec();
-        let mut item_at = None;
-        let mut target_at = None;
-        for (index, placed_item) in placed.iter().enumerate() {
-            if *placed_item == item {
-                item_at = Some(index);
-            }
-            if *placed_item == target {
-                target_at = Some(index);
-            }
-        }
-        let (Some(item_index), Some(target_index)) = (item_at, target_at) else {
-            return;
-        };
-        let was_before = item_index < target_index;
-        placed.remove(item_index);
-        let mut insert_at = None;
-        for (index, placed_item) in placed.iter().enumerate() {
-            if *placed_item == target {
-                insert_at = Some(index);
-                break;
-            }
-        }
-        let Some(found) = insert_at else {
-            return;
-        };
-        let at = if was_before { found + 1 } else { found };
-        if at <= placed.len() {
-            placed.insert(at, item);
+    /// Copia con la Pantalla oculta si no hay brillo: así el resto recibe
+    /// el conjunto ya efectivo sin repetir la condición.
+    pub fn with_brightness_unavailable(self, with_brightness: bool) -> Self {
+        if with_brightness {
+            self
         } else {
-            return;
-        }
-        for (slot, placed_item) in placed.into_iter().take(13).enumerate() {
-            self.0[slot] = placed_item;
+            let mut hidden = self;
+            hidden.insert(ControlItem::Brightness);
+            hidden
         }
     }
 }

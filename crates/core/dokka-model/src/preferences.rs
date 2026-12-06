@@ -1,7 +1,8 @@
 //! Lo que el usuario puede ajustar desde Preferencias.
 
 use super::battery_style::{BatteryBarStyle, BatteryPanelStyle};
-use super::control_item::{ControlOrder, HiddenControls};
+use super::control_cells::ControlCells;
+use super::control_item::HiddenControls;
 
 /// Límites de los multiplicadores del dock, sobre las medidas del tema (1.0).
 pub const DOCK_ICON_SCALE_RANGE: (f32, f32) = (0.75, 1.5);
@@ -116,10 +117,10 @@ pub struct MenubarPreferences {
     /// Orden de izquierda a derecha en la barra; cada icono aparece una vez.
     /// La hora no se ordena: va siempre al final.
     pub order: [MenubarItem; 8],
-    /// Controles del centro ocultos; los demás se reacomodan sin huecos.
+    /// Controles del centro ocultos; las demás piezas dejan sus casillas.
     pub hidden_controls: HiddenControls,
-    /// Orden elegido de las piezas del centro; de fábrica al empezar.
-    pub control_order: ControlOrder,
+    /// Casilla propia de cada pieza del centro; de fábrica al empezar.
+    pub control_cells: ControlCells,
 }
 
 /// Un icono ordenable de la parte derecha de la barra.
@@ -165,7 +166,7 @@ impl Default for MenubarPreferences {
             battery_receivers: true,
             order: MenubarItem::FACTORY_ORDER,
             hidden_controls: HiddenControls::empty(),
-            control_order: ControlOrder::default(),
+            control_cells: ControlCells::default(),
         }
     }
 }

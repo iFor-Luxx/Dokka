@@ -5,7 +5,7 @@
 //! misma zona (`capsules`, `music`, `circles`, `slider`, `brightness`) que el
 //! panel. Sin brillo DDC no hay tarjeta de Pantalla.
 
-use dokka_model::{ControlItem, ControlOrder, HiddenControls};
+use dokka_model::{ControlCell, ControlCells, ControlItem, HiddenControls};
 use dokka_scene::{Icon, Panel, Rect, Size, Text};
 use dokka_theme::{Theme, control_center as measures};
 
@@ -56,11 +56,16 @@ pub(crate) fn preview_panels(
         width: measures::WIDTH,
         height: 0.0,
     };
+    // La vista aislada siempre nace en la primera casilla: así queda en el
+    // origen pedido sin importar dónde viva la pieza en el centro.
+    let mut single_cells = ControlCells::default();
+    single_cells.set(item, ControlCell { col: 0, row: 0 });
     let layout = arrange(
         dummy,
-        ControlOrder::default(),
+        single_cells,
         hidden,
         props.brightness.is_some(),
+        false,
     );
     if layout.rect(item).is_none() {
         return (Vec::new(), Vec::new(), Vec::new(), Vec::new());
