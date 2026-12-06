@@ -20,13 +20,13 @@ use dokka_icons::{
     control_center_volume_icon, control_center_wifi_icon, menubar_icon, update_tray_icon,
 };
 use dokka_model::{
-    AudioOutput, ControlItem, ControlOrder, DeviceBattery, MenubarPreferences, NetworkKind,
-    NetworkState, NowPlayingInfo, UpdateNotice, VolumeState,
+    AudioOutput, DeviceBattery, MenubarPreferences, NetworkKind, NetworkState, NowPlayingInfo,
+    UpdateNotice, VolumeState,
 };
 use dokka_scene::{Bitmap, Drawing, Rect};
 use dokka_theme::Theme;
 
-use super::logic::{HoverOpen, OpenCalendar, OpenMenu, TrayKind};
+use super::logic::{ControlMotion, HoverOpen, OpenCalendar, OpenMenu, TrayKind};
 
 /// Lo que la barra recuerda entre eventos: nombre, hora, idioma, menú,
 /// calendario, fila derecha con sus datos y resaltados.
@@ -75,7 +75,7 @@ pub struct Menubar {
     pub(crate) search_cursor: bool,
     pub(crate) dragging_slider: bool,
     pub(crate) dragging_brightness: bool,
-    pub(crate) dragging_control: Option<(ControlItem, ControlOrder)>,
+    pub(crate) control_motion: ControlMotion,
     /// `Tick` seguidos sin uso con el cursor fuera del centro.
     pub(crate) control_idle_ticks: u32,
     pub(crate) control_cursor_inside: bool,
@@ -197,7 +197,7 @@ impl Menubar {
             search_cursor: false,
             dragging_slider: false,
             dragging_brightness: false,
-            dragging_control: None,
+            control_motion: ControlMotion::default(),
             control_idle_ticks: 0,
             control_cursor_inside: false,
             brightness: None,
@@ -292,7 +292,7 @@ impl Menubar {
         self.background_hovered = None;
         self.dragging_slider = false;
         self.dragging_brightness = false;
-        self.dragging_control = None;
+        self.control_motion.reset();
         self.control_idle_ticks = 0;
         self.control_cursor_inside = false;
         self.control_editing = false; // sale del modo editar

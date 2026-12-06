@@ -25,6 +25,26 @@ impl Spring {
         self.value
     }
 
+    /// Velocidad actual, para retomarla al cambiar de destino.
+    pub fn velocity(&self) -> f32 {
+        self.velocity
+    }
+
+    /// Mueve el valor sin tocar la velocidad: la pieza ya está en otro sitio.
+    pub fn set_value(&mut self, value: f32) {
+        self.value = value;
+    }
+
+    /// Fija la velocidad de partida, por ejemplo la del cursor al soltar.
+    pub fn set_velocity(&mut self, velocity: f32) {
+        self.velocity = velocity;
+    }
+
+    /// Cambia la rapidez sin mover el destino: empezar o terminar un gesto.
+    pub fn set_stiffness(&mut self, stiffness: f32) {
+        self.stiffness = stiffness;
+    }
+
     pub fn set_target(&mut self, target: f32) {
         self.target = target;
     }

@@ -2,8 +2,8 @@
 
 use dokka_components::control_center_panel::{
     ControlCenterHit, ControlCenterProps, control_center_brightness_value, control_center_hit,
-    control_center_panel, control_center_piece_at, control_center_size,
-    control_center_slider_value,
+    control_center_panel, control_center_size, control_center_slider_value,
+    control_center_swap_target, control_center_targets,
 };
 use dokka_scene::Overlay;
 
@@ -35,6 +35,11 @@ impl Menubar {
         );
         self.control_idle_ticks = 0;
         self.control_cursor_inside = false;
+        self.control_motion.snap(control_center_targets(
+            self.shown.control_order,
+            self.shown.hidden_controls,
+            self.brightness.is_some(),
+        ));
     }
 
     /// Brillo DDC de 0 a 1 (`None` sin DDC); recoloca el alto si el centro
@@ -64,6 +69,11 @@ impl Menubar {
             },
             ..open
         });
+        self.control_motion.retarget(control_center_targets(
+            self.shown.control_order,
+            self.shown.hidden_controls,
+            self.brightness.is_some(),
+        ));
     }
 
     pub(crate) fn control_props(&self) -> ControlCenterProps {
@@ -75,6 +85,7 @@ impl Menubar {
             brightness: self.brightness,
             hidden: self.shown.hidden_controls,
             order: self.shown.control_order,
+            motion: self.control_motion.rects(),
         }
     }
 
@@ -116,7 +127,11 @@ impl Menubar {
             if let Some(ControlCenterHit::Grab(item)) =
                 control_center_hit(bounds, x, y, &self.control_props(), true)
             {
-                self.dragging_control = Some((item, self.shown.control_order));
+                self.control_motion.grab(
+                    item,
+                    self.shown.control_order,
+                    (x - bounds.x, y - bounds.y),
+                );
             }
             return None;
         }
@@ -155,23 +170,30 @@ impl Menubar {
         }
     }
 
-    /// Arrastrando una pieza en modo editar: si el cursor está sobre otra
-    /// pieza distinta, la arrastrada pasa a su sitio y la rejilla se
-    /// reacomoda al momento sin guardar aún.
+    /// Arrastrando una pieza en modo editar: si su centro cae en la mitad
+    /// central de otra pieza, la arrastrada pasa a su sitio y las demás se
+    /// deslizan a su hueco con su resorte, sin guardar aún.
     pub(crate) fn control_reorder(&mut self, x: f32, y: f32) {
-        let Some((item, _)) = self.dragging_control else {
+        let Some((item, _)) = self.control_motion.grabbed() else {
             return;
         };
         let Some(bounds) = self.tray_bounds() else {
             return;
         };
-        let props = self.control_props();
-        let Some(target) = control_center_piece_at(bounds, x, y, &props) else {
+        self.control_motion
+            .cursor_moved((x - bounds.x, y - bounds.y));
+        let Some(center) = self.control_motion.dragged_center() else {
             return;
         };
-        if target == item {
+        let Some(target) = control_center_swap_target(
+            self.shown.control_order,
+            self.shown.hidden_controls,
+            self.brightness.is_some(),
+            item,
+            center,
+        ) else {
             return;
-        }
+        };
         self.shown.control_order.move_before(item, target);
         self.resize_control_center();
     }

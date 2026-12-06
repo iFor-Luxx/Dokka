@@ -27,7 +27,7 @@ impl Menubar {
         self.gallery_cursor = true;
         self.dragging_slider = false;
         self.dragging_brightness = false;
-        self.dragging_control = None;
+        self.control_motion.reset();
         self.resize_control_center();
     }
 
