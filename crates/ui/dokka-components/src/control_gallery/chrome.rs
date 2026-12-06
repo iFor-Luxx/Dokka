@@ -85,19 +85,6 @@ pub(crate) fn search_cursor(theme: &Theme, search: Rect, query: &str, visible: b
     })
 }
 
-/// Línea vertical entre la columna y las secciones.
-pub(crate) fn column_divider(theme: &Theme, gallery: Rect) -> Divider {
-    Divider {
-        bounds: Rect {
-            x: gallery.x + measures::LEFT_WIDTH,
-            y: gallery.y + measures::PADDING,
-            width: measures::DIVIDER_HEIGHT,
-            height: gallery.height - measures::FOOTER_HEIGHT - measures::PADDING * 2.0,
-        },
-        color: theme.tray.separator,
-    }
-}
-
 /// Línea sobre el pie fijo.
 pub(crate) fn footer_divider(theme: &Theme, gallery: Rect) -> Divider {
     Divider {
@@ -106,16 +93,33 @@ pub(crate) fn footer_divider(theme: &Theme, gallery: Rect) -> Divider {
     }
 }
 
-/// Aviso centrado del pie.
+/// Panel lateral flotante como Preferencias, detrás de la casilla y las filas.
+pub(crate) fn sidebar_tile(theme: &Theme, gallery: Rect) -> Panel {
+    let bounds = Rect {
+        x: gallery.x + measures::SIDEBAR_INSET,
+        y: gallery.y + measures::SIDEBAR_INSET,
+        width: measures::LEFT_WIDTH - measures::SIDEBAR_INSET,
+        height: (gallery.height - measures::SIDEBAR_INSET * 2.0).max(0.0),
+    };
+    Panel {
+        bounds,
+        corner_radius: capped(bounds, measures::SIDEBAR_RADIUS),
+        border_width: measures::BORDER_WIDTH,
+        tint: theme.settings.sidebar,
+        border: theme.settings.sidebar_border,
+    }
+}
+
+/// Aviso del pie, alineado a la izquierda de la zona derecha.
 pub(crate) fn hint_text(theme: &Theme, gallery: Rect) -> Text {
     Text {
-        x: gallery.x + gallery.width / 2.0,
+        x: footer_line(gallery).x,
         center_y: gallery.y + gallery.height - measures::FOOTER_HEIGHT / 2.0,
         content: String::from("Haz clic en un control para añadirlo al centro de control."),
         size: measures::HINT_TEXT_SIZE,
         is_bold: false,
         color: theme.tray.secondary,
-        align: TextAlign::Center,
+        align: TextAlign::Left,
     }
 }
 
