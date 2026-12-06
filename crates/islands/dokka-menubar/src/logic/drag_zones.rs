@@ -1,7 +1,8 @@
 //! Zonas de arrastre del modo editar: panel, galería y pasillo.
 //!
 //! La pieza solo puede estar sobre el panel del Centro, sobre la galería
-//! abierta o sobre el pasillo estrecho que los une. Cada zona lleva el aire
+//! abierta o sobre el pasillo estrecho que los une. Ninguna zona pasa más
+//! abajo que el panel más una fila extra. Cada zona lleva el aire
 //! de sombra lateral que ya usaba la caja única, con la `y` desde la barra
 //! para no recortar la pieza levantada.
 
@@ -11,8 +12,8 @@ use crate::Menubar;
 
 impl Menubar {
     /// Zonas donde la pieza agarrada puede estar, en orden: panel con una
-    /// fila extra abajo para crear fila nueva, galería abierta sin fila
-    /// extra y pasillo entre ambas si solapan en vertical.
+    /// fila extra abajo para crear fila nueva, galería abierta recortada al
+    /// borde inferior común y pasillo entre ambas si solapan en vertical.
     pub(crate) fn control_drag_zones(&self, bar_width: f32, screen_height: f32) -> Vec<Rect> {
         if self.tray_kind() != Some(super::TrayKind::ControlCenter) {
             return Vec::new();
@@ -28,6 +29,11 @@ impl Menubar {
             return Vec::new();
         };
         let margin = dokka_theme::control_gallery::SHADOW_MARGIN;
+        let limit_bottom = (panel.y
+            + panel.height
+            + dokka_theme::control_center::CELL
+            + dokka_theme::control_center::GAP)
+            .min(screen_height);
         let Some(first) = panel_drag_zone(&panel, bar_width, screen_height, margin) else {
             return Vec::new();
         };
@@ -35,7 +41,7 @@ impl Menubar {
         let Some(gallery) = self.gallery_rect(bar_width, screen_height) else {
             return zones;
         };
-        let Some(second) = gallery_drag_zone(&gallery, bar_width, screen_height, margin) else {
+        let Some(second) = gallery_drag_zone(&gallery, bar_width, limit_bottom, margin) else {
             return zones;
         };
         let overlap_top = first.y.max(second.y);
@@ -74,14 +80,14 @@ fn panel_drag_zone(panel: &Rect, bar_width: f32, screen_height: f32, margin: f32
 }
 
 /// Zona de la galería: laterales con el mismo aire, desde la barra hasta su
-/// borde inferior, sin fila extra.
+/// borde inferior recortado a `limit_bottom`, sin fila extra.
 fn gallery_drag_zone(
     gallery: &Rect,
     bar_width: f32,
-    screen_height: f32,
+    limit_bottom: f32,
     margin: f32,
 ) -> Option<Rect> {
-    let bottom = (gallery.y + gallery.height).min(screen_height);
+    let bottom = (gallery.y + gallery.height).min(limit_bottom);
     side_zone(gallery.x, gallery.width, bottom, bar_width, margin)
 }
 
