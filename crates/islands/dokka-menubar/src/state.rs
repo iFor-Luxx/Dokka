@@ -78,7 +78,6 @@ pub struct Menubar {
     pub(crate) dragging_control: Option<(ControlItem, ControlOrder)>,
     /// `Tick` seguidos sin uso con el cursor fuera del centro.
     pub(crate) control_idle_ticks: u32,
-    /// `true` si el cursor está sobre el panel del centro.
     pub(crate) control_cursor_inside: bool,
     /// Brillo DDC de 0 a 1; `None` sin DDC: sin tarjeta de Pantalla.
     pub(crate) brightness: Option<f32>,
@@ -296,6 +295,6 @@ impl Menubar {
         self.dragging_control = None;
         self.control_idle_ticks = 0;
         self.control_cursor_inside = false;
-        self.control_editing = false; // sale del modo editar: sin "−" ni burbuja a medias
+        self.control_editing = false; // sale del modo editar
     }
 }

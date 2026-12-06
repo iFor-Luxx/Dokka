@@ -12,8 +12,8 @@ impl Surface {
     /// Arma el temporizador de hover o lo apaga con `None`.
     /// Un solo disparo: al cumplirse se avisa una vez y se apaga solo.
     pub fn set_menubar_hover_timer(&mut self, milliseconds: Option<u32>) {
-        // SAFETY: cancela el temporizador creado abajo, del mismo hilo.
         if let Some(timer) = self.hover_timer.take() {
+            // SAFETY: cancela el temporizador creado abajo, del mismo hilo.
             let _ = unsafe { KillTimer(None, timer) };
         }
         let Some(milliseconds) = milliseconds else {
