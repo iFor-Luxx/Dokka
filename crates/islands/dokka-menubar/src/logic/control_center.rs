@@ -176,7 +176,7 @@ impl Menubar {
     /// marca la casilla destino; si cambia, la pieza se coloca allí y las
     /// solapadas se apartan hacia abajo con su resorte, sin guardar aún.
     pub(crate) fn control_reorder(&mut self, x: f32, y: f32) {
-        let Some((item, _)) = self.control_motion.grabbed() else {
+        let Some((item, original)) = self.control_motion.grabbed() else {
             return;
         };
         let Some(bounds) = self.tray_bounds() else {
@@ -208,7 +208,12 @@ impl Menubar {
         if current.col == col && current.row == row {
             return;
         }
-        self.shown.control_cells.place(item, col, row, effective);
+        // Siempre se parte de cómo estaba al agarrar: las vecinas que se
+        // apartan vuelven a su sitio si la pieza se aleja, en vez de bajar
+        // un poco más cada vez que el cursor pasa por encima.
+        let mut next = original;
+        next.place(item, col, row, effective);
+        self.shown.control_cells = next;
         self.resize_control_center();
     }
 
