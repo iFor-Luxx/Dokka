@@ -39,6 +39,7 @@ clics del dock no lo cierran. `cursor_over_dock` devuelve la posición
 lógica del cursor real si está sobre el dock (con DPI y zonas activas) y
 `set_preview_watch` arma un aviso cada 200 ms solo con panel, para que el
 shell recupere la salida si se perdió; sin panel no hay sondeo.
+`set_menubar_hover_timer` arma un aviso único para abrir paneles al pasar el cursor.
 `SurfaceOptions.over_taskbar` usa el monitor
 completo para bajar hasta el borde cuando la barra está oculta; si no, usa el área
 de trabajo.

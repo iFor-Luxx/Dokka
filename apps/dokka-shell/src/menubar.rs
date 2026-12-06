@@ -148,6 +148,8 @@ pub(crate) fn handle_menubar_event(
                 run_menubar_action(session, surface, action)?;
             }
             session.menubar.update_control_cursor(x, y);
+            let timer = session.menubar.hover_update(x, y, width);
+            crate::menubar_hover::apply_hover_timer(surface, timer);
         }
         SurfaceEvent::MenubarPressed { x, y } => {
             if let Some(action) = session.menubar.pressed(x, y) {
@@ -155,9 +157,13 @@ pub(crate) fn handle_menubar_event(
             }
             session.menubar.note_control_used();
             session.menubar.update_control_cursor(x, y);
+            let timer = session.menubar.hover_cancel();
+            crate::menubar_hover::apply_hover_timer(surface, timer);
         }
         SurfaceEvent::MenubarLeft => {
             session.menubar.pointer_left();
+            let timer = session.menubar.hover_left();
+            crate::menubar_hover::apply_hover_timer(surface, timer);
         }
         SurfaceEvent::MenubarClicked { x, y } => {
             crate::menubar_click::click_menubar(session, surface, x, y)?;
@@ -194,6 +200,9 @@ pub(crate) fn handle_menubar_event(
         }
         SurfaceEvent::MenubarDismissed => {
             crate::menubar_dismiss::dismiss_menubar(session, surface);
+        }
+        SurfaceEvent::MenubarHoverElapsed => {
+            crate::menubar_hover::hover_elapsed(session, surface)?;
         }
         _ => return Ok(false),
     }

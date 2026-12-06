@@ -39,6 +39,10 @@ impl Menubar {
         if std::mem::take(&mut self.dragging_slider) {
             return None;
         }
+        let was_hover = std::mem::take(&mut self.hover.by_hover);
+        if was_hover && self.tray_kind_at(bar_width, x, y) == self.tray_kind() {
+            return None;
+        }
         match self.click_inner(x, y, bar_width, screen_height) {
             MenubarClick::Chosen(action) => Some(action),
             MenubarClick::MenuOpened

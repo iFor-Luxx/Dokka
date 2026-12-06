@@ -8,6 +8,6 @@ mod state;
 mod view;
 
 pub use events::MenubarAction;
-pub use logic::{TrayKind, UpdateRequest, clock_text};
+pub use logic::{HoverOutcome, HoverTimer, TrayKind, UpdateRequest, clock_text};
 pub use painted::MenubarPainted;
 pub use state::Menubar;

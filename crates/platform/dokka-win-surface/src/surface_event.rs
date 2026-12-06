@@ -23,6 +23,8 @@ pub enum SurfaceEvent {
         y: f32,
     },
     MenubarLeft,
+    /// Se cumplió la espera del cursor sobre un icono de la fila.
+    MenubarHoverElapsed,
     /// Botón abajo sobre la barra: empieza un posible arrastre.
     MenubarPressed {
         x: f32,
