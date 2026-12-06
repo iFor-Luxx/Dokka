@@ -51,6 +51,14 @@ pub(crate) struct DockSession {
     /// Ventana al frente en el último `Refresh`: otro primer plano también
     /// pide cerrar el panel, aunque la lista siga igual.
     pub(crate) foreground: Option<WindowId>,
+    /// Apps dibujadas en el último repintado del dock: si no cambian y el
+    /// dock está quieto, el repintado de la barra no lo reconstruye.
+    /// `None` hasta el primer dibujo para no saltárselo nunca.
+    pub(crate) dock_apps: Option<Vec<AppId>>,
+    /// `true` solo mientras se atiende un fotograma o un evento de la barra:
+    /// ahí el dock no pudo cambiar y su dibujo puede saltarse. Tick, Refresh y
+    /// el resto cambian estado del dock (reloj, papelera, apps en marcha).
+    pub(crate) bar_only: bool,
     pub(crate) launchpad: Launchpad,
     /// Actualizador en su hilo, si arrancó; `None` con la parte apagada.
     pub(crate) updater: Option<dokka_updater::Updater>,
@@ -126,6 +134,8 @@ impl DockSession {
             audio_error_logged: false,
             previews: Previews::new(Arc::clone(&theme)),
             foreground: None,
+            dock_apps: None,
+            bar_only: false,
             launchpad: Launchpad::new(),
             updater: None,
             update_window: None,

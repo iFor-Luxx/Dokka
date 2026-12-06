@@ -93,6 +93,7 @@ dependencies = [
 name = "dokka-menubar"
 version = "0.0.2"
 dependencies = [
+ "dokka-animation",
  "dokka-components",
  "dokka-icons",
  "dokka-model",

@@ -34,6 +34,21 @@ pub(crate) struct ControlMotion {
     pub(crate) cursor_velocity: (f32, f32),
     pub(crate) last_cursor: Option<(f32, f32)>,
     pub(crate) serial: u32,
+    /// Bandas (arriba, alto) de cada fila mostrada para buscar la casilla
+    /// destino sin rehacer `arrange` en cada movimiento.
+    pub(crate) reorder_bands: [(f32, f32); 32],
+    pub(crate) reorder_band_len: usize,
+    /// Filas de casillas ocupadas, en el mismo orden que las bandas.
+    pub(crate) reorder_used: [u8; 32],
+    pub(crate) reorder_used_len: usize,
+    /// Entradas con las que se calcularon las bandas; si cambian, se
+    /// recalculan una sola vez en el siguiente movimiento.
+    pub(crate) reorder_cells: Option<dokka_model::ControlCells>,
+    pub(crate) reorder_hidden: Option<dokka_model::HiddenControls>,
+    pub(crate) reorder_brightness: bool,
+    /// Casilla destino del último movimiento (pieza, columna, fila): si el
+    /// cursor sigue en la misma, no se recalcula nada.
+    pub(crate) reorder_cell: Option<(ControlItem, u8, u8)>,
 }
 
 impl Default for ControlMotion {
@@ -48,6 +63,14 @@ impl Default for ControlMotion {
             cursor_velocity: (0.0, 0.0),
             last_cursor: None,
             serial: 0,
+            reorder_bands: [(0.0, 0.0); 32],
+            reorder_band_len: 0,
+            reorder_used: [0; 32],
+            reorder_used_len: 0,
+            reorder_cells: None,
+            reorder_hidden: None,
+            reorder_brightness: false,
+            reorder_cell: None,
         }
     }
 }
@@ -232,5 +255,6 @@ impl ControlMotion {
         self.cursor_velocity = (0.0, 0.0);
         self.last_cursor = None;
         self.serial = self.serial.wrapping_add(1);
+        self.forget_reorder();
     }
 }

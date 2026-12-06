@@ -31,6 +31,25 @@ pub fn control_center_targets(
     ControlMotionRects::new(rects)
 }
 
+/// Bandas verticales (arriba, alto) de cada fila mostrada y sus filas de
+/// casillas, en el mismo orden. La isla las guarda mientras `cells`,
+/// `hidden` y el brillo no cambien y así cada movimiento solo calcula la
+/// columna y busca su fila, sin rehacer `arrange`.
+pub fn control_center_row_bands(
+    cells: ControlCells,
+    hidden: HiddenControls,
+    with_brightness: bool,
+) -> (Vec<(f32, f32)>, Vec<u8>) {
+    let dummy = Rect {
+        x: 0.0,
+        y: 0.0,
+        width: measures::WIDTH,
+        height: 0.0,
+    };
+    let layout = arrange(dummy, cells, hidden, with_brightness, true);
+    (layout.row_bands(), layout.used_rows().to_vec())
+}
+
 /// Casilla `(col, row)` bajo la esquina superior izquierda de la pieza
 /// arrastrada, en coordenadas locales del panel. La columna sale de la
 /// `x` redondeada a la casilla más cercana; la fila sale de la banda

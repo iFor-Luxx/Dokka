@@ -104,16 +104,53 @@ impl ControlCells {
         out
     }
 
+    /// `true` si cada pieza visible ya está en la primera casilla donde
+    /// cabe: `compact` no movería nada. Misma comprobación que el bucle,
+    /// pero sobre una rejilla de ocupación (una cuenta de bits por
+    /// candidato) en vez de comparar cada candidato con cada pieza.
+    fn is_compact(&self, order: &[(ControlItem, usize)]) -> bool {
+        let mut sorted = order.to_vec();
+        sorted.sort_by_key(|(item, index)| {
+            let cell = self.0[*item as usize];
+            (cell.row, cell.col, *index)
+        });
+        // Casillas ocupadas por las posiciones actuales, 4 columnas.
+        let mut taken: Vec<u8> = Vec::new();
+        for (item, _) in &sorted {
+            paint_cells(&mut taken, self.0[*item as usize], item.span());
+        }
+        for (item, _) in &sorted {
+            let current = self.0[*item as usize];
+            let span = item.span();
+            // Sus casillas no bloquean: se miran solo las de las demás.
+            clear_cells(&mut taken, current, span);
+            let max_col = 4u8.saturating_sub(span.0);
+            let earlier = (0..=current.row)
+                .flat_map(|row| (0..=max_col).map(move |col| ControlCell { col, row }))
+                .take_while(|candidate| (candidate.row, candidate.col) < (current.row, current.col))
+                .any(|candidate| cells_free(&taken, candidate, span));
+            paint_cells(&mut taken, current, span);
+            if earlier {
+                return false;
+            }
+        }
+        true
+    }
+
     /// Rellena los huecos: cada pieza visible, en orden de lectura, salta a
     /// la primera casilla (de arriba a abajo y de izquierda a derecha) donde
     /// quepa, aunque esté lejos de donde estaba. Se repite hasta que nada se
     /// mueve; cada salto es a una casilla anterior, así que termina.
+    /// Si ya está compacto, vuelve sin reordenar ni escanear de nuevo.
     fn compact(&mut self, hidden: HiddenControls) {
         let mut order: Vec<(ControlItem, usize)> = Vec::with_capacity(13);
         for (index, item) in ControlItem::FACTORY_ORDER.into_iter().enumerate() {
             if !hidden.contains(item) {
                 order.push((item, index));
             }
+        }
+        if self.is_compact(&order) {
+            return;
         }
         loop {
             order.sort_by_key(|(item, index)| {
@@ -200,4 +237,54 @@ fn overlaps(first: (ControlCell, (u8, u8)), second: (ControlCell, (u8, u8))) -> 
         && b_cell.col < a_cell.col.saturating_add(a_w)
         && a_cell.row < b_cell.row.saturating_add(b_h)
         && b_cell.row < a_cell.row.saturating_add(a_h)
+}
+
+/// Marca las casillas de esta pieza en la rejilla de ocupación.
+/// Las columnas fuera de la rejilla (sin recortar) se ignoran: entonces
+/// la comprobación sale por el camino lento, sin cambiar el resultado.
+fn paint_cells(taken: &mut Vec<u8>, cell: ControlCell, span: (u8, u8)) {
+    let need = cell.row.saturating_add(span.1) as usize;
+    if taken.len() < need {
+        taken.resize(need, 0);
+    }
+    for delta in 0..span.1 {
+        let row = cell.row.saturating_add(delta) as usize;
+        for dcol in 0..span.0 {
+            let bit = cell.col.saturating_add(dcol);
+            if bit < 8 {
+                taken[row] |= 1 << bit;
+            }
+        }
+    }
+}
+
+/// Libera las casillas de esta pieza en la rejilla de ocupación.
+fn clear_cells(taken: &mut [u8], cell: ControlCell, span: (u8, u8)) {
+    for delta in 0..span.1 {
+        let row = cell.row.saturating_add(delta) as usize;
+        let Some(slot) = taken.get_mut(row) else {
+            continue;
+        };
+        for dcol in 0..span.0 {
+            let bit = cell.col.saturating_add(dcol);
+            if bit < 8 {
+                *slot &= !(1 << bit);
+            }
+        }
+    }
+}
+
+/// `true` si ninguna casilla de este hueco está ocupada.
+fn cells_free(taken: &[u8], cell: ControlCell, span: (u8, u8)) -> bool {
+    for delta in 0..span.1 {
+        let row = cell.row.saturating_add(delta) as usize;
+        let occupied = taken.get(row).copied().unwrap_or(0);
+        for dcol in 0..span.0 {
+            let bit = cell.col.saturating_add(dcol);
+            if bit >= 8 || (occupied & (1 << bit)) != 0 {
+                return false;
+            }
+        }
+    }
+    true
 }

@@ -59,15 +59,29 @@ impl Surface {
 
         loop {
             if is_animating {
+                // Varios `MenubarMoved` seguidos (ratón a 1 kHz) se juntan
+                // en el último: un solo manejo y un solo repintado.
+                let mut pending_menubar: Option<SurfaceEvent> = None;
                 // SAFETY: `message` es escribible durante la llamada.
                 while unsafe { PeekMessageW(&mut message, None, 0, 0, PM_REMOVE) }.as_bool() {
                     if message.message == WM_QUIT {
                         return Ok(());
                     }
                     if let Some(event) = self.process(&message, refresh_message, &mut state) {
+                        if matches!(event, SurfaceEvent::MenubarMoved { .. }) {
+                            pending_menubar = Some(event);
+                            continue;
+                        }
+                        if let Some(moved) = pending_menubar.take() {
+                            // Lo que decide si se sigue animando es el fotograma de abajo.
+                            handle(self, moved);
+                        }
                         // Lo que decide si se sigue animando es el fotograma de abajo.
                         handle(self, event);
                     }
+                }
+                if let Some(moved) = pending_menubar.take() {
+                    handle(self, moved);
                 }
                 let now = Instant::now();
                 let seconds = last_frame
