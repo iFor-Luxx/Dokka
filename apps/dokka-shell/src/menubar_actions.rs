@@ -134,6 +134,10 @@ pub(crate) fn run_menubar_action(
         MenubarAction::HiddenControlsChanged(hidden) => {
             crate::apply_preferences::apply_hidden_controls(session, hidden);
         }
+        // Orden tras arrastrar en modo editar: mismo guardado y reparto.
+        MenubarAction::ControlOrderChanged(order) => {
+            crate::apply_preferences::apply_control_order(session, order);
+        }
     }
     Ok(())
 }

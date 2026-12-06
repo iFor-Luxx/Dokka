@@ -1,4 +1,4 @@
-use dokka_model::HiddenControls;
+use dokka_model::{ControlOrder, HiddenControls};
 use dokka_scene::{Overlay, Panel, Rect, Size};
 use dokka_theme::{Theme, control_center as measures};
 
@@ -16,14 +16,19 @@ use super::slider::add_slider;
 /// Tamaño del panel: rejilla repartida según los ocultos, más la burbuja de
 /// editar bajo ella (solo sin editar); con todo oculto solo queda el aire
 /// exterior más la burbuja.
-pub fn control_center_size(hidden: HiddenControls, brightness: Option<f32>, editing: bool) -> Size {
+pub fn control_center_size(
+    order: ControlOrder,
+    hidden: HiddenControls,
+    brightness: Option<f32>,
+    editing: bool,
+) -> Size {
     let dummy = Rect {
         x: 0.0,
         y: 0.0,
         width: measures::WIDTH,
         height: 0.0,
     };
-    let grid = arrange(dummy, hidden, brightness.is_some()).height();
+    let grid = arrange(dummy, order, hidden, brightness.is_some()).height();
     Size {
         width: measures::WIDTH,
         height: total_height(grid, editing),
@@ -41,7 +46,12 @@ pub fn control_center_panel(
     props: &ControlCenterProps,
     editing: bool,
 ) -> Overlay {
-    let layout = arrange(bounds, props.hidden, props.brightness.is_some());
+    let layout = arrange(
+        bounds,
+        props.order,
+        props.hidden,
+        props.brightness.is_some(),
+    );
     let mut pieces = Pieces::new();
     add_capsules(&mut pieces, theme, &layout, props, icons);
     add_music(&mut pieces, theme, &layout, props, icons);

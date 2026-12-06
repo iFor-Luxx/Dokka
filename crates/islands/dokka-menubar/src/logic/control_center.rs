@@ -2,7 +2,8 @@
 
 use dokka_components::control_center_panel::{
     ControlCenterHit, ControlCenterProps, control_center_brightness_value, control_center_hit,
-    control_center_panel, control_center_size, control_center_slider_value,
+    control_center_panel, control_center_piece_at, control_center_size,
+    control_center_slider_value,
 };
 use dokka_scene::Overlay;
 
@@ -24,6 +25,7 @@ impl Menubar {
             tray_place(
                 anchor,
                 control_center_size(
+                    self.shown.control_order,
                     self.shown.hidden_controls,
                     self.brightness,
                     self.control_editing,
@@ -48,6 +50,7 @@ impl Menubar {
     /// Recoloca el alto del centro abierto según ocultos, brillo y burbuja.
     pub(crate) fn resize_control_center(&mut self) {
         let size = control_center_size(
+            self.shown.control_order,
             self.shown.hidden_controls,
             self.brightness,
             self.control_editing,
@@ -71,12 +74,18 @@ impl Menubar {
             artwork: self.artwork(),
             brightness: self.brightness,
             hidden: self.shown.hidden_controls,
+            order: self.shown.control_order,
         }
     }
 
     pub(crate) fn control_overlay(&self) -> Overlay {
         let props = self.control_props();
-        let size = control_center_size(props.hidden, props.brightness, self.control_editing);
+        let size = control_center_size(
+            props.order,
+            props.hidden,
+            props.brightness,
+            self.control_editing,
+        );
         let bounds = self.tray_bounds().unwrap_or(dokka_scene::Rect {
             x: 0.0,
             y: dokka_theme::menubar::HEIGHT,
@@ -96,9 +105,19 @@ impl Menubar {
 
     /// Botón abajo en un deslizador: fija el nivel ya, como en volumen.
     /// Recuerda cuál se arrastra para que el movimiento siga al mismo.
-    /// Al editar no hay arrastre: las piezas no hacen su acción.
+    /// Al editar guarda la pieza agarrada para reordenar; el "−" lo
+    /// resuelve el clic y aquí no hace nada.
     pub(crate) fn control_press(&mut self, x: f32, y: f32) -> Option<MenubarAction> {
-        if self.control_editing || self.is_control_closing() {
+        if self.is_control_closing() {
+            return None;
+        }
+        if self.control_editing {
+            let bounds = self.tray_bounds()?;
+            if let Some(ControlCenterHit::Grab(item)) =
+                control_center_hit(bounds, x, y, &self.control_props(), true)
+            {
+                self.dragging_control = Some((item, self.shown.control_order));
+            }
             return None;
         }
         let bounds = self.tray_bounds()?;
@@ -134,6 +153,27 @@ impl Menubar {
                 bounds, x, &props,
             )))
         }
+    }
+
+    /// Arrastrando una pieza en modo editar: si el cursor está sobre otra
+    /// pieza distinta, la arrastrada pasa a su sitio y la rejilla se
+    /// reacomoda al momento sin guardar aún.
+    pub(crate) fn control_reorder(&mut self, x: f32, y: f32) {
+        let Some((item, _)) = self.dragging_control else {
+            return;
+        };
+        let Some(bounds) = self.tray_bounds() else {
+            return;
+        };
+        let props = self.control_props();
+        let Some(target) = control_center_piece_at(bounds, x, y, &props) else {
+            return;
+        };
+        if target == item {
+            return;
+        }
+        self.shown.control_order.move_before(item, target);
+        self.resize_control_center();
     }
 
     /// El resto delega en las variantes de cada panel; la tarjeta de red
@@ -179,6 +219,7 @@ impl Menubar {
                 self.open_network(bar_width);
                 None
             }
+            Some(ControlCenterHit::Grab(_)) => None,
             None => None,
         }
     }

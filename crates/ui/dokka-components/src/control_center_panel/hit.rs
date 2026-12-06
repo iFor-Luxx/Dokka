@@ -2,7 +2,7 @@ use dokka_model::ControlItem;
 use dokka_scene::Rect;
 
 use super::ControlCenterHit;
-use super::edit::{bubble_hit, remove_at};
+use super::edit::{bubble_hit, piece_at, remove_at};
 use super::layout::{arrange, music_button, slider_area, sound_mute_box};
 use super::props::ControlCenterProps;
 use crate::slider::{slider_hit, slider_track_bounds, slider_value_at};
@@ -20,9 +20,17 @@ pub fn control_center_hit(
     props: &ControlCenterProps,
     editing: bool,
 ) -> Option<ControlCenterHit> {
-    let layout = arrange(bounds, props.hidden, props.brightness.is_some());
+    let layout = arrange(
+        bounds,
+        props.order,
+        props.hidden,
+        props.brightness.is_some(),
+    );
     if editing {
-        return remove_at(&layout, x, y).map(ControlCenterHit::Remove);
+        if let Some(item) = remove_at(&layout, x, y) {
+            return Some(ControlCenterHit::Remove(item));
+        }
+        return piece_at(&layout, x, y).map(ControlCenterHit::Grab);
     }
     for (item, hit) in [
         (ControlItem::Desktop, ControlCenterHit::Desktop),
@@ -93,7 +101,12 @@ fn contains(area: Rect, x: f32, y: f32) -> bool {
 /// cursor se pase de la barra: se queda en 0 o en 1. Sin Sonido visible
 /// devuelve el nivel que ya había.
 pub fn control_center_slider_value(bounds: Rect, x: f32, props: &ControlCenterProps) -> f32 {
-    let layout = arrange(bounds, props.hidden, props.brightness.is_some());
+    let layout = arrange(
+        bounds,
+        props.order,
+        props.hidden,
+        props.brightness.is_some(),
+    );
     let Some(card) = layout.rect(ControlItem::Sound) else {
         return props.volume.level;
     };
@@ -105,10 +118,32 @@ pub fn control_center_slider_value(bounds: Rect, x: f32, props: &ControlCenterPr
 /// cursor se pase de la barra: se queda en 0 o en 1. Misma geometría que
 /// Sonido, en su tarjeta de encima. Sin Pantalla visible no hay nivel.
 pub fn control_center_brightness_value(bounds: Rect, x: f32, props: &ControlCenterProps) -> f32 {
-    let layout = arrange(bounds, props.hidden, props.brightness.is_some());
+    let layout = arrange(
+        bounds,
+        props.order,
+        props.hidden,
+        props.brightness.is_some(),
+    );
     let Some(card) = layout.rect(ControlItem::Brightness) else {
         return props.brightness.unwrap_or(0.0);
     };
     let area = slider_area(card);
     slider_value_at(slider_track_bounds(area), x)
+}
+
+/// Pieza visible bajo el cursor, si hay alguna: la isla la usa al arrastrar
+/// en modo editar. Misma rejilla que el dibujo y el golpe.
+pub fn control_center_piece_at(
+    bounds: Rect,
+    x: f32,
+    y: f32,
+    props: &ControlCenterProps,
+) -> Option<ControlItem> {
+    let layout = arrange(
+        bounds,
+        props.order,
+        props.hidden,
+        props.brightness.is_some(),
+    );
+    piece_at(&layout, x, y)
 }
