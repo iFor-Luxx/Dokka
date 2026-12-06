@@ -40,6 +40,14 @@ pub const SHADOW_BLUR: f32 = 10.0;
 /// La sombra cae 2 hacia abajo: desenfoque + caída = 12, igual que `PADDING`,
 /// así cabe en el aire exterior sin que la recorte la ventana del panel.
 pub const SHADOW_OFFSET_Y: f32 = 2.0;
+/// Sombra de la pieza levantada al arrastrar: más grande para separarla.
+pub const LIFT_SHADOW_BLUR: f32 = 18.0;
+/// La sombra levantada cae 6 hacia abajo, con el mismo aire exterior.
+pub const LIFT_SHADOW_OFFSET_Y: f32 = 6.0;
+/// Puntitos del hueco que deja la pieza agarrada: diámetro de cada punto.
+pub const GHOST_DOT_DIAMETER: f32 = 2.5;
+/// Separación entre centros de puntitos del hueco.
+pub const GHOST_DOT_SPACING: f32 = 6.0;
 
 /// Lado del círculo interior de una cápsula (≈ `CELL - 24`).
 pub const CAPSULE_CIRCLE_SIDE: f32 = CELL - 24.0;

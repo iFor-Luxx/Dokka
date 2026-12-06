@@ -137,6 +137,7 @@ pub fn calendar_panel(
         tiles: Vec::new(),
         panel_shadow: None,
         tile_shadow: None,
+        lift_shadow: None,
         pill: Some(nav_pill_panel(theme, pill)),
         highlight: Some(nav_pill_highlight(theme, pill)),
         flat_panels: Vec::new(),

@@ -38,6 +38,7 @@ pub fn battery_panel(
         tiles: Vec::new(),
         panel_shadow: None,
         tile_shadow: None,
+        lift_shadow: None,
         pill: None,
         highlight: None,
         flat_panels: Vec::new(),

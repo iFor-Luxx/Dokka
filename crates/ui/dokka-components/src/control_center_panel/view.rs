@@ -1,12 +1,13 @@
-use dokka_model::{ControlOrder, HiddenControls};
-use dokka_scene::{Overlay, Panel, Rect, Size};
-use dokka_theme::{Theme, control_center as measures};
+use dokka_model::{ControlItem, ControlOrder, HiddenControls};
+use dokka_scene::{Dot, LiftShadow, Overlay, Panel, Rect, Shadow, Size};
+use dokka_theme::{Theme, control_center as measures, tray_glass as glass};
 
 use super::ControlCenterProps;
 use super::brightness::add_brightness;
 use super::capsules::add_capsules;
 use super::circles::add_circles;
 use super::edit::{add_edit_chrome, total_height};
+use super::ghost::ghost_dots;
 use super::icons::ControlCenterIcons;
 use super::layout::{arrange, arrange_moving};
 use super::music::add_music;
@@ -54,11 +55,26 @@ pub fn control_center_panel(
         props.motion,
     );
     let mut pieces = Pieces::new();
-    add_capsules(&mut pieces, theme, &layout, props, icons);
-    add_music(&mut pieces, theme, &layout, props, icons);
-    add_circles(&mut pieces, theme, &layout, props, icons);
-    add_brightness(&mut pieces, theme, &layout, props, icons);
-    add_slider(&mut pieces, theme, &layout, props, icons);
+    if let Some((lifted, _)) = props.lifted {
+        let rest = layout.without(lifted);
+        add_capsules(&mut pieces, theme, &rest, props, icons);
+        add_music(&mut pieces, theme, &rest, props, icons);
+        add_circles(&mut pieces, theme, &rest, props, icons);
+        add_brightness(&mut pieces, theme, &rest, props, icons);
+        add_slider(&mut pieces, theme, &rest, props, icons);
+        let single = layout.only(lifted);
+        add_capsules(&mut pieces, theme, &single, props, icons);
+        add_music(&mut pieces, theme, &single, props, icons);
+        add_circles(&mut pieces, theme, &single, props, icons);
+        add_brightness(&mut pieces, theme, &single, props, icons);
+        add_slider(&mut pieces, theme, &single, props, icons);
+    } else {
+        add_capsules(&mut pieces, theme, &layout, props, icons);
+        add_music(&mut pieces, theme, &layout, props, icons);
+        add_circles(&mut pieces, theme, &layout, props, icons);
+        add_brightness(&mut pieces, theme, &layout, props, icons);
+        add_slider(&mut pieces, theme, &layout, props, icons);
+    }
     add_edit_chrome(
         &mut pieces,
         theme,
@@ -77,17 +93,18 @@ pub fn control_center_panel(
         },
         tiles: pieces.tiles,
         panel_shadow: None,
-        tile_shadow: Some(dokka_scene::Shadow {
+        tile_shadow: Some(Shadow {
             color: theme.tray.shadow,
             blur: measures::SHADOW_BLUR,
             offset: (0.0, measures::SHADOW_OFFSET_Y),
         }),
+        lift_shadow: lift_shadow(theme, &layout, props.lifted),
         pill: None,
         highlight: None,
         flat_panels: pieces.flats,
         dividers: Vec::new(),
         cursors: Vec::new(),
-        dots: Vec::new(),
+        dots: ghost_outline(theme, bounds, props),
         pointer: None,
         texts: pieces.texts,
         icons: pieces.icons,
@@ -97,4 +114,61 @@ pub fn control_center_panel(
         scale: 1.0,
         origin: (0.0, 0.0),
     }
+}
+
+/// Sombra mayor de la pieza levantada, que crece con su levantamiento.
+fn lift_shadow(
+    theme: &Theme,
+    layout: &super::layout::ControlLayout,
+    lifted: Option<(ControlItem, f32)>,
+) -> Option<LiftShadow> {
+    let (item, amount) = lifted?;
+    let rect = layout.rect(item)?;
+    Some(LiftShadow {
+        bounds: rect,
+        shadow: Shadow {
+            color: theme.tray.shadow,
+            blur: lerp(measures::SHADOW_BLUR, measures::LIFT_SHADOW_BLUR, amount),
+            offset: (
+                0.0,
+                lerp(
+                    measures::SHADOW_OFFSET_Y,
+                    measures::LIFT_SHADOW_OFFSET_Y,
+                    amount,
+                ),
+            ),
+        },
+    })
+}
+
+/// Contorno punteado del hueco destino de la pieza agarrada.
+fn ghost_outline(theme: &Theme, bounds: Rect, props: &ControlCenterProps) -> Vec<Dot> {
+    let Some(item) = props.ghost else {
+        return Vec::new();
+    };
+    let slot = arrange(
+        bounds,
+        props.order,
+        props.hidden,
+        props.brightness.is_some(),
+    )
+    .rect(item);
+    let Some(slot) = slot else {
+        return Vec::new();
+    };
+    ghost_dots(theme, slot, ghost_radius(item, slot))
+}
+
+/// Mismo radio de esquina que usa esa pieza al dibujarse.
+fn ghost_radius(item: ControlItem, slot: Rect) -> f32 {
+    match item {
+        ControlItem::Network | ControlItem::Settings => slot.height / 2.0,
+        ControlItem::Music | ControlItem::Brightness | ControlItem::Sound => glass::TILE_RADIUS,
+        _ => slot.width / 2.0,
+    }
+}
+
+/// Mezcla lineal entre dos valores según cuánto está levantada la pieza.
+fn lerp(from: f32, to: f32, amount: f32) -> f32 {
+    from + (to - from) * amount
 }

@@ -2,7 +2,7 @@
 //! pincel con `DropShadow` enmascarado por la forma vectorial, debajo del
 //! cristal y con clip en anillo (geometría D2D combinada). Falla sola.
 
-use dokka_scene::{Panel, Shadow};
+use dokka_scene::{Overlay, Panel, Shadow};
 use windows::UI::Color;
 use windows::UI::Composition::{
     CompositionGeometricClip, CompositionRoundedRectangleGeometry, Compositor, ContainerVisual,
@@ -174,6 +174,17 @@ impl ShadowLayer {
         self.margin = margin;
         Ok(())
     }
+}
+
+/// Sombra de esta pieza: la levantada si el cristal tiene estos límites.
+pub(crate) fn shadow_for(overlay: &Overlay, tile: &Panel) -> Option<Shadow> {
+    let base = overlay.tile_shadow?;
+    if let Some(lift) = &overlay.lift_shadow
+        && lift.bounds == tile.bounds
+    {
+        return Some(lift.shadow);
+    }
+    Some(base)
 }
 
 /// Todas las piezas menos la `index`: lo que su sombra debe excluir.

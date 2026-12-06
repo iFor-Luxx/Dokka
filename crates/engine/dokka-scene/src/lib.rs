@@ -37,7 +37,7 @@ pub use panel::Panel;
 pub use pointer::{Pointer, PointerSide};
 pub use rect::Rect;
 pub use scene::Scene;
-pub use shadow::Shadow;
+pub use shadow::{LiftShadow, Shadow};
 pub use size::Size;
 pub use text::{Text, TextAlign};
 pub use thumbnail::Thumbnail;

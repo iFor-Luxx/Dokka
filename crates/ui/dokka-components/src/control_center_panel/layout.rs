@@ -46,6 +46,26 @@ impl ControlLayout {
         self.rects[item as usize]
     }
 
+    /// Copia sin esta pieza: para dibujarla aparte, encima de las demás.
+    pub(crate) fn without(&self, item: ControlItem) -> ControlLayout {
+        let mut rects = self.rects;
+        rects[item as usize] = None;
+        ControlLayout {
+            rects,
+            height: self.height,
+        }
+    }
+
+    /// Copia solo con esta pieza: para dibujar la levantada al final.
+    pub(crate) fn only(&self, item: ControlItem) -> ControlLayout {
+        let mut rects: [Option<Rect>; 13] = [None; 13];
+        rects[item as usize] = self.rects[item as usize];
+        ControlLayout {
+            rects,
+            height: self.height,
+        }
+    }
+
     /// Alto total con el aire exterior.
     pub(crate) fn height(&self) -> f32 {
         self.height

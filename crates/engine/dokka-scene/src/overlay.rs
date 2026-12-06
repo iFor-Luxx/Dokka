@@ -1,4 +1,4 @@
-use crate::{Divider, Dot, Icon, Panel, Pointer, Shadow, Text, TextCursor, Thumbnail};
+use crate::{Divider, Dot, Icon, LiftShadow, Panel, Pointer, Shadow, Text, TextCursor, Thumbnail};
 
 /// Botones que deben verse por encima de una miniatura.
 #[derive(Debug, Clone, PartialEq)]
@@ -20,6 +20,9 @@ pub struct Overlay {
     /// Sombra suave bajo cada pieza (`tiles`), con su forma redondeada.
     /// La piden el buscador y el Centro de control; el resto vale `None`.
     pub tile_shadow: Option<Shadow>,
+    /// Sombra distinta para la pieza levantada del Centro de control: solo
+    /// vale para la pieza cuyo cristal tiene exactamente estos límites.
+    pub lift_shadow: Option<LiftShadow>,
     /// Fondo de la píldora segmentada de navegación, sobre el panel.
     /// Su hover va en `highlight`.
     pub pill: Option<Panel>,

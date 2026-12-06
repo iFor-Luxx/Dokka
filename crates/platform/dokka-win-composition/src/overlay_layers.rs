@@ -11,8 +11,7 @@ use crate::overlay_style::{apply_scale, panel_layer};
 use crate::painter::Painter;
 use crate::panel_layer::PanelLayer;
 use crate::pointer_layer::{PointerLayer, pointer_style_of};
-use crate::shadow_layer::ShadowLayer;
-use crate::shadow_layer::others_of;
+use crate::shadow_layer::{ShadowLayer, others_of, shadow_for};
 use crate::text_layer::TextLayer;
 
 /// Elementos visuales de un panel flotante.
@@ -96,7 +95,7 @@ impl OverlayLayers {
             .iter()
             .enumerate()
             .map(|(index, tile)| {
-                overlay.tile_shadow.and_then(|shadow| {
+                shadow_for(overlay, tile).and_then(|shadow| {
                     ShadowLayer::add(
                         compositor,
                         pieces.parent(&container, index),

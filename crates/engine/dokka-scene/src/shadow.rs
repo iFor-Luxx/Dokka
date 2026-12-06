@@ -1,4 +1,4 @@
-use crate::Color;
+use crate::{Color, Rect};
 
 /// Sombra negra suave bajo una pieza de cristal.
 ///
@@ -11,4 +11,11 @@ pub struct Shadow {
     pub color: Color,
     pub blur: f32,
     pub offset: (f32, f32),
+}
+
+/// Sombra distinta para la pieza cuyo cristal tiene exactamente estos límites.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LiftShadow {
+    pub bounds: Rect,
+    pub shadow: Shadow,
 }

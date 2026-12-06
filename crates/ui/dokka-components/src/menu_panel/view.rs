@@ -158,6 +158,7 @@ fn overlay_inner(
         tiles: Vec::new(),
         panel_shadow: None,
         tile_shadow: None,
+        lift_shadow: None,
         pill: None,
         flat_panels: Vec::new(),
         dividers,

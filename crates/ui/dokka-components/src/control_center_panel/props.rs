@@ -25,6 +25,10 @@ pub struct ControlCenterProps {
     /// Posición animada de cada pieza en coordenadas locales del panel;
     /// `None` usa su destino (reposo). Lo rellena la isla por fotograma.
     pub motion: ControlMotionRects,
+    /// Pieza levantada y cuánto (de 0 a 1); `None` sin arrastre.
+    pub lifted: Option<(ControlItem, f32)>,
+    /// Pieza agarrada que deja su hueco punteado; `None` sin arrastre.
+    pub ghost: Option<ControlItem>,
 }
 
 /// Posición animada de cada pieza en coordenadas locales del panel
