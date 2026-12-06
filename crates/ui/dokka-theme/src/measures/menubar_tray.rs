@@ -40,3 +40,7 @@ pub const BATTERY_HOVER_MARGIN: f32 = 1.0;
 pub const TOGGLE_GLYPH_SIZE: f32 = 82.0;
 pub const TOGGLE_TOP_Y: f32 = 27.0;
 pub const TOGGLE_BOTTOM_Y: f32 = 73.0;
+/// Espera con el cursor sobre un icono antes de abrir su panel.
+pub const HOVER_OPEN_MILLISECONDS: u32 = 400;
+/// Margen para cruzar el hueco entre el icono y su panel antes de cerrar.
+pub const HOVER_CLOSE_MILLISECONDS: u32 = 300;

@@ -26,7 +26,7 @@ use dokka_model::{
 use dokka_scene::{Bitmap, Drawing, Rect};
 use dokka_theme::Theme;
 
-use super::logic::{OpenCalendar, OpenMenu, TrayKind};
+use super::logic::{HoverOpen, OpenCalendar, OpenMenu, TrayKind};
 
 /// Lo que la barra recuerda entre eventos: nombre, hora, idioma, menú,
 /// calendario, fila derecha con sus datos y resaltados.
@@ -85,10 +85,8 @@ pub struct Menubar {
     /// `true` en modo editar: cada pieza lleva su "−" y no hace su acción;
     /// la burbuja desaparece. Vive aquí; el componente solo la recibe.
     pub(crate) control_editing: bool,
-    /// Galería del modo editar: insignias blancas de cada categoría (una vez,
-    /// como el resto de dibujos), categoría elegida (0: todas), búsqueda y
-    /// desplazamiento de la columna y de las secciones. El componente solo
-    /// la recibe.
+    /// Galería del modo editar: insignias, categoría, búsqueda y
+    /// desplazamientos; el componente solo la recibe.
     pub(crate) gallery_badges: Vec<Arc<dokka_scene::Drawing>>,
     pub(crate) gallery_category: usize,
     pub(crate) gallery_query: String,
@@ -119,6 +117,7 @@ pub struct Menubar {
     pub(crate) update_requested: Option<super::logic::UpdateRequest>,
     /// La semana del calendario empieza en lunes; si no, en domingo.
     pub(crate) week_monday: bool,
+    pub(crate) hover: HoverOpen,
 }
 
 impl Menubar {
@@ -218,6 +217,7 @@ impl Menubar {
             update_hovered: false,
             update_requested: None,
             week_monday: false,
+            hover: HoverOpen::default(),
         }
     }
 
@@ -283,6 +283,7 @@ impl Menubar {
 
     pub fn close_tray(&mut self) {
         self.tray = None;
+        self.hover = HoverOpen::default();
         self.control_dismiss = None;
         self.tray_hovered = None;
         self.volume_hovered = None;

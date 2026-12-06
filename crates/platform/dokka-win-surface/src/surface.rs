@@ -93,6 +93,8 @@ pub struct Surface {
     pub(crate) menubar_fullscreen: bool,
     /// Temporizador de vigilancia del cursor, solo con panel abierto o pendiente.
     pub(crate) watch_timer: Option<usize>,
+    /// Temporizador de un solo disparo para abrir o cerrar por hover.
+    pub(crate) hover_timer: Option<usize>,
 }
 
 impl Surface {
@@ -135,6 +137,7 @@ impl Surface {
             menubar_previous: None,
             menubar_fullscreen: false,
             watch_timer: None,
+            hover_timer: None,
         })
     }
 

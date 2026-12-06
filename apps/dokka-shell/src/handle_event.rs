@@ -78,7 +78,8 @@ pub(crate) fn handle_event(
         | SurfaceEvent::MenubarUp
         | SurfaceEvent::MenubarDown
         | SurfaceEvent::MenubarRightClicked { .. }
-        | SurfaceEvent::MenubarDismissed => {}
+        | SurfaceEvent::MenubarDismissed
+        | SurfaceEvent::MenubarHoverElapsed => {}
         SurfaceEvent::PointerMoved { x, y } => {
             session.dock.note_cursor_inside(true);
             if session.launchpad.is_open() {

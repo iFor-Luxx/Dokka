@@ -19,6 +19,7 @@ mod menubar_brightness;
 mod menubar_click;
 mod menubar_dismiss;
 mod menubar_gallery;
+mod menubar_hover;
 mod menubar_language;
 mod menubar_music;
 mod menubar_network;
