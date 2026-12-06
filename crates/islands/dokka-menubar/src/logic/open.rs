@@ -113,6 +113,7 @@ impl crate::Menubar {
         self.tray_hovered = Some(kind);
         self.dragging_slider = false;
         self.dragging_brightness = false;
+        self.dragging_control = None;
         self.close_update_card();
         if kind != super::TrayKind::ControlCenter {
             self.control_editing = false;

@@ -5,7 +5,7 @@
 //! misma zona (`capsules`, `music`, `circles`, `slider`, `brightness`) que el
 //! panel. Sin brillo DDC no hay tarjeta de Pantalla.
 
-use dokka_model::{ControlItem, HiddenControls};
+use dokka_model::{ControlItem, ControlOrder, HiddenControls};
 use dokka_scene::{Icon, Panel, Rect, Size, Text};
 use dokka_theme::{Theme, control_center as measures};
 
@@ -56,7 +56,12 @@ pub(crate) fn preview_panels(
         width: measures::WIDTH,
         height: 0.0,
     };
-    let layout = arrange(dummy, hidden, props.brightness.is_some());
+    let layout = arrange(
+        dummy,
+        ControlOrder::default(),
+        hidden,
+        props.brightness.is_some(),
+    );
     if layout.rect(item).is_none() {
         return (Vec::new(), Vec::new(), Vec::new(), Vec::new());
     }

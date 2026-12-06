@@ -65,6 +65,19 @@ pub(crate) fn remove_at(layout: &ControlLayout, x: f32, y: f32) -> Option<Contro
     None
 }
 
+/// Pieza visible cuyo rectángulo contiene el punto, si hay alguna.
+/// Solo para el arrastre en modo editar: el "−" ya se miró antes.
+pub(crate) fn piece_at(layout: &ControlLayout, x: f32, y: f32) -> Option<ControlItem> {
+    for item in ControlItem::FACTORY_ORDER {
+        if let Some(slot) = layout.rect(item)
+            && contains(slot, x, y)
+        {
+            return Some(item);
+        }
+    }
+    None
+}
+
 /// `true` si el punto cae en la burbuja.
 pub(crate) fn bubble_hit(bounds: Rect, grid_height: f32, x: f32, y: f32) -> bool {
     contains(bubble_rect(bounds, grid_height), x, y)

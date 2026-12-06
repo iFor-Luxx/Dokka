@@ -9,6 +9,7 @@ use dokka_model::{
     BatteryBarStyle, BatteryPanelStyle, ControlItem, HiddenControls, MenubarItem, Preferences,
 };
 
+use super::preferences_control_order::{format_control_order, parse_control_order};
 use super::preferences_file::{format_bool, parse_bool};
 
 /// Nombre guardado de cada icono, en minúsculas y sin espacios.
@@ -196,6 +197,10 @@ pub(crate) fn apply_menubar(preferences: &mut Preferences, key: &str, value: &st
             preferences.menubar.hidden_controls = parse_hidden(value);
             true
         }
+        "menubar.control_order" => {
+            preferences.menubar.control_order = parse_control_order(value);
+            true
+        }
         "menubar.battery_bar" => {
             if let Some(style) = parse_battery_bar(value) {
                 preferences.menubar.battery_bar = style;
@@ -242,6 +247,10 @@ pub(crate) fn render_menubar(preferences: &Preferences) -> Vec<(&'static str, St
         (
             "menubar.hidden_controls",
             format_hidden(preferences.menubar.hidden_controls),
+        ),
+        (
+            "menubar.control_order",
+            format_control_order(preferences.menubar.control_order),
         ),
         (
             "menubar.battery_bar",
