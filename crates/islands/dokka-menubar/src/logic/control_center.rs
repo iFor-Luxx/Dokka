@@ -86,6 +86,8 @@ impl Menubar {
             hidden: self.shown.hidden_controls,
             order: self.shown.control_order,
             motion: self.control_motion.rects(),
+            lifted: self.control_motion.lifted_amount(),
+            ghost: self.control_motion.ghost(),
         }
     }
 

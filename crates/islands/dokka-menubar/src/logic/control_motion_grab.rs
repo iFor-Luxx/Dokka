@@ -58,6 +58,17 @@ impl ControlMotion {
         ))
     }
 
+    /// Pieza levantada y cuánto (de 0 a 1); sigue valiendo al aterrizar.
+    pub(crate) fn lifted_amount(&self) -> Option<(ControlItem, f32)> {
+        let item = self.lifted?;
+        Some((item, self.lift.value().clamp(0.0, 1.0)))
+    }
+
+    /// Pieza agarrada que deja su hueco punteado, si hay arrastre.
+    pub(crate) fn ghost(&self) -> Option<ControlItem> {
+        self.grab.map(|grab| grab.item)
+    }
+
     /// Suelta la pieza: su resorte arranca con la velocidad del cursor y la
     /// escala vuelve a 1. Devuelve lo que estaba agarrado.
     pub(crate) fn release(&mut self) -> Option<(ControlItem, ControlOrder)> {

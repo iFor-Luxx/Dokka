@@ -108,6 +108,7 @@ pub fn background_panel(
         tiles: Vec::new(),
         panel_shadow: None,
         tile_shadow: None,
+        lift_shadow: None,
         pill: None,
         highlight: Some(highlight_panel(theme, bounds, apps, highlighted, visible)),
         flat_panels: Vec::new(),

@@ -83,6 +83,7 @@ pub fn gallery_panel(
             offset: (0.0, measures::SHADOW_OFFSET_Y),
         }),
         tile_shadow: None,
+        lift_shadow: None,
         pill: None,
         highlight: None,
         flat_panels: flats,

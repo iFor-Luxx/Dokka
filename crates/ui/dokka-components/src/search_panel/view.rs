@@ -57,6 +57,7 @@ pub fn search_panel_panel(
             blur: measures::SHADOW_BLUR,
             offset: (0.0, measures::SHADOW_OFFSET_Y),
         }),
+        lift_shadow: None,
         pill: None,
         highlight: Some(result_highlight(theme, bounds, props, visible)),
         flat_panels: Vec::new(),

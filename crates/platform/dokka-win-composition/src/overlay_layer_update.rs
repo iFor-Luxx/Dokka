@@ -15,7 +15,7 @@ use crate::overlay_layers::OverlayLayers;
 use crate::overlay_style::{apply_scale, has_glass, highlight_style_of, pill_style_of};
 use crate::painter::Painter;
 use crate::pointer_layer::pointer_style_of;
-use crate::shadow_layer::others_of;
+use crate::shadow_layer::{others_of, shadow_for};
 
 impl OverlayLayers {
     /// Un panel de otro color (calendario frente a vista previa) se crea de nuevo.
@@ -78,7 +78,7 @@ impl OverlayLayers {
         }
         for (index, (shadow, tile)) in self.tile_shadows.iter_mut().zip(&overlay.tiles).enumerate()
         {
-            if let (Some(layer), Some(shadow)) = (shadow, &overlay.tile_shadow) {
+            if let (Some(layer), Some(shadow)) = (shadow, &shadow_for(overlay, tile)) {
                 let _ = layer.update(compositor, tile, shadow, &others_of(&overlay.tiles, index));
             }
         }

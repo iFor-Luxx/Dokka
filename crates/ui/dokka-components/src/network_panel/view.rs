@@ -38,6 +38,7 @@ pub fn network_panel(
         tiles: Vec::new(),
         panel_shadow: None,
         tile_shadow: None,
+        lift_shadow: None,
         pill: None,
         highlight: Some(settings_highlight(theme, geo.settings, data.highlighted)),
         flat_panels: Vec::new(),
