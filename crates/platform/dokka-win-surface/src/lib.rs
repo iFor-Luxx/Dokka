@@ -15,6 +15,7 @@ mod menubar_appbar;
 mod menubar_area;
 mod menubar_focus;
 mod menubar_foreground;
+mod menubar_fullscreen;
 mod menubar_hover_timer;
 mod menubar_loop;
 mod menubar_window;

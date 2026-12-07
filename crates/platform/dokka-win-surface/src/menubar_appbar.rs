@@ -7,6 +7,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     ShowWindow,
 };
 
+use crate::menubar_fullscreen::is_fullscreen_covering;
 use crate::menubar_window::{menubar_dpi_scale, primary_monitor_rect};
 use crate::window_procedure::MENUBAR_CALLBACK_MESSAGE;
 use crate::{Surface, SurfaceError};
@@ -29,6 +30,7 @@ impl Surface {
         let bar_px = (bar_height.max(0.0) * scale).round() as i32;
         let window_px = (window_height.max(bar_height).max(0.0) * scale).round() as i32;
         self.menubar_window_px = window_px.max(1);
+        self.menubar_bar_px = bar_px.max(0);
         self.register_appbar(&monitor, bar_px)?;
         self.position_appbar(&monitor, bar_px)?;
         // SAFETY: la ventana es propia; se ordena topmost sin activarse.
@@ -146,20 +148,31 @@ impl Surface {
         }
     }
 
-    /// Oculta ante pantalla completa sin liberar la reserva; al salir vuelve
-    /// a mostrarse solo si seguía visible.
+    /// Ante pantalla completa oculta la barra y suelta la reserva para no
+    /// frenar la app maximizada; al salir recupera la reserva y la muestra
+    /// solo si seguía visible. Sin doble registro ni doble liberación.
     fn apply_fullscreen(&mut self, entering: bool) {
         self.menubar_fullscreen = entering;
         if self.menubar.is_invalid() || !self.menubar_visible {
             return;
         }
-        // SAFETY: la ventana es propia.
-        unsafe {
-            if entering {
+        if entering {
+            // SAFETY: la ventana es propia.
+            unsafe {
                 let _ = ShowWindow(self.menubar, SW_HIDE);
-            } else {
-                let _ = ShowWindow(self.menubar, SW_SHOWNOACTIVATE);
             }
+            self.remove_appbar();
+            return;
+        }
+        if let Ok(monitor) = primary_monitor_rect(self.menubar) {
+            let bar_px = self.menubar_bar_px;
+            // Si Windows falla, la barra queda como hoy (visible): no se propaga.
+            let _ = self.register_appbar(&monitor, bar_px);
+            let _ = self.position_appbar(&monitor, bar_px);
+        }
+        // SAFETY: la ventana es propia; se muestra sin activarse.
+        unsafe {
+            let _ = ShowWindow(self.menubar, SW_SHOWNOACTIVATE);
         }
     }
 
@@ -231,40 +244,5 @@ fn appbar_data(window: HWND, monitor: &RECT, bar_px: i32) -> APPBARDATA {
             bottom: monitor.top + bar_px.max(0),
         },
         lParam: LPARAM(0),
-    }
-}
-
-/// `true` si la ventana al frente es de otra app y cubre todo el monitor.
-/// El escritorio y las ventanas de Dokka (Launchpad, vista grande) no cuentan.
-fn is_fullscreen_covering(menubar: HWND, monitor: &RECT) -> bool {
-    use windows::Win32::System::Threading::GetCurrentProcessId;
-    use windows::Win32::UI::WindowsAndMessaging::{
-        GetClassNameW, GetForegroundWindow, GetWindowRect, GetWindowThreadProcessId,
-    };
-    // SAFETY: consultas de solo lectura; los búferes y punteros viven durante cada llamada.
-    unsafe {
-        let foreground = GetForegroundWindow();
-        if foreground.is_invalid() || foreground == menubar {
-            return false;
-        }
-        let mut owner = 0;
-        GetWindowThreadProcessId(foreground, Some(&mut owner));
-        if owner == GetCurrentProcessId() {
-            return false;
-        }
-        let mut name = [0_u16; 64];
-        let length = GetClassNameW(foreground, &mut name).max(0) as usize;
-        let class = String::from_utf16_lossy(&name[..length]);
-        if class == "Progman" || class == "WorkerW" {
-            return false;
-        }
-        let mut area = RECT::default();
-        if GetWindowRect(foreground, &mut area).is_err() {
-            return false;
-        }
-        area.left <= monitor.left
-            && area.top <= monitor.top
-            && area.right >= monitor.right
-            && area.bottom >= monitor.bottom
     }
 }
