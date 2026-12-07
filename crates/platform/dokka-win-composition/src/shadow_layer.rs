@@ -165,6 +165,11 @@ impl ShadowLayer {
 }
 
 impl ShadowLayer {
+    /// Muestra u oculta la sombra suelta (fusión o salida por piezas).
+    pub(crate) fn set_visible(&self, visible: bool) -> Result<()> {
+        self.visual.SetIsVisible(visible)
+    }
+
     /// Coloca y redimensiona la sombra y su máscara según el panel.
     fn move_to(&self, panel: &Panel) -> Result<()> {
         self.visual.SetOffset(Vector3 {
@@ -224,7 +229,7 @@ pub(crate) fn others_of(tiles: &[Panel], index: usize, shadow: &Shadow) -> Vec<P
 }
 
 /// Aire alrededor del panel donde cabe el difuminado más el desplazamiento.
-fn shadow_margin(shadow: &Shadow) -> f32 {
+pub(crate) fn shadow_margin(shadow: &Shadow) -> f32 {
     (shadow.blur + shadow.offset.0.abs().max(shadow.offset.1.abs()) + 4.0).ceil()
 }
 
