@@ -24,13 +24,15 @@ pub enum DockAction {
 }
 
 impl Dock {
-    /// Acción del punto pulsado. `new_instance` pide abrir otra copia de la app.
+    /// Acción del punto pulsado. `new_instance` pide otra copia de la app;
+    /// `occluded` dice si una app ocupa la pantalla (entonces no minimiza).
     pub fn click(
         &self,
         x: f32,
         y: f32,
         apps: &[DockApp],
         foreground: Option<WindowId>,
+        occluded: bool,
         new_instance: bool,
     ) -> Option<DockAction> {
         let placement = place_dock(self, apps);
@@ -39,7 +41,7 @@ impl Dock {
                 let action = if new_instance {
                     ClickAction::Launch
                 } else {
-                    action_for(&app.windows, foreground)
+                    action_for(&app.windows, foreground, occluded)
                 };
                 DockAction::App(app.info.id.clone(), action)
             }
@@ -91,10 +93,16 @@ pub(crate) fn entry_at<'a>(
         .map(|&(entry, _)| entry)
 }
 
-/// Cerrada: abrir. Al frente: minimizar. En otro caso: traer al frente.
-fn action_for(windows: &[AppWindow], foreground: Option<WindowId>) -> ClickAction {
+/// Cerrada: abrir. Al frente: minimizar, salvo con una app ocupando la
+/// pantalla, que solo se trae al frente. En otro caso: traer al frente.
+fn action_for(windows: &[AppWindow], foreground: Option<WindowId>, occluded: bool) -> ClickAction {
     let visible = || windows.iter().filter(|window| !window.is_minimized);
-    if visible().any(|window| Some(window.id) == foreground) {
+    if let Some(current) = foreground
+        && visible().any(|window| window.id == current)
+    {
+        if occluded {
+            return ClickAction::Activate(current);
+        }
         return ClickAction::Minimize(visible().map(|window| window.id).collect());
     }
     match visible().next().or_else(|| windows.first()) {
