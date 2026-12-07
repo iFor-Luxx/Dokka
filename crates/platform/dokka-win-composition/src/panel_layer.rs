@@ -15,16 +15,19 @@ use crate::windows_color::windows_color;
 /// se crea con `add_flat` para que el `HostBackdropBrush` no muestree
 /// el fondo y tape el tinte.
 pub(crate) struct PanelLayer {
-    glass: Option<SpriteVisual>,
-    glass_clip: Option<RectangleClip>,
-    tint: ShapeVisual,
-    tint_outline: CompositionRoundedRectangleGeometry,
+    pub(crate) glass: Option<SpriteVisual>,
+    pub(crate) glass_clip: Option<RectangleClip>,
+    pub(crate) tint: ShapeVisual,
+    pub(crate) tint_outline: CompositionRoundedRectangleGeometry,
     /// Último sitio y tamaño aplicados: quieto no toca nada, como la sombra.
     /// Empiezan en NaN (nunca iguales): la primera actualización siempre aplica,
     /// porque al crear la capa no se les da tamaño ni sitio.
-    last_offset: Cell<(f32, f32)>,
-    last_size: Cell<(f32, f32)>,
-    last_outline: Cell<(f32, f32)>,
+    pub(crate) last_offset: Cell<(f32, f32)>,
+    pub(crate) last_size: Cell<(f32, f32)>,
+    pub(crate) last_outline: Cell<(f32, f32)>,
+    /// Último tinte y radio de gota aplicados (solo gotas).
+    pub(crate) last_liquid_tint: Cell<(u8, u8, u8, u8)>,
+    pub(crate) last_liquid_radius: Cell<f32>,
 }
 
 impl PanelLayer {
@@ -50,6 +53,8 @@ impl PanelLayer {
             last_offset: Cell::new((f32::NAN, f32::NAN)),
             last_size: Cell::new((f32::NAN, f32::NAN)),
             last_outline: Cell::new((f32::NAN, f32::NAN)),
+            last_liquid_tint: Cell::new((0, 0, 0, 0)),
+            last_liquid_radius: Cell::new(f32::NAN),
         })
     }
 
@@ -80,6 +85,8 @@ impl PanelLayer {
             last_offset: Cell::new((f32::NAN, f32::NAN)),
             last_size: Cell::new((f32::NAN, f32::NAN)),
             last_outline: Cell::new((f32::NAN, f32::NAN)),
+            last_liquid_tint: Cell::new((0, 0, 0, 0)),
+            last_liquid_radius: Cell::new(f32::NAN),
         })
     }
 
@@ -101,6 +108,8 @@ impl PanelLayer {
             last_offset: Cell::new((f32::NAN, f32::NAN)),
             last_size: Cell::new((f32::NAN, f32::NAN)),
             last_outline: Cell::new((f32::NAN, f32::NAN)),
+            last_liquid_tint: Cell::new((0, 0, 0, 0)),
+            last_liquid_radius: Cell::new(f32::NAN),
         })
     }
 
@@ -154,7 +163,7 @@ impl PanelLayer {
 }
 
 /// Tamaño del trazo del tinte con su borde recortado, sin negativos.
-fn outline_size(panel: &Panel) -> (f32, f32) {
+pub(crate) fn outline_size(panel: &Panel) -> (f32, f32) {
     (
         (panel.bounds.width - panel.border_width).max(0.0),
         (panel.bounds.height - panel.border_width).max(0.0),
@@ -162,7 +171,7 @@ fn outline_size(panel: &Panel) -> (f32, f32) {
 }
 
 /// Visual del tinte con su borde, compartido por el cristal y el plano.
-fn tint_visual(
+pub(crate) fn tint_visual(
     compositor: &Compositor,
     panel: &Panel,
 ) -> Result<(ShapeVisual, CompositionRoundedRectangleGeometry)> {
@@ -182,7 +191,7 @@ fn tint_visual(
 
 /// Tinte de una pieza con filo de luz en el trazo y brillo alto encima.
 /// Ambas formas comparten la misma geometría: un solo `update` las mueve.
-fn tile_visual(
+pub(crate) fn tile_visual(
     compositor: &Compositor,
     panel: &Panel,
 ) -> Result<(ShapeVisual, CompositionRoundedRectangleGeometry)> {
@@ -203,7 +212,10 @@ fn tile_visual(
     Ok((tint, tint_outline))
 }
 
-fn rounded(compositor: &Compositor, radius: f32) -> Result<CompositionRoundedRectangleGeometry> {
+pub(crate) fn rounded(
+    compositor: &Compositor,
+    radius: f32,
+) -> Result<CompositionRoundedRectangleGeometry> {
     let outline = compositor.CreateRoundedRectangleGeometry()?;
     outline.SetCornerRadius(Vector2 {
         X: radius,
@@ -215,7 +227,7 @@ fn rounded(compositor: &Compositor, radius: f32) -> Result<CompositionRoundedRec
 /// Recorte redondeado del cristal. Un recorte de rectángulo lo resuelve la
 /// GPU sin máscara aparte, a diferencia del recorte geométrico, que obliga a
 /// pintar cada pieza en una superficie intermedia en cada fotograma.
-fn glass_clip(compositor: &Compositor, panel: &Panel) -> Result<RectangleClip> {
+pub(crate) fn glass_clip(compositor: &Compositor, panel: &Panel) -> Result<RectangleClip> {
     let clip = compositor.CreateRectangleClip()?;
     let radius = Vector2 {
         X: panel.corner_radius,

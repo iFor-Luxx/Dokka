@@ -204,11 +204,14 @@ impl Menubar {
             self.control_motion.reset();
             return false;
         }
-        self.control_motion.advance(seconds)
+        let moving = self.control_motion.advance(seconds);
+        let liquid = self.control_motion.liquid_advance(seconds);
+        moving || liquid
     }
 
-    /// `true` mientras alguna pieza se desliza, vuela o aterriza.
+    /// `true` mientras alguna pieza se desliza, vuela, aterriza o una gota
+    /// se mueve (o acaba de llegar una entrada de gota).
     pub fn is_control_moving(&self) -> bool {
-        self.control_motion.is_moving()
+        self.control_motion.is_moving() || self.control_motion.liquid_is_moving()
     }
 }

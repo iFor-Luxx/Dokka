@@ -36,11 +36,19 @@ impl OverlayLayers {
             && self.highlight_style.map(highlight_style_of)
                 == overlay.highlight.map(highlight_style_of)
             && self.tile_styles.len() == overlay.tiles.len()
+            && self.liquid == overlay.liquid
             && self
                 .tile_styles
                 .iter()
                 .zip(&overlay.tiles)
-                .all(|(old, new)| pill_style_of(*old) == pill_style_of(*new))
+                .enumerate()
+                .all(|(index, (old, new))| {
+                    // La gota cambia tinte y radio por fotograma: no reconstruye.
+                    if self.liquid.iter().any(|marked| marked.tile == index) {
+                        return old.border_width == new.border_width && old.border == new.border;
+                    }
+                    pill_style_of(*old) == pill_style_of(*new)
+                })
             && self.flat_styles.len() == overlay.flat_panels.len()
             && self
                 .flat_styles
@@ -73,7 +81,11 @@ impl OverlayLayers {
         if let (Some(layer), Some(shadow)) = (&mut self.panel_shadow, &overlay.panel_shadow) {
             let _ = layer.update(compositor, &overlay.panel, shadow, &overlay.tiles);
         }
-        for (layer, tile) in self.tiles.iter().zip(&overlay.tiles) {
+        for (index, (layer, tile)) in self.tiles.iter().zip(&overlay.tiles).enumerate() {
+            if self.liquid.iter().any(|marked| marked.tile == index) {
+                layer.update_liquid(tile)?;
+                continue;
+            }
             layer.update(tile)?;
         }
         for (index, (shadow, tile)) in self.tile_shadows.iter_mut().zip(&overlay.tiles).enumerate()

@@ -3,7 +3,10 @@
 
 use std::sync::Arc;
 
-use dokka_scene::{Color, Drawing, Icon, IconImage, Panel, PieceOwners, Rect, Text, TextAlign};
+use dokka_scene::{
+    Color, Drawing, GlassSource, Icon, IconImage, LiquidPiece, Panel, PieceOwners, Rect, Text,
+    TextAlign,
+};
 use dokka_theme::{Theme, control_center as measures, tray_glass as glass};
 
 /// Lo que aporta una zona del panel: piezas, planos, textos e iconos.
@@ -13,6 +16,7 @@ pub(crate) struct Pieces {
     pub flats: Vec<Panel>,
     pub texts: Vec<Text>,
     pub icons: Vec<Icon>,
+    pub liquid: Vec<LiquidPiece>,
     /// Dueño explícito de cada plano, texto e icono, en su mismo orden.
     pub owners: PieceOwners,
     /// Índice en `tiles` del cristal principal en curso: lo que se empuje
@@ -57,6 +61,14 @@ impl Pieces {
         self.icons.push(icon);
         self.owners.icons.push(self.current);
     }
+
+    /// Marca la pieza como gota sobre el escritorio.
+    pub(crate) fn push_liquid(&mut self, tile: usize) {
+        self.liquid.push(LiquidPiece {
+            tile,
+            source: GlassSource::Desktop,
+        });
+    }
 }
 
 /// Pieza de cristal casi sin tinte con su borde fino y brillante.
@@ -72,6 +84,22 @@ pub(crate) fn tile_tinted(theme: &Theme, bounds: Rect, radius: f32, tint: Color)
         border_width: glass::TILE_BORDER_WIDTH,
         tint,
         border: theme.tray.tile_border,
+    }
+}
+
+/// Pieza de gota con su borde luminoso propio.
+pub(crate) fn tile_tinted_with_border(
+    bounds: Rect,
+    radius: f32,
+    tint: Color,
+    border: Color,
+) -> Panel {
+    Panel {
+        bounds,
+        corner_radius: clip(radius, bounds),
+        border_width: glass::LIQUID_BORDER_WIDTH,
+        tint,
+        border,
     }
 }
 

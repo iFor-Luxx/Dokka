@@ -61,11 +61,11 @@ pub fn control_center_panel(
         // piezas: la levantada y su "−" quedan las últimas y pintan encima.
         let rest = layout.without(lifted);
         let single = layout.only(lifted);
-        add_pieces(&mut pieces, theme, &rest, props, icons);
+        add_pieces(&mut pieces, theme, &rest, props, icons, editing);
         if editing {
             add_edit_chrome(&mut pieces, theme, &rest, bounds, layout.height(), editing);
         }
-        add_pieces(&mut pieces, theme, &single, props, icons);
+        add_pieces(&mut pieces, theme, &single, props, icons, editing);
         if editing {
             add_edit_chrome(
                 &mut pieces,
@@ -86,7 +86,7 @@ pub fn control_center_panel(
             );
         }
     } else {
-        add_pieces(&mut pieces, theme, &layout, props, icons);
+        add_pieces(&mut pieces, theme, &layout, props, icons, editing);
         add_edit_chrome(
             &mut pieces,
             theme,
@@ -105,6 +105,7 @@ pub fn control_center_panel(
             border: theme.tray.clear,
         },
         tiles: pieces.tiles,
+        liquid: pieces.liquid,
         panel_shadow: None,
         tile_shadow: Some(Shadow {
             color: theme.tray.shadow,
@@ -137,10 +138,11 @@ fn add_pieces(
     layout: &ControlLayout,
     props: &ControlCenterProps,
     icons: &ControlCenterIcons,
+    editing: bool,
 ) {
     add_capsules(pieces, theme, layout, props, icons);
     add_music(pieces, theme, layout, props, icons);
-    add_circles(pieces, theme, layout, props, icons);
+    add_circles(pieces, theme, layout, props, icons, editing);
     add_brightness(pieces, theme, layout, props, icons);
     add_slider(pieces, theme, layout, props, icons);
 }

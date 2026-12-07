@@ -29,6 +29,8 @@ pub struct ControlCenterProps {
     pub lifted: Option<(ControlItem, f32)>,
     /// Pieza agarrada que deja su hueco punteado; `None` sin arrastre.
     pub ghost: Option<ControlItem>,
+    /// Gota de cada círculo (movimiento elástico); vacío sin gotas.
+    pub liquid: Vec<(ControlItem, dokka_liquid_glass::LiquidMotion)>,
 }
 
 /// Posición animada de cada pieza en coordenadas locales del panel

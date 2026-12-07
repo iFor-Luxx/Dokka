@@ -19,6 +19,7 @@ pub fn update_card_panel(
     Overlay {
         panel: glass(theme, bounds),
         tiles: Vec::new(),
+        liquid: Vec::new(),
         panel_shadow: None,
         tile_shadow: None,
         lift_shadow: None,

@@ -36,6 +36,7 @@ pub fn battery_panel(
     Overlay {
         panel: glass_panel(theme, bounds),
         tiles: Vec::new(),
+        liquid: Vec::new(),
         panel_shadow: None,
         tile_shadow: None,
         lift_shadow: None,

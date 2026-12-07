@@ -78,7 +78,8 @@ pub(crate) fn preview_panels(
         ControlItem::Music => add_music(&mut pieces, theme, &layout, props, icons),
         ControlItem::Brightness => add_brightness(&mut pieces, theme, &layout, props, icons),
         ControlItem::Sound => add_slider(&mut pieces, theme, &layout, props, icons),
-        _ => add_circles(&mut pieces, theme, &layout, props, icons),
+        // La galería nunca usa gotas: siempre cristal normal.
+        _ => add_circles(&mut pieces, theme, &layout, props, icons, true),
     }
     (pieces.tiles, pieces.flats, pieces.texts, pieces.icons)
 }

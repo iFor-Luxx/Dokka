@@ -41,6 +41,11 @@ impl Menubar {
         if std::mem::take(&mut self.dragging_slider) {
             return None;
         }
+        // Gota pulsada: la suelta decide por su forma dibujada. Sin clic no
+        // hay acción (aunque se suelte sobre otro control) y sigue abierto.
+        if let Some(decided) = self.control_liquid_release(x, y, bar_width) {
+            return decided;
+        }
         let was_hover = std::mem::take(&mut self.hover.by_hover);
         if was_hover && self.tray_kind_at(bar_width, x, y) == self.tray_kind() {
             return None;
@@ -64,6 +69,7 @@ impl Menubar {
         match self.tray_kind() {
             Some(super::TrayKind::Volume) if self.tray_contains(x, y) => self.volume_press(x, y),
             Some(super::TrayKind::ControlCenter) if self.tray_contains(x, y) => {
+                self.control_liquid_press(x, y);
                 self.control_press(x, y)
             }
             _ => None,

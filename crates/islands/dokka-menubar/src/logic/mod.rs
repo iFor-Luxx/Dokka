@@ -8,6 +8,7 @@ mod control_center_edit;
 mod control_dismiss;
 mod control_gallery;
 mod control_idle;
+mod control_liquid;
 mod control_motion;
 mod control_motion_grab;
 mod drag_limit;
