@@ -142,7 +142,7 @@ impl Surface {
         let Ok(monitor) = primary_monitor_rect(self.menubar) else {
             return;
         };
-        let covering = is_fullscreen_covering(self.menubar, &monitor);
+        let covering = is_fullscreen_covering(self.menubar, &monitor, self.menubar_bar_px);
         if covering != self.menubar_fullscreen {
             self.apply_fullscreen(covering);
         }
@@ -152,10 +152,10 @@ impl Surface {
     /// frenar la app maximizada; al salir recupera la reserva y la muestra
     /// solo si seguía visible. Sin doble registro ni doble liberación.
     fn apply_fullscreen(&mut self, entering: bool) {
-        self.menubar_fullscreen = entering;
         if self.menubar.is_invalid() || !self.menubar_visible {
             return;
         }
+        self.menubar_fullscreen = entering;
         if entering {
             // SAFETY: la ventana es propia.
             unsafe {
