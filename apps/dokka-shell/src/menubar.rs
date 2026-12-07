@@ -147,6 +147,15 @@ pub(crate) fn handle_menubar_event(
             if session.menubar.tick_control_idle() {
                 crate::menubar_dismiss::dismiss_menubar(session, surface);
             }
+            // Con la galería abierta o el centro en modo editar, la barra
+            // puede no haber sido nunca la ventana activa y el clic fuera no
+            // genera `MenubarDismissed`: si el frente ya es de otra app, se
+            // cierra por el mismo camino. Con el centro normal no cambia nada.
+            if (session.menubar.is_gallery_open() || session.menubar.is_control_editing())
+                && surface.menubar_lost_foreground()
+            {
+                crate::menubar_dismiss::dismiss_menubar(session, surface);
+            }
             return Ok(false);
         }
         SurfaceEvent::MenubarMoved { x, y } => {
@@ -174,7 +183,13 @@ pub(crate) fn handle_menubar_event(
             crate::menubar_hover::apply_hover_timer(surface, timer);
         }
         SurfaceEvent::MenubarClicked { x, y } => {
+            let was_editing = session.menubar.is_control_editing();
             crate::menubar_click::click_menubar(session, surface, x, y)?;
+            if !was_editing && session.menubar.is_control_editing() {
+                // Se acaba de entrar en modo editar con un clic real: retomar
+                // el foco para que el clic fuera cierre después.
+                surface.menubar_menu_opened();
+            }
             session.menubar.note_control_used();
             session.menubar.update_control_cursor(x, y);
         }
