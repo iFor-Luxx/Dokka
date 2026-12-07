@@ -76,14 +76,39 @@ pub fn control_center_panel(
         add_brightness(&mut pieces, theme, &layout, props, icons);
         add_slider(&mut pieces, theme, &layout, props, icons);
     }
-    add_edit_chrome(
-        &mut pieces,
-        theme,
-        &layout,
-        bounds,
-        layout.height(),
-        editing,
-    );
+    match props.lifted {
+        Some((lifted, _)) if editing => {
+            add_edit_chrome(
+                &mut pieces,
+                theme,
+                &layout.without(lifted),
+                bounds,
+                layout.height(),
+                editing,
+                layout.rect(lifted),
+            );
+            add_edit_chrome(
+                &mut pieces,
+                theme,
+                &layout.only(lifted),
+                bounds,
+                layout.height(),
+                editing,
+                None,
+            );
+        }
+        _ => {
+            add_edit_chrome(
+                &mut pieces,
+                theme,
+                &layout,
+                bounds,
+                layout.height(),
+                editing,
+                None,
+            );
+        }
+    }
     Overlay {
         panel: Panel {
             bounds,
