@@ -60,9 +60,19 @@ pub(super) fn insertion_order(
         ordered.push((other, cell.row, cell.col, factory_index));
     }
     ordered.sort_by_key(|entry| (entry.1, entry.2, entry.3));
-    let at = ordered
+    // Fluye las demás sin la arrastrada para no contar su hueco: cada una
+    // a la primera casilla libre en su orden de lectura actual.
+    let mut placed: Vec<(ControlCell, (u8, u8))> = Vec::with_capacity(ordered.len());
+    let mut fluid: Vec<(u8, u8)> = Vec::with_capacity(ordered.len());
+    for entry in &ordered {
+        let span = entry.0.span();
+        let at_cell = first_free_cell(span, &placed);
+        fluid.push((at_cell.row, at_cell.col));
+        placed.push((at_cell, span));
+    }
+    let at = fluid
         .iter()
-        .filter(|entry| (entry.1, entry.2) < (dest.row, dest.col))
+        .filter(|entry| (entry.0, entry.1) < (dest.row, dest.col))
         .count();
     let mut order: Vec<ControlItem> = ordered.iter().map(|entry| entry.0).collect();
     if at >= order.len() {
