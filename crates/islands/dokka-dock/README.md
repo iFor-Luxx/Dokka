@@ -35,8 +35,8 @@ centrados, con el mismo margen, que calculan en «a lo largo / hacia dentro»
 sitio: lupa, rebote hacia dentro, puntos en el lado del borde, separador
 horizontal, etiquetas al lado hacia dentro, menús y submenús al lado
 (`logic/menu_place.rs`, sin tocar sus filas), zonas activas y cursor.
-Respeta `auto_hide` (`motion/hide.rs` + `logic/home_line.rs`: solo con una
-app ocupando la pantalla principal se esconde con espera corta de 0,4 s y
+Se esconde (`motion/hide.rs` + `logic/home_line.rs`: solo con una
+app ocupando la pantalla principal baja a la línea con espera corta de 0,4 s y
 deslizamiento suave; escondido dibuja solo la línea al borde —cápsula de
 280 × 10 a 10 del borde— y vuelve al tocar su zona (380 de largo, desde el
 borde hasta 24 hacia dentro, así el píxel 0 basta), sin sondeo en reposo;
