@@ -1,4 +1,4 @@
-use dokka_scene::{Overlay, Panel, Rect, Size};
+use dokka_scene::{Overlay, Panel, PieceOwners, Rect, Size};
 use dokka_theme::{Theme, search as measures};
 
 use super::content::{panel_icons, panel_texts};
@@ -69,6 +69,7 @@ pub fn search_panel_panel(
         icons: panel_icons(theme, drawings, bounds, &search, props, visible),
         thumbnails: Vec::new(),
         controls: None,
+        owners: PieceOwners::default(),
         opacity: 1.0,
         scale: 1.0,
         origin: (0.0, 0.0),

@@ -1,6 +1,8 @@
 use std::sync::Arc;
 
-use dokka_scene::{Divider, Icon, IconImage, Overlay, Panel, Rect, Size, Text, TextAlign};
+use dokka_scene::{
+    Divider, Icon, IconImage, Overlay, Panel, PieceOwners, Rect, Size, Text, TextAlign,
+};
 use dokka_theme::{Theme, network_language as measures, tray_glass as glass};
 
 use super::layout::{code_rect, row_rect, separator_rect, settings_row, title_row};
@@ -104,6 +106,7 @@ pub fn language_panel(
         icons: panel_icons,
         thumbnails: Vec::new(),
         controls: None,
+        owners: PieceOwners::default(),
         opacity: 1.0,
         scale: 1.0,
         origin: (0.0, 0.0),

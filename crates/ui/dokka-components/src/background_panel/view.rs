@@ -1,4 +1,4 @@
-use dokka_scene::{Dot, Icon, IconImage, Overlay, Panel, Rect, Size, Text, TextAlign};
+use dokka_scene::{Dot, Icon, IconImage, Overlay, Panel, PieceOwners, Rect, Size, Text, TextAlign};
 use dokka_theme::{Theme, background as measures, tray_glass as glass};
 
 use super::layout::{circle_in, row_rect, title_row};
@@ -120,6 +120,7 @@ pub fn background_panel(
         icons,
         thumbnails: Vec::new(),
         controls: None,
+        owners: PieceOwners::default(),
         opacity: 1.0,
         scale: 1.0,
         origin: (0.0, 0.0),

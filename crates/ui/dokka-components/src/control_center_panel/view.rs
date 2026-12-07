@@ -9,7 +9,7 @@ use super::circles::add_circles;
 use super::edit::{add_edit_chrome, total_height};
 use super::ghost::ghost_dots;
 use super::icons::ControlCenterIcons;
-use super::layout::{arrange, arrange_moving};
+use super::layout::{ControlLayout, arrange, arrange_moving};
 use super::music::add_music;
 use super::paint::Pieces;
 use super::slider::add_slider;
@@ -57,47 +57,25 @@ pub fn control_center_panel(
     );
     let mut pieces = Pieces::new();
     if let Some((lifted, _)) = props.lifted {
+        // Resto primero y la levantada después, con sus "−" junto a sus
+        // piezas: la levantada y su "−" quedan las últimas y pintan encima.
         let rest = layout.without(lifted);
-        add_capsules(&mut pieces, theme, &rest, props, icons);
-        add_music(&mut pieces, theme, &rest, props, icons);
-        add_circles(&mut pieces, theme, &rest, props, icons);
-        add_brightness(&mut pieces, theme, &rest, props, icons);
-        add_slider(&mut pieces, theme, &rest, props, icons);
         let single = layout.only(lifted);
-        add_capsules(&mut pieces, theme, &single, props, icons);
-        add_music(&mut pieces, theme, &single, props, icons);
-        add_circles(&mut pieces, theme, &single, props, icons);
-        add_brightness(&mut pieces, theme, &single, props, icons);
-        add_slider(&mut pieces, theme, &single, props, icons);
-    } else {
-        add_capsules(&mut pieces, theme, &layout, props, icons);
-        add_music(&mut pieces, theme, &layout, props, icons);
-        add_circles(&mut pieces, theme, &layout, props, icons);
-        add_brightness(&mut pieces, theme, &layout, props, icons);
-        add_slider(&mut pieces, theme, &layout, props, icons);
-    }
-    match props.lifted {
-        Some((lifted, _)) if editing => {
-            add_edit_chrome(
-                &mut pieces,
-                theme,
-                &layout.without(lifted),
-                bounds,
-                layout.height(),
-                editing,
-                layout.rect(lifted),
-            );
-            add_edit_chrome(
-                &mut pieces,
-                theme,
-                &layout.only(lifted),
-                bounds,
-                layout.height(),
-                editing,
-                None,
-            );
+        add_pieces(&mut pieces, theme, &rest, props, icons);
+        if editing {
+            add_edit_chrome(&mut pieces, theme, &rest, bounds, layout.height(), editing);
         }
-        _ => {
+        add_pieces(&mut pieces, theme, &single, props, icons);
+        if editing {
+            add_edit_chrome(
+                &mut pieces,
+                theme,
+                &single,
+                bounds,
+                layout.height(),
+                editing,
+            );
+        } else {
             add_edit_chrome(
                 &mut pieces,
                 theme,
@@ -105,9 +83,18 @@ pub fn control_center_panel(
                 bounds,
                 layout.height(),
                 editing,
-                None,
             );
         }
+    } else {
+        add_pieces(&mut pieces, theme, &layout, props, icons);
+        add_edit_chrome(
+            &mut pieces,
+            theme,
+            &layout,
+            bounds,
+            layout.height(),
+            editing,
+        );
     }
     Overlay {
         panel: Panel {
@@ -134,12 +121,28 @@ pub fn control_center_panel(
         pointer: None,
         texts: pieces.texts,
         icons: pieces.icons,
+        owners: pieces.owners,
         thumbnails: Vec::new(),
         controls: None,
         opacity: 1.0,
         scale: 1.0,
         origin: (0.0, 0.0),
     }
+}
+
+/// Suma las piezas de este reparto: cada zona anota lo suyo con su pieza.
+fn add_pieces(
+    pieces: &mut Pieces,
+    theme: &Theme,
+    layout: &ControlLayout,
+    props: &ControlCenterProps,
+    icons: &ControlCenterIcons,
+) {
+    add_capsules(pieces, theme, layout, props, icons);
+    add_music(pieces, theme, layout, props, icons);
+    add_circles(pieces, theme, layout, props, icons);
+    add_brightness(pieces, theme, layout, props, icons);
+    add_slider(pieces, theme, layout, props, icons);
 }
 
 /// Sombra mayor de la pieza levantada, que crece con su levantamiento.

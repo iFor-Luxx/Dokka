@@ -9,7 +9,9 @@
 
 use std::sync::Arc;
 
-use dokka_scene::{Divider, Drawing, Icon, IconImage, Overlay, Panel, Rect, Text, TextAlign};
+use dokka_scene::{
+    Divider, Drawing, Icon, IconImage, Overlay, Panel, PieceOwners, Rect, Text, TextAlign,
+};
 use dokka_theme::{Theme, control_gallery as measures};
 
 use super::super::control_center_panel::{ControlCenterIcons, preview_panels};
@@ -96,6 +98,7 @@ pub fn gallery_panel(
         icons: overlay_icons,
         thumbnails: Vec::new(),
         controls: None,
+        owners: PieceOwners::default(),
         opacity: 1.0,
         scale: 1.0,
         origin: (0.0, 0.0),

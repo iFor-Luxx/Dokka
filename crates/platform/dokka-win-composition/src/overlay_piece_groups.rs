@@ -1,11 +1,11 @@
 //! Grupos de piezas del panel flotante para su salida por piezas.
 //!
-//! Cada pieza (`tiles`) lleva lo que cae dentro (planos, textos, iconos,
-//! líneas, puntos y cursor) en su mismo contenedor: al cerrarse el centro,
-//! el grupo vuela entero hacia el icono, encogiéndose y desvaneciéndose
-//! alrededor del centro de la pieza. Los grupos se crean al dibujar (sin
-//! cambiar lo visible: empiezan en identidad); la animación vive en
-//! `overlay_dismiss.rs`.
+//! Cada pieza (`tiles`) lleva lo suyo en su mismo contenedor: lo que cae
+//! dentro por posición, o lo que diga el dueño explícito (`Overlay.owners`)
+//! cuando lo hay. Al cerrarse el centro, el grupo vuela entero hacia el
+//! icono, encogiéndose y desvaneciéndose alrededor del centro de la pieza.
+//! Los grupos se crean al dibujar (sin cambiar lo visible: empiezan en
+//! identidad); la animación vive en `overlay_dismiss.rs`.
 
 use dokka_scene::{Overlay, Panel};
 use windows::UI::Composition::{Compositor, ContainerVisual};
@@ -39,7 +39,8 @@ impl PieceGroups {
     }
 
     /// Crea un contenedor por pieza y dice a cuál pertenece cada capa
-    /// interior por contención geométrica. Sin piezas no crea ninguno.
+    /// interior: por dueño explícito (`owners`) cuando lo hay, si no por
+    /// contención geométrica. Sin piezas no crea ninguno.
     pub(crate) fn build(
         compositor: &Compositor,
         container: &ContainerVisual,
@@ -57,7 +58,16 @@ impl PieceGroups {
             flats: overlay
                 .flat_panels
                 .iter()
-                .map(|panel| at(rect_center(&panel.bounds)))
+                .enumerate()
+                .map(|(index, panel)| {
+                    overlay
+                        .owners
+                        .flats
+                        .get(index)
+                        .copied()
+                        .flatten()
+                        .or_else(|| at(rect_center(&panel.bounds)))
+                })
                 .collect(),
             dividers: overlay
                 .dividers
@@ -77,12 +87,30 @@ impl PieceGroups {
             texts: overlay
                 .texts
                 .iter()
-                .map(|text| at((text.x, text.center_y)))
+                .enumerate()
+                .map(|(index, text)| {
+                    overlay
+                        .owners
+                        .texts
+                        .get(index)
+                        .copied()
+                        .flatten()
+                        .or_else(|| at((text.x, text.center_y)))
+                })
                 .collect(),
             icons: overlay
                 .icons
                 .iter()
-                .map(|icon| at((icon.x + icon.side / 2.0, icon.y + icon.side / 2.0)))
+                .enumerate()
+                .map(|(index, icon)| {
+                    overlay
+                        .owners
+                        .icons
+                        .get(index)
+                        .copied()
+                        .flatten()
+                        .or_else(|| at((icon.x + icon.side / 2.0, icon.y + icon.side / 2.0)))
+                })
                 .collect(),
         };
         Ok((Self { groups }, map))

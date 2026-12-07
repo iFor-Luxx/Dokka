@@ -1,5 +1,5 @@
 use dokka_model::AudioOutput;
-use dokka_scene::{Divider, Overlay, Panel, Rect, Size};
+use dokka_scene::{Divider, Overlay, Panel, PieceOwners, Rect, Size};
 use dokka_theme::{Theme, volume as measures};
 
 use super::layout::{
@@ -74,6 +74,7 @@ pub fn volume_panel(
         icons: row_icons(theme, icons, rows, outputs, props),
         thumbnails: Vec::new(),
         controls: None,
+        owners: PieceOwners::default(),
         opacity: 1.0,
         scale: 1.0,
         origin: (0.0, 0.0),

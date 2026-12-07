@@ -31,9 +31,7 @@ pub(crate) fn add_circles(
         let Some(slot) = layout.rect(item) else {
             continue;
         };
-        pieces.tiles.push(tile(theme, slot, slot.width / 2.0));
-        pieces
-            .icons
-            .push(picture(theme, drawing, slot, measures::CIRCLE_ICON_SIDE));
+        pieces.push_tile(tile(theme, slot, slot.width / 2.0));
+        pieces.push_icon(picture(theme, drawing, slot, measures::CIRCLE_ICON_SIDE));
     }
 }
