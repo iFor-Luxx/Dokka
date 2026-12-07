@@ -135,6 +135,7 @@ pub fn calendar_panel(
     Overlay {
         panel: popup_panel(theme, bounds),
         tiles: Vec::new(),
+        liquid: Vec::new(),
         panel_shadow: None,
         tile_shadow: None,
         lift_shadow: None,

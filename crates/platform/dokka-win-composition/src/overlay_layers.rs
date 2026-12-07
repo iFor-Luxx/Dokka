@@ -31,6 +31,8 @@ pub(crate) struct OverlayLayers {
     pub(crate) tile_shadows: Vec<Option<ShadowLayer>>,
     /// Estilo con el que se creó cada pieza.
     pub(crate) tile_styles: Vec<Panel>,
+    /// Marcas de gota con las que se creó cada pieza.
+    pub(crate) liquid: Vec<dokka_scene::LiquidPiece>,
     /// Sombra pedida bajo las piezas, si hay.
     pub(crate) tile_shadow: Option<Shadow>,
     /// Apariencia con la que se creó el fondo.
@@ -81,13 +83,23 @@ impl OverlayLayers {
         });
         // Cada pieza lleva lo suyo en su mismo contenedor para volar entera.
         let (pieces, map) = PieceGroups::build(compositor, &container, overlay)?;
-        // Las piezas llevan filo de luz y brillo alto (Liquid Glass).
+        // Las piezas llevan filo de luz y brillo alto (Liquid Glass). Las
+        // marcadas como gotas usan su fondo propio.
         let tiles = overlay
             .tiles
             .iter()
             .enumerate()
             .map(|(index, tile)| {
-                PanelLayer::add_tile(compositor, pieces.parent(&container, index), tile)
+                if let Some(marked) = overlay.liquid.iter().find(|marked| marked.tile == index) {
+                    PanelLayer::add_liquid(
+                        compositor,
+                        pieces.parent(&container, index),
+                        tile,
+                        marked.source,
+                    )
+                } else {
+                    PanelLayer::add_tile(compositor, pieces.parent(&container, index), tile)
+                }
             })
             .collect::<Result<Vec<_>>>()?;
         let tile_shadows = overlay
@@ -208,6 +220,7 @@ impl OverlayLayers {
             tiles,
             tile_shadows,
             tile_styles: overlay.tiles.clone(),
+            liquid: overlay.liquid.clone(),
             tile_shadow: overlay.tile_shadow,
             style: overlay.panel,
             pill,

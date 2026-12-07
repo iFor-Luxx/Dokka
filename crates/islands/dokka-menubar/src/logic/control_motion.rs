@@ -8,6 +8,7 @@
 
 use dokka_animation::Spring;
 use dokka_components::control_center_panel::ControlMotionRects;
+use dokka_liquid_glass::LiquidMotion;
 use dokka_model::ControlItem;
 use dokka_scene::Rect;
 use dokka_theme::control_center as measures;
@@ -34,6 +35,16 @@ pub(crate) struct ControlMotion {
     pub(crate) cursor_velocity: (f32, f32),
     pub(crate) last_cursor: Option<(f32, f32)>,
     pub(crate) serial: u32,
+    /// Gota elástica por pieza (solo los 8 círculos la usan).
+    pub(crate) liquid: [LiquidMotion; 13],
+    /// Círculo con el botón abajo, esperando la suelta.
+    pub(crate) liquid_pressed: Option<ControlItem>,
+    /// Círculo con el cursor encima, si lo hay.
+    pub(crate) liquid_hovered: Option<ControlItem>,
+    /// Entrada recién llegada: pide un fotograma aunque el resorte ya descanse.
+    pub(crate) liquid_kick: bool,
+    /// Último avance dijo que queda movimiento.
+    pub(crate) liquid_moving: bool,
     /// Bandas (arriba, alto) de cada fila mostrada para buscar la casilla
     /// destino sin rehacer `arrange` en cada movimiento.
     pub(crate) reorder_bands: [(f32, f32); 32],
@@ -63,6 +74,11 @@ impl Default for ControlMotion {
             cursor_velocity: (0.0, 0.0),
             last_cursor: None,
             serial: 0,
+            liquid: [LiquidMotion::default(); 13],
+            liquid_pressed: None,
+            liquid_hovered: None,
+            liquid_kick: false,
+            liquid_moving: false,
             reorder_bands: [(0.0, 0.0); 32],
             reorder_band_len: 0,
             reorder_used: [0; 32],
@@ -244,7 +260,7 @@ impl ControlMotion {
         self.serial
     }
 
-    /// Todo a reposo, sin pieza agarrada.
+    /// Todo a reposo, sin pieza agarrada ni gotas colgadas.
     pub(crate) fn reset(&mut self) {
         self.x = [None; 13];
         self.y = [None; 13];
@@ -254,6 +270,11 @@ impl ControlMotion {
         self.lifted = None;
         self.cursor_velocity = (0.0, 0.0);
         self.last_cursor = None;
+        self.liquid = [LiquidMotion::default(); 13];
+        self.liquid_pressed = None;
+        self.liquid_hovered = None;
+        self.liquid_kick = false;
+        self.liquid_moving = false;
         self.serial = self.serial.wrapping_add(1);
         self.forget_reorder();
     }

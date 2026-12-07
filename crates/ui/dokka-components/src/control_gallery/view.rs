@@ -75,6 +75,7 @@ pub fn gallery_panel(
             border: theme.tray.panel_border,
         },
         tiles,
+        liquid: Vec::new(),
         panel_shadow: Some(dokka_scene::Shadow {
             color: theme.tray.shadow,
             blur: measures::SHADOW_BLUR,

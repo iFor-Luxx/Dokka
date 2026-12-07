@@ -21,6 +21,7 @@ impl Menubar {
         // movimientos, solo este aviso. Sin limpiarlo, la cuenta creería
         // que el cursor sigue encima y nunca cerraría solo.
         self.control_cursor_inside = false;
+        self.control_motion.liquid_leave();
         if let Some(menu) = self.menu.as_mut() {
             menu.highlighted = None;
         }
@@ -66,10 +67,8 @@ impl Menubar {
             Some(super::TrayKind::Language) => self.language_hover(x, y),
             Some(super::TrayKind::Background) => self.background_hover(x, y),
             Some(super::TrayKind::Search) => self.search_hover(x, y),
-            Some(
-                super::TrayKind::Battery | super::TrayKind::Music | super::TrayKind::ControlCenter,
-            )
-            | None => {}
+            Some(super::TrayKind::ControlCenter) => self.control_liquid_hover(x, y),
+            Some(super::TrayKind::Battery | super::TrayKind::Music) | None => {}
         }
     }
 }

@@ -26,6 +26,13 @@ pub(crate) const TOOLTIP_TINT: Color = Color::rgba(232, 238, 232, 175);
 /// Borde luminoso de la etiqueta flotante.
 pub(crate) const TOOLTIP_BORDER: Color = Color::rgba(255, 255, 255, 160);
 
+/// Tinte de gota "Liquid Glass" en reposo: blanco casi invisible.
+pub(crate) const LIQUID_TINT_REST: Color = white(40);
+/// Tinte de gota con luz al máximo: blanco suave.
+pub(crate) const LIQUID_TINT_LIT: Color = white(160);
+/// Borde luminoso de la gota.
+pub(crate) const LIQUID_BORDER: Color = white(220);
+
 pub(crate) const RED: Color = Color::rgba(235, 70, 70, 255);
 pub(crate) const ORANGE: Color = Color::rgba(250, 140, 40, 255);
 pub(crate) const YELLOW: Color = Color::rgba(250, 200, 40, 255);

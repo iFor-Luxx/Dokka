@@ -14,6 +14,8 @@ pub const PANEL_BORDER_WIDTH: f32 = 1.0;
 /// Esquinas de las tarjetas (se conserva por compatibilidad).
 pub const TILE_RADIUS: f32 = 24.0;
 pub const TILE_BORDER_WIDTH: f32 = 1.0;
+/// Grosor del borde de la gota "Liquid Glass".
+pub const LIQUID_BORDER_WIDTH: f32 = 1.0;
 /// Alto del título en negrita arriba a la izquierda.
 pub const TITLE_HEIGHT: f32 = 20.0;
 /// Alto de una fila compacta de texto (32-36).

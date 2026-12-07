@@ -121,6 +121,12 @@ pub struct TrayColors {
     pub shadow: Color,
     /// Tinte propio del Centro de control, apenas más translúcido que `tile`.
     pub tile_translucent: Color,
+    /// Tinte de gota en reposo (blanco tenue).
+    pub liquid_rest: Color,
+    /// Tinte de gota con luz al máximo (blanco suave).
+    pub liquid_lit: Color,
+    /// Borde luminoso de la gota.
+    pub liquid_border: Color,
     pub text: Color,
     pub secondary: Color,
     pub track: Color,

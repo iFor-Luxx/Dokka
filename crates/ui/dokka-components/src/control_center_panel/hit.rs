@@ -151,3 +151,20 @@ pub fn control_center_piece_at(
     );
     piece_at(&layout, x, y)
 }
+
+/// Rectángulo en reposo de este círculo, si se ve. La isla lo usa para
+/// decidir el clic de la gota sobre su forma dibujada.
+pub fn control_center_circle_slot(
+    bounds: Rect,
+    props: &ControlCenterProps,
+    item: ControlItem,
+) -> Option<Rect> {
+    let layout = arrange(
+        bounds,
+        props.cells,
+        props.hidden,
+        props.brightness.is_some(),
+        false,
+    );
+    layout.rect(item)
+}
