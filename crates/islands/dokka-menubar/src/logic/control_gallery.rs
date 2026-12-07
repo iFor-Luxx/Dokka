@@ -66,7 +66,14 @@ impl Menubar {
                     lowest = lowest.max(zone.y + zone.height);
                 }
             }
-            return Some((lowest + dokka_theme::menubar::PANEL_SHADOW_ROOM).min(screen_height));
+            let dragged = (lowest + dokka_theme::menubar::PANEL_SHADOW_ROOM).min(screen_height);
+            // Con la galería abierta la ventana no puede encoger por debajo
+            // de lo que ella necesita, o se recorta al agarrar una pieza.
+            if self.is_gallery_open() {
+                let gallery = self.gallery_window_height(screen_height);
+                return Some(dragged.max(gallery).min(screen_height));
+            }
+            return Some(dragged);
         }
         if self.is_gallery_open() || self.tray_kind() != Some(super::TrayKind::ControlCenter) {
             return None;
