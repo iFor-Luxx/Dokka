@@ -7,6 +7,7 @@ use super::brightness::add_brightness;
 use super::capsules::add_capsules;
 use super::circles::add_circles;
 use super::edit::{add_edit_chrome, total_height};
+use super::fluid::liquid_fused;
 use super::ghost::ghost_dots;
 use super::icons::ControlCenterIcons;
 use super::layout::{ControlLayout, arrange, arrange_moving};
@@ -96,6 +97,11 @@ pub fn control_center_panel(
             editing,
         );
     }
+    let fused = if editing {
+        Vec::new()
+    } else {
+        liquid_fused(&pieces, &props.liquid)
+    };
     Overlay {
         panel: Panel {
             bounds,
@@ -106,7 +112,7 @@ pub fn control_center_panel(
         },
         tiles: pieces.tiles,
         liquid: pieces.liquid,
-        fused: Vec::new(),
+        fused,
         panel_shadow: None,
         tile_shadow: Some(Shadow {
             color: theme.tray.shadow,
@@ -141,8 +147,8 @@ fn add_pieces(
     icons: &ControlCenterIcons,
     editing: bool,
 ) {
-    add_capsules(pieces, theme, layout, props, icons);
-    add_music(pieces, theme, layout, props, icons);
+    add_capsules(pieces, theme, layout, props, icons, editing);
+    add_music(pieces, theme, layout, props, icons, editing);
     add_circles(pieces, theme, layout, props, icons, editing);
     add_brightness(pieces, theme, layout, props, icons);
     add_slider(pieces, theme, layout, props, icons);

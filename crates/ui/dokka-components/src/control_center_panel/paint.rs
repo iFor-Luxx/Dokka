@@ -103,6 +103,17 @@ pub(crate) fn tile_tinted_with_border(
     }
 }
 
+/// Aclara el tinte de reposo hacia el blanco con la luz (0 reposo, 1 pulsado):
+/// alfa = base + (255 - base) * luz * `LIQUID_LIGHT`. Con luz cero no cambia.
+pub(crate) fn lighten(base: Color, glow: f32) -> Color {
+    let clamped = glow.clamp(0.0, 1.0);
+    let base_alpha = base.alpha as f32;
+    let alpha = (base_alpha + (255.0 - base_alpha) * clamped * measures::LIQUID_LIGHT)
+        .round()
+        .clamp(0.0, 255.0) as u8;
+    Color { alpha, ..base }
+}
+
 /// Forma plana sin borde: círculo interior, carátula o barra.
 pub(crate) fn flat(bounds: Rect, radius: f32, color: Color) -> Panel {
     Panel {

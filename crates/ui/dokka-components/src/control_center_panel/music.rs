@@ -7,27 +7,60 @@
 use std::sync::Arc;
 
 use dokka_model::ControlItem;
-use dokka_scene::{Bitmap, Icon, IconImage, Rect};
+use dokka_scene::{Bitmap, Icon, IconImage, Panel, Rect};
 use dokka_theme::{Theme, control_center as measures, tray_glass as glass};
 
 use super::ControlCenterProps;
 use super::icons::ControlCenterIcons;
 use super::layout::{ControlLayout, music_art, music_button};
-use super::paint::{Pieces, flat, picture, shorten, subtitle, tile, title};
+use super::paint::{Pieces, flat, lighten, picture, shorten, subtitle, tile, title};
 
 /// Suma la música si se ve: cristal, carátula, textos y los tres controles.
+/// Sin editar y con gota se pinta en `flex(reposo)` con todo dentro,
+/// con el tinte aclarado desde su cristal normal y marcada en `liquid`.
+/// El borde y el grosor son siempre los de `tile`: el borde nunca cambia.
 pub(crate) fn add_music(
     pieces: &mut Pieces,
     theme: &Theme,
     layout: &ControlLayout,
     props: &ControlCenterProps,
     icons: &ControlCenterIcons,
+    editing: bool,
 ) {
-    let Some(card) = layout.rect(ControlItem::Music) else {
+    let Some(rest) = layout.rect(ControlItem::Music) else {
         return;
     };
+    let (drawn, glow, is_drop) = if !editing
+        && let Some(motion) = props
+            .liquid
+            .iter()
+            .find(|(found, _)| *found == ControlItem::Music)
+            .map(|(_, motion)| motion)
+    {
+        (motion.flex(rest), motion.glow(), true)
+    } else {
+        (rest, 0.0, false)
+    };
+    let crystal = tile(theme, drawn, glass::TILE_RADIUS);
+    let index = pieces.push_tile(Panel {
+        tint: lighten(crystal.tint, glow),
+        ..crystal
+    });
+    add_contents(pieces, theme, drawn, props, icons);
+    if is_drop {
+        pieces.push_liquid(index);
+    }
+}
+
+/// Carátula, textos y botones dentro de esta tarjeta (reposo o gota).
+fn add_contents(
+    pieces: &mut Pieces,
+    theme: &Theme,
+    card: Rect,
+    props: &ControlCenterProps,
+    icons: &ControlCenterIcons,
+) {
     let art = music_art(card);
-    pieces.push_tile(tile(theme, card, glass::TILE_RADIUS));
     pieces.push_flat(flat(art, measures::ART_RADIUS, theme.tray.circle));
     pieces.push_icon(artwork_icon(theme, art, props.artwork.as_ref()));
     pieces.push_text(title(

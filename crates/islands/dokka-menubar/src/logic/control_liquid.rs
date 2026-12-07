@@ -1,13 +1,13 @@
-//! Gotas "Liquid Glass" de los 8 círculos del Centro de control.
+//! Gotas "Liquid Glass" de las 11 piezas del Centro de control.
 //!
 //! El estado vive en `ControlMotion` (sin tocar `state.rs`): una gota por
-//! pieza, el círculo pulsado y un aviso de entrada recién llegada. La isla
+//! pieza, la pieza pulsada y un aviso de entrada recién llegada. La isla
 //! avisa de hover/pulsación/arrastre/suelta y avanza los resortes por
-//! fotograma; el componente dibuja con `bounds`, `corner_radius`, `scale` y
+//! fotograma; el componente dibuja con `flex`, `corner_radius`, `scale` y
 //! `glow`. Sin editar ni galería no hay gotas.
 
 use dokka_components::control_center_panel::{
-    ControlCenterHit, control_center_circle_slot, control_center_hit,
+    control_center_circle_slot, control_center_liquid_at,
 };
 use dokka_liquid_glass::LiquidMotion;
 use dokka_model::ControlItem;
@@ -16,10 +16,13 @@ use super::TrayKind;
 use super::control_motion::ControlMotion;
 use crate::{Menubar, MenubarAction};
 
-/// Los 8 botones redondos con gota, en el orden del componente.
-pub(crate) const LIQUID_CIRCLES: [ControlItem; 8] = [
+/// Las 11 piezas con gota, en orden de fábrica: todo menos deslizadores.
+pub(crate) const LIQUID_CIRCLES: [ControlItem; 11] = [
+    ControlItem::Network,
+    ControlItem::Music,
     ControlItem::Desktop,
     ControlItem::Lock,
+    ControlItem::Settings,
     ControlItem::TaskView,
     ControlItem::Project,
     ControlItem::Calculator,
@@ -28,7 +31,7 @@ pub(crate) const LIQUID_CIRCLES: [ControlItem; 8] = [
     ControlItem::TaskManager,
 ];
 
-/// Acción de hoy para cada círculo, sin pasar por el golpe.
+/// Acción de hoy para cada pieza con clic simple, sin pasar por el golpe.
 fn circle_action(
     item: ControlItem,
     bar_width: f32,
@@ -43,6 +46,7 @@ fn circle_action(
         ControlItem::ScreenClip => Some(MenubarAction::ScreenClip),
         ControlItem::Clock => Some(MenubarAction::Clock),
         ControlItem::TaskManager => Some(MenubarAction::TaskManager),
+        ControlItem::Settings => Some(MenubarAction::OpenSettings),
         ControlItem::Network => {
             menubar.open_network(bar_width);
             None
@@ -52,21 +56,21 @@ fn circle_action(
 }
 
 impl ControlMotion {
-    /// Marca el hover: solo este círculo con luz, el resto sin ella. Si hay
-    /// uno pulsado, lo arrastra como goma. Pide un fotograma si algo cambió.
+    /// Marca el hover: solo esta pieza con luz, el resto sin ella. Si hay
+    /// una pulsada, la arrastra como goma. Pide un fotograma si algo cambió.
     pub(crate) fn liquid_hover(&mut self, hovered: Option<ControlItem>) {
         if self.liquid_hovered == hovered && self.liquid_pressed.is_none() {
             return;
         }
         self.liquid_hovered = hovered;
-        for circle in LIQUID_CIRCLES {
-            self.liquid[circle as usize].hover(Some(circle) == hovered);
+        for piece in LIQUID_CIRCLES {
+            self.liquid[piece as usize].hover(Some(piece) == hovered);
         }
         self.liquid_kick = true;
         self.serial = self.serial.wrapping_add(1);
     }
 
-    /// Botón abajo sobre este círculo: lo arma para la suelta.
+    /// Botón abajo sobre esta pieza: la arma para la suelta.
     pub(crate) fn liquid_press(&mut self, item: ControlItem, x: f32, y: f32) {
         let slot = item as usize;
         self.liquid_hovered = Some(item);
@@ -77,7 +81,7 @@ impl ControlMotion {
         self.serial = self.serial.wrapping_add(1);
     }
 
-    /// Arrastre con el botón abajo: solo tira del círculo pulsado.
+    /// Arrastre con el botón abajo: solo tira de la pieza pulsada.
     pub(crate) fn liquid_drag(&mut self, x: f32, y: f32) {
         let Some(item) = self.liquid_pressed else {
             return;
@@ -88,11 +92,21 @@ impl ControlMotion {
     }
 
     /// Suelta sobre la forma dibujada: `true` si cuenta como clic.
-    pub(crate) fn liquid_release(&mut self, slot: dokka_scene::Rect, x: f32, y: f32) -> bool {
-        let Some(item) = self.liquid_pressed.take() else {
+    pub(crate) fn liquid_release(
+        &mut self,
+        item: ControlItem,
+        slot: dokka_scene::Rect,
+        x: f32,
+        y: f32,
+    ) -> bool {
+        if self.liquid_pressed.take() != Some(item) {
             return false;
+        }
+        let radius = if item == ControlItem::Music {
+            dokka_theme::tray_glass::TILE_RADIUS
+        } else {
+            slot.height / 2.0
         };
-        let radius = slot.width / 2.0;
         let clicked = self.liquid[item as usize].release(slot, radius, x, y);
         self.liquid_kick = true;
         self.serial = self.serial.wrapping_add(1);
@@ -105,8 +119,8 @@ impl ControlMotion {
             return;
         }
         self.liquid_hovered = None;
-        for circle in LIQUID_CIRCLES {
-            self.liquid[circle as usize].hover(false);
+        for piece in LIQUID_CIRCLES {
+            self.liquid[piece as usize].hover(false);
         }
         self.liquid_kick = true;
         self.serial = self.serial.wrapping_add(1);
@@ -115,8 +129,8 @@ impl ControlMotion {
     /// Avanza las gotas un fotograma. `true` mientras haga falta otro.
     pub(crate) fn liquid_advance(&mut self, seconds: f32) -> bool {
         let mut moving = false;
-        for circle in LIQUID_CIRCLES {
-            let slot = circle as usize;
+        for piece in LIQUID_CIRCLES {
+            let slot = piece as usize;
             if self.liquid[slot].tick(seconds) {
                 moving = true;
             }
@@ -147,7 +161,8 @@ impl ControlMotion {
 }
 
 impl Menubar {
-    /// Círculo bajo el cursor, si el centro está abierto sin editar ni salir.
+    /// Pieza con gota bajo el cursor, si el centro está abierto sin editar
+    /// ni salir. Por su rectángulo de reposo, no por el botón interior.
     pub(crate) fn liquid_circle_at(&self, x: f32, y: f32) -> Option<ControlItem> {
         if self.tray_kind() != Some(TrayKind::ControlCenter) {
             return None;
@@ -156,19 +171,7 @@ impl Menubar {
             return None;
         }
         let bounds = self.tray_bounds()?;
-        // Sin gotas colgadas al editar: el golpe ya excluye ese modo.
-        let hit = control_center_hit(bounds, x, y, &self.control_props_for_hit(), false)?;
-        match hit {
-            ControlCenterHit::Desktop => Some(ControlItem::Desktop),
-            ControlCenterHit::Lock => Some(ControlItem::Lock),
-            ControlCenterHit::TaskView => Some(ControlItem::TaskView),
-            ControlCenterHit::Project => Some(ControlItem::Project),
-            ControlCenterHit::Calculator => Some(ControlItem::Calculator),
-            ControlCenterHit::ScreenClip => Some(ControlItem::ScreenClip),
-            ControlCenterHit::Clock => Some(ControlItem::Clock),
-            ControlCenterHit::TaskManager => Some(ControlItem::TaskManager),
-            _ => None,
-        }
+        control_center_liquid_at(bounds, &self.control_props_for_hit(), x, y)
     }
 
     /// Props mínimas para el golpe (sin gotas: el golpe usa la rejilla en reposo).
@@ -202,8 +205,8 @@ impl Menubar {
         }
     }
 
-    /// Cursor sobre el centro: hover del círculo bajo él, resto sin luz; si
-    /// hay uno pulsado, lo arrastra. Sin centro no hace nada.
+    /// Cursor sobre el centro: hover de la pieza bajo él, resto sin luz; si
+    /// hay una pulsada, la arrastra. Sin centro no hace nada.
     pub(crate) fn control_liquid_hover(&mut self, x: f32, y: f32) {
         if self.tray_kind() != Some(TrayKind::ControlCenter)
             || self.is_control_editing()
@@ -222,7 +225,7 @@ impl Menubar {
         }
     }
 
-    /// Botón abajo en el centro: arma la gota del círculo bajo el cursor.
+    /// Botón abajo en el centro: arma la gota de la pieza bajo el cursor.
     pub(crate) fn control_liquid_press(&mut self, x: f32, y: f32) {
         if self.is_control_editing() || self.is_control_closing() || self.is_gallery_open() {
             return;
@@ -233,9 +236,10 @@ impl Menubar {
         self.control_motion.liquid_press(item, x, y);
     }
 
-    /// Suelta del centro: si había un círculo pulsado, decide por su forma
-    /// dibujada. `true` ejecuta su acción de hoy; `false` no ejecuta nada y
-    /// el centro sigue abierto. Sin pulsado, devuelve `None` (todo como hoy).
+    /// Suelta del centro: decide por su forma dibujada. Los círculos, Red y
+    /// Preferencias ejecutan su acción de hoy si fue clic y nada si no. La
+    /// música deja seguir el camino de clic de hoy si se soltó dentro de su
+    /// rectángulo y no hace nada fuera. Siempre queda suelta y no se cierra.
     pub(crate) fn control_liquid_release(
         &mut self,
         x: f32,
@@ -245,8 +249,19 @@ impl Menubar {
         let pressed = self.control_motion.liquid_pressed?;
         let bounds = self.tray_bounds()?;
         let props = self.control_props_for_hit();
-        let slot = control_center_circle_slot(bounds, &props, pressed)?;
-        let clicked = self.control_motion.liquid_release(slot, x, y);
+        let Some(slot) = control_center_circle_slot(bounds, &props, pressed) else {
+            self.control_motion.liquid_pressed = None;
+            return Some(None);
+        };
+        let clicked = self.control_motion.liquid_release(pressed, slot, x, y);
+        if pressed == ControlItem::Music {
+            let inside =
+                x >= slot.x && x < slot.x + slot.width && y >= slot.y && y < slot.y + slot.height;
+            if inside {
+                return None;
+            }
+            return Some(None);
+        }
         if clicked {
             return Some(circle_action(pressed, bar_width, self));
         }

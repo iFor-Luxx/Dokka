@@ -146,3 +146,6 @@ pub const FUSE_REACH: f32 = 11.5;
 /// Mezcla máxima al fundir piezas: cuánto se hinchan una hacia la otra.
 /// Crece con lo que se aparta la pieza agarrada.
 pub const FUSE_BLEND: f32 = 16.0;
+/// Cuánto aclara la gota su tinte de reposo con la luz al máximo: la alfa
+/// sube hacia el blanco con este factor (reposo intacto con luz cero).
+pub const LIQUID_LIGHT: f32 = 0.15;
