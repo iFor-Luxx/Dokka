@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use dokka_scene::{Divider, Dot, Icon, IconImage, Overlay, Panel, Rect, Size};
+use dokka_scene::{Divider, Dot, Icon, IconImage, Overlay, Panel, PieceOwners, Rect, Size};
 use dokka_theme::{Theme, network_language as measures, tray_glass as glass};
 
 use super::layout::{circle_in, separator_rect, settings_row, status_row, title_row, vpn_row};
@@ -76,6 +76,7 @@ pub fn network_panel(
         ],
         thumbnails: Vec::new(),
         controls: None,
+        owners: PieceOwners::default(),
         opacity: 1.0,
         scale: 1.0,
         origin: (0.0, 0.0),

@@ -1,4 +1,4 @@
-use dokka_scene::{Color, Dot, Overlay, Rect, Size, Text, TextAlign};
+use dokka_scene::{Color, Dot, Overlay, PieceOwners, Rect, Size, Text, TextAlign};
 use dokka_theme::{Theme, popup as measures, typography};
 
 use super::CalendarMonth;
@@ -149,6 +149,7 @@ pub fn calendar_panel(
         icons: nav_pill_icons(theme, drawings, pill),
         thumbnails: Vec::new(),
         controls: None,
+        owners: PieceOwners::default(),
         opacity: 1.0,
         scale: 1.0,
         origin: (0.0, 0.0),

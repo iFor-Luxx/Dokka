@@ -1,4 +1,7 @@
-use crate::{Divider, Dot, Icon, LiftShadow, Panel, Pointer, Shadow, Text, TextCursor, Thumbnail};
+use crate::{
+    Divider, Dot, Icon, LiftShadow, Panel, PieceOwners, Pointer, Shadow, Text, TextCursor,
+    Thumbnail,
+};
 
 /// Botones que deben verse por encima de una miniatura.
 #[derive(Debug, Clone, PartialEq)]
@@ -39,6 +42,10 @@ pub struct Overlay {
     pub texts: Vec<Text>,
     /// Iconos sobre el resaltado, junto a los textos (el chevrón del menú).
     pub icons: Vec<Icon>,
+    /// Dueño explícito de cada plano, texto e icono, por pieza (`tiles`).
+    /// Vacío o más corto usa la posición como hoy; solo el Centro de
+    /// control lo rellena para que la pieza levantada quede entera encima.
+    pub owners: PieceOwners,
     pub thumbnails: Vec<Thumbnail>,
     /// La plataforma los pone en una capa propia, sobre las miniaturas.
     pub controls: Option<Controls>,

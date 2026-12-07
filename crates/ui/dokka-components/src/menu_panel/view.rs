@@ -1,5 +1,5 @@
 use dokka_scene::TextAlign;
-use dokka_scene::{Divider, Overlay, Panel, Pointer, PointerSide, Rect, Size, Text};
+use dokka_scene::{Divider, Overlay, Panel, PieceOwners, Pointer, PointerSide, Rect, Size, Text};
 use dokka_theme::{Theme, menu as measures, typography};
 
 use super::MenuRow;
@@ -173,6 +173,7 @@ fn overlay_inner(
         },
         thumbnails: Vec::new(),
         controls: None,
+        owners: PieceOwners::default(),
         opacity: 1.0,
         scale: 1.0,
         origin: (0.0, 0.0),

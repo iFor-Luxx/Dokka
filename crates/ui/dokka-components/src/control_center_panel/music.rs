@@ -27,38 +27,34 @@ pub(crate) fn add_music(
         return;
     };
     let art = music_art(card);
-    pieces.tiles.push(tile(theme, card, glass::TILE_RADIUS));
-    pieces
-        .flats
-        .push(flat(art, measures::ART_RADIUS, theme.tray.circle));
-    pieces
-        .icons
-        .push(artwork_icon(theme, art, props.artwork.as_ref()));
-    pieces.texts.push(title(
+    pieces.push_tile(tile(theme, card, glass::TILE_RADIUS));
+    pieces.push_flat(flat(art, measures::ART_RADIUS, theme.tray.circle));
+    pieces.push_icon(artwork_icon(theme, art, props.artwork.as_ref()));
+    pieces.push_text(title(
         theme,
         card.x + measures::PADDING,
         card.y + measures::MUSIC_TITLE_TOP,
         music_title(props),
     ));
-    pieces.texts.push(subtitle(
+    pieces.push_text(subtitle(
         theme,
         card.x + measures::PADDING,
         card.y + measures::MUSIC_SUBTITLE_TOP,
         music_artist(props),
     ));
-    pieces.icons.push(picture(
+    pieces.push_icon(picture(
         theme,
         &icons.previous,
         music_button(card, 0),
         measures::MUSIC_ICON_SIDE,
     ));
-    pieces.icons.push(picture(
+    pieces.push_icon(picture(
         theme,
         icons.toggle(props.now_playing.is_playing),
         music_button(card, 1),
         measures::MUSIC_ICON_SIDE,
     ));
-    pieces.icons.push(picture(
+    pieces.push_icon(picture(
         theme,
         &icons.next,
         music_button(card, 2),

@@ -1,4 +1,4 @@
-use dokka_scene::{Controls, Overlay, Panel, Rect, Size, Text, Thumbnail};
+use dokka_scene::{Controls, Overlay, Panel, PieceOwners, Rect, Size, Text, Thumbnail};
 use dokka_theme::{Theme, popup as measures, typography};
 
 use super::media_controls::media_controls;
@@ -79,6 +79,7 @@ pub fn preview_card(
         icons: Vec::new(),
         thumbnails,
         controls: preview_controls(theme, buttons, bounds, media, hovered_valid),
+        owners: PieceOwners::default(),
         opacity: 1.0,
         scale: 1.0,
         origin: (0.0, 0.0),

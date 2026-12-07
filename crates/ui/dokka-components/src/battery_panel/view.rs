@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use dokka_model::{BatteryPanelStyle, DeviceBattery};
-use dokka_scene::{Dot, Icon, IconImage, Overlay, Panel, Rect, Size};
+use dokka_scene::{Dot, Icon, IconImage, Overlay, Panel, PieceOwners, Rect, Size};
 use dokka_theme::{Theme, battery_panel as measures};
 
 use super::layout::{battery_in, circle_in, list_row, ring_cell, ring_in};
@@ -50,6 +50,7 @@ pub fn battery_panel(
         icons: panel_icons,
         thumbnails: Vec::new(),
         controls: None,
+        owners: PieceOwners::default(),
         opacity: 1.0,
         scale: 1.0,
         origin: (0.0, 0.0),

@@ -1,4 +1,4 @@
-use dokka_scene::{Icon, IconImage, Overlay, Panel, Rect, Size};
+use dokka_scene::{Icon, IconImage, Overlay, Panel, PieceOwners, Rect, Size};
 use dokka_theme::{Theme, update_card as measures};
 
 use super::layout::{badge_rect, install_rect, later_rect};
@@ -44,6 +44,7 @@ pub fn update_card_panel(
         }],
         thumbnails: Vec::new(),
         controls: None,
+        owners: PieceOwners::default(),
         opacity: 1.0,
         scale: 1.0,
         origin: (0.0, 0.0),

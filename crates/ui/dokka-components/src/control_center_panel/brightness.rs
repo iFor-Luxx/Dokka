@@ -34,23 +34,21 @@ pub(crate) fn add_brightness(
         neutral: None,
         active: true,
     };
-    pieces.tiles.push(tile(theme, card, glass::TILE_RADIUS));
-    pieces
-        .flats
-        .extend(slider_panels(track, &slider, &SliderColors::glass(theme)));
-    pieces.texts.push(title(
+    pieces.push_tile(tile(theme, card, glass::TILE_RADIUS));
+    pieces.extend_flats(slider_panels(track, &slider, &SliderColors::glass(theme)));
+    pieces.push_text(title(
         theme,
         card.x + measures::PADDING,
         card.y + measures::SLIDER_TITLE_TOP,
         String::from("Pantalla"),
     ));
-    pieces.icons.push(picture(
+    pieces.push_icon(picture(
         theme,
         &icons.sun_dim,
         sound_left_icon(card),
         measures::END_ICON_SIDE,
     ));
-    pieces.icons.push(picture(
+    pieces.push_icon(picture(
         theme,
         &icons.sun,
         sound_mute_icon(card),

@@ -1,6 +1,8 @@
 use std::sync::Arc;
 
-use dokka_scene::{Bitmap, Icon, IconImage, Overlay, Panel, Rect, Size, Text, TextAlign};
+use dokka_scene::{
+    Bitmap, Icon, IconImage, Overlay, Panel, PieceOwners, Rect, Size, Text, TextAlign,
+};
 use dokka_theme::{Theme, music_panel as measures};
 
 use super::{MusicPanelHit, MusicPanelIcons, MusicTrack};
@@ -51,6 +53,7 @@ pub fn music_panel_panel(
         icons: music_icons(theme, icons, bounds, track, artwork),
         thumbnails: Vec::new(),
         controls: None,
+        owners: PieceOwners::default(),
         opacity: 1.0,
         scale: 1.0,
         origin: (0.0, 0.0),

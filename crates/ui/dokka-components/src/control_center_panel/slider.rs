@@ -31,23 +31,21 @@ pub(crate) fn add_slider(
         neutral: None,
         active: !props.volume.is_muted,
     };
-    pieces.tiles.push(tile(theme, card, glass::TILE_RADIUS));
-    pieces
-        .flats
-        .extend(slider_panels(track, &slider, &SliderColors::glass(theme)));
-    pieces.texts.push(title(
+    pieces.push_tile(tile(theme, card, glass::TILE_RADIUS));
+    pieces.extend_flats(slider_panels(track, &slider, &SliderColors::glass(theme)));
+    pieces.push_text(title(
         theme,
         card.x + measures::PADDING,
         card.y + measures::SLIDER_TITLE_TOP,
         String::from("Sonido"),
     ));
-    pieces.icons.push(picture(
+    pieces.push_icon(picture(
         theme,
         icons.volume(false),
         sound_left_icon(card),
         measures::END_ICON_SIDE,
     ));
-    pieces.icons.push(picture(
+    pieces.push_icon(picture(
         theme,
         icons.volume(props.volume.is_muted),
         sound_mute_icon(card),

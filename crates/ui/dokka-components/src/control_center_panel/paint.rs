@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use dokka_scene::{Color, Drawing, Icon, IconImage, Panel, Rect, Text, TextAlign};
+use dokka_scene::{Color, Drawing, Icon, IconImage, Panel, PieceOwners, Rect, Text, TextAlign};
 use dokka_theme::{Theme, control_center as measures, tray_glass as glass};
 
 /// Lo que aporta una zona del panel: piezas, planos, textos e iconos.
@@ -13,11 +13,49 @@ pub(crate) struct Pieces {
     pub flats: Vec<Panel>,
     pub texts: Vec<Text>,
     pub icons: Vec<Icon>,
+    /// Dueño explícito de cada plano, texto e icono, en su mismo orden.
+    pub owners: PieceOwners,
+    /// Índice en `tiles` del cristal principal en curso: lo que se empuje
+    /// después queda anotado como suyo.
+    current: Option<usize>,
 }
 
 impl Pieces {
     pub(crate) fn new() -> Self {
         Self::default()
+    }
+
+    /// Guarda el cristal y lo marca como pieza en curso para lo que siga.
+    pub(crate) fn push_tile(&mut self, tile: Panel) -> usize {
+        let index = self.tiles.len();
+        self.tiles.push(tile);
+        self.current = Some(index);
+        index
+    }
+
+    /// Guarda un plano anotado con la pieza en curso.
+    pub(crate) fn push_flat(&mut self, flat: Panel) {
+        self.flats.push(flat);
+        self.owners.flats.push(self.current);
+    }
+
+    /// Guarda varios planos, cada uno con la pieza en curso.
+    pub(crate) fn extend_flats(&mut self, flats: impl IntoIterator<Item = Panel>) {
+        for flat in flats {
+            self.push_flat(flat);
+        }
+    }
+
+    /// Guarda un texto anotado con la pieza en curso.
+    pub(crate) fn push_text(&mut self, text: Text) {
+        self.texts.push(text);
+        self.owners.texts.push(self.current);
+    }
+
+    /// Guarda un icono anotado con la pieza en curso.
+    pub(crate) fn push_icon(&mut self, icon: Icon) {
+        self.icons.push(icon);
+        self.owners.icons.push(self.current);
     }
 }
 
