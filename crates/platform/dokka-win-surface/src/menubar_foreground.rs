@@ -30,10 +30,7 @@ impl Surface {
             let mut name = [0_u16; CLASS_NAME_CAPACITY];
             let length = GetClassNameW(foreground, &mut name).max(0) as usize;
             let class = String::from_utf16_lossy(&name[..length]);
-            if class == "Progman" || class == "WorkerW" {
-                return false;
-            }
-            true
+            !(class == "Progman" || class == "WorkerW")
         }
     }
 }
