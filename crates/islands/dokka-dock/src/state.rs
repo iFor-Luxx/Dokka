@@ -71,10 +71,9 @@ impl Dock {
             self.bounces.clear();
         }
         self.preferences = preferences;
-        self.hide.set_enabled(preferences.auto_hide);
-        // Sin auto-ocultado y sin oclusión, vuelve a verse. Con una app
-        // ocupando se queda en la línea aunque `auto_hide` esté apagado.
-        if !preferences.auto_hide && !self.hide.is_occluded() {
+        // Sin oclusión siempre visible: vuelve a verse. Con una app
+        // ocupando se queda en la línea.
+        if !self.hide.is_occluded() {
             self.hide.show_now();
         }
     }
