@@ -90,6 +90,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "dokka-liquid-glass"
+version = "0.0.2"
+dependencies = [
+ "dokka-scene",
+]
+
+[[package]]
 name = "dokka-menubar"
 version = "0.0.2"
 dependencies = [
