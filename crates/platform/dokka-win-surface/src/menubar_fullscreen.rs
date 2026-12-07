@@ -1,5 +1,6 @@
-//! Dice si una app ajena ocupa el monitor principal: maximizada o a
-//! pantalla completa. El escritorio y las ventanas de Dokka no cuentan.
+//! Dice si una app ajena ocupa el monitor principal: maximizada, a
+//! pantalla completa o tocando arriba con media pantalla de ancho (ajuste
+//! lateral). El escritorio y las ventanas de Dokka no cuentan.
 //! Criterio igual al del dock (`dokka-win-tracking`): la maximizada
 //! (`IsZoomed`) cuenta como ocupada y el marco real se lee con
 //! `DWMWA_EXTENDED_FRAME_BOUNDS` con caída a `GetWindowRect`. No se
@@ -14,8 +15,16 @@ use windows::Win32::UI::WindowsAndMessaging::{
     GetClassNameW, GetForegroundWindow, GetWindowRect, GetWindowThreadProcessId, IsZoomed,
 };
 
-/// `true` si la ventana al frente es de otra app y cubre todo el monitor.
-pub(crate) fn is_fullscreen_covering(menubar: HWND, monitor: &RECT) -> bool {
+/// Margen sobre el borde superior: los bordes extendidos de DWM pueden
+/// sobresalir ~2 px del monitor aunque la ventana lo ocupe.
+const TOP_TOLERANCE: i32 = 2;
+
+/// `true` si la ventana al frente es de otra app y ocupa la pantalla: cubre
+/// todo el monitor o toca el borde superior con al menos media pantalla de
+/// ancho (ajuste lateral o cualquier ventana que invada la franja de la
+/// barra). Solo mira el marco actual: no depende de la reserva, así que no
+/// oscila al soltarla o recuperarla.
+pub(crate) fn is_fullscreen_covering(menubar: HWND, monitor: &RECT, bar_px: i32) -> bool {
     // SAFETY: consultas de solo lectura; los búferes y punteros viven durante cada llamada.
     unsafe {
         let foreground = GetForegroundWindow();
@@ -38,10 +47,18 @@ pub(crate) fn is_fullscreen_covering(menubar: HWND, monitor: &RECT) -> bool {
         let Some(frame) = window_frame(foreground) else {
             return false;
         };
-        frame.left <= monitor.left
+        if frame.left <= monitor.left
             && frame.top <= monitor.top
             && frame.right >= monitor.right
             && frame.bottom >= monitor.bottom
+        {
+            return true;
+        }
+        // Ajuste lateral o ventana ancha que toca arriba: ocupa la pantalla
+        // aunque no cubra todo el monitor.
+        frame.top <= monitor.top + TOP_TOLERANCE
+            && frame.bottom > monitor.top + bar_px
+            && (frame.right - frame.left) >= (monitor.right - monitor.left) / 2
     }
 }
 

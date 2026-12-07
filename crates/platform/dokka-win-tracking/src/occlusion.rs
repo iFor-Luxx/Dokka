@@ -1,5 +1,6 @@
-//! Si la ventana al frente ocupa el monitor principal: maximizada o a
-//! pantalla completa. El escritorio, las ventanas normales y las de Dokka
+//! Si la ventana al frente ocupa el monitor principal: maximizada, a
+//! pantalla completa o tocando arriba con media pantalla de ancho (ajuste
+//! lateral). El escritorio, las ventanas normales y las de Dokka
 //! no cuentan. Si no se puede saber, `false` y el dock queda visible.
 
 use windows::Win32::Foundation::{HWND, RECT};
@@ -13,7 +14,12 @@ use windows::Win32::UI::WindowsAndMessaging::{
     GetClassNameW, GetForegroundWindow, GetWindowRect, GetWindowThreadProcessId, IsZoomed,
 };
 
-/// `true` si una app ajena ocupa todo el monitor principal.
+/// Margen sobre el borde superior: los bordes extendidos de DWM pueden
+/// sobresalir ~2 px del monitor aunque la ventana lo ocupe.
+const TOP_TOLERANCE: i32 = 2;
+
+/// `true` si una app ajena ocupa el monitor principal: lo cubre o toca
+/// arriba con media pantalla de ancho (ajuste lateral).
 pub fn foreground_occludes_primary() -> bool {
     let Some(window) = foreground_window() else {
         return false;
@@ -36,10 +42,18 @@ pub fn foreground_occludes_primary() -> bool {
     let Some(frame) = frame_of(window) else {
         return false;
     };
-    frame.left <= monitor.left
+    if frame.left <= monitor.left
         && frame.top <= monitor.top
         && frame.right >= monitor.right
         && frame.bottom >= monitor.bottom
+    {
+        return true;
+    }
+    // Ajuste lateral o ventana ancha que toca arriba: ocupa la pantalla
+    // aunque no cubra todo el monitor.
+    frame.top <= monitor.top + TOP_TOLERANCE
+        && frame.bottom > monitor.top + TOP_TOLERANCE
+        && (frame.right - frame.left) >= (monitor.right - monitor.left) / 2
 }
 
 /// Ventana al frente si no es de Dokka; `None` si no se puede saber.
