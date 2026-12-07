@@ -16,15 +16,15 @@ impl DockSession {
         let position = self.preferences.dock.position;
         // Con una app ocupando, el dock baja hasta el monitor completo para
         // que la línea quede al borde; si no, usa el área de trabajo.
-        let over_taskbar =
-            self.taskbar_hidden || (self.preferences.dock.auto_hide && self.dock.is_occluded());
+        // La oclusión aparta siempre; `auto_hide` solo esconde en reposo.
+        let over_taskbar = self.taskbar_hidden || self.dock.is_occluded();
         self.fit_to_work_area(surface, position, over_taskbar);
         let size = self.dock.surface_size(self.state.apps());
-        // Con una app ocupando y auto-ocultado, la ventana toca el borde
+        // Con una app ocupando la ventana toca el borde
         // (margen 0): el píxel 0 sigue dentro de la ventana durante toda
         // la subida y el cursor no se pierde en el hueco. Sin oclusión,
         // el margen habitual para despegar el dock del borde.
-        let margin = if self.preferences.dock.auto_hide && self.dock.is_occluded() {
+        let margin = if self.dock.is_occluded() {
             0.0
         } else {
             match position {

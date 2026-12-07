@@ -53,7 +53,7 @@ impl Dock {
             return return_band(size, position_or_bottom(self));
         }
         let bar = self.visible_area(apps);
-        if self.hide.is_occluded() && self.preferences.auto_hide {
+        if self.hide.is_occluded() {
             return self.extended_to_edge(bar);
         }
         bar

@@ -21,9 +21,10 @@ pub(crate) fn perform_click(
     with_shift: bool,
 ) -> Result<(), Box<dyn Error>> {
     let apps = session.state.apps();
+    let occluded = session.dock.is_occluded();
     let Some(action) = session
         .dock
-        .click(x, y, apps, foreground_window(), with_shift)
+        .click(x, y, apps, foreground_window(), occluded, with_shift)
     else {
         return Ok(());
     };

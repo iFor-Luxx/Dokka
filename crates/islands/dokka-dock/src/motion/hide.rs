@@ -1,5 +1,6 @@
-//! Ocultado con apps a pantalla completa: visible siempre salvo que la
-//! app al frente ocupe la pantalla; entonces baja y queda la línea.
+//! Ocultado con apps a pantalla completa y en reposo: con la app al
+//! frente ocupando la pantalla baja a la línea siempre; `auto_hide` solo
+//! esconde en reposo cuando nada ocupa.
 
 use dokka_theme::dock as measures;
 
@@ -30,7 +31,7 @@ impl Hide {
 
     pub(crate) fn set_enabled(&mut self, enabled: bool) {
         self.enabled = enabled;
-        if !enabled {
+        if !enabled && !self.occluded {
             self.progress = 0.0;
             self.away = None;
         }
@@ -77,24 +78,23 @@ impl Hide {
     }
 
     pub(crate) fn progress(&self) -> f32 {
-        if self.enabled { self.progress } else { 0.0 }
+        self.progress
     }
 
     pub(crate) fn is_hidden(&self) -> bool {
-        self.enabled && self.occluded && self.progress >= 0.999
+        self.progress >= 0.999
     }
 
-    /// `true` mientras vuelve con una app ocupando: el cursor ya está
+    /// `true` mientras vuelve con una app ocupando o en reposo oculto: el cursor ya está
     /// dentro pero aún no llegó del todo. La zona activa debe seguirlo
     /// con la banda del borde a la barra hasta posarse en ella.
     pub(crate) fn is_returning(&self) -> bool {
-        self.enabled && self.occluded && (self.cursor_inside || self.busy) && self.progress > 0.001
+        (self.occluded || self.enabled)
+            && (self.cursor_inside || self.busy)
+            && self.progress > 0.001
     }
 
     pub(crate) fn is_animating(&self) -> bool {
-        if !self.enabled {
-            return false;
-        }
         if self.away.is_some() {
             return true;
         }
@@ -103,24 +103,22 @@ impl Hide {
     }
 
     fn target(&self) -> f32 {
-        if !self.enabled || !self.occluded {
+        if self.cursor_inside || self.busy {
             return 0.0;
         }
-        if self.cursor_inside || self.busy {
-            0.0
-        } else {
+        // Ante oclusión baja siempre; `auto_hide` solo esconde en reposo.
+        if self.occluded || self.enabled {
             1.0
+        } else {
+            0.0
         }
     }
 
     /// Avanza la espera y el deslizamiento; indica si queda movimiento.
     pub(crate) fn advance(&mut self, seconds: f32) -> bool {
-        if !self.enabled {
-            return false;
-        }
         let target = self.target();
         if target > 0.5 && self.progress < 0.5 {
-            // Fuera del dock con una app ocupando: espera corta.
+            // Fuera del dock con ocultado pendiente: espera corta.
             let waited = match self.away {
                 Some(waited) => waited + seconds,
                 None => 0.0,
