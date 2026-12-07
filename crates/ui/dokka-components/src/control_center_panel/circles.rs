@@ -3,16 +3,17 @@
 //! nunca un botón entero. Lo oculto no se dibuja.
 
 use dokka_model::ControlItem;
-use dokka_scene::Color;
+
 use dokka_theme::{Theme, control_center as measures};
 
 use super::icons::ControlCenterIcons;
 use super::layout::ControlLayout;
-use super::paint::{Pieces, picture, tile, tile_tinted_with_border};
+use super::paint::{Pieces, lighten, picture, tile, tile_tinted_with_border};
 
-/// Suma los círculos visibles con su icono centrado a 22.
+/// Suma los círculos visibles con su icono centrado.
 /// Sin editar y con movimiento, cada círculo es una gota "Liquid Glass":
-/// crece, se ilumina y se marca en `liquid`. En modo editar y en la
+/// se pinta en `flex(reposo)` con su contenido dentro, se aclara desde su
+/// tinte de reposo y se marca en `liquid`. En modo editar y en la
 /// galería (vistas previas) siempre es cristal normal.
 pub(crate) fn add_circles(
     pieces: &mut Pieces,
@@ -33,7 +34,7 @@ pub(crate) fn add_circles(
         (ControlItem::TaskManager, &icons.task_manager),
     ];
     for (item, drawing) in circles {
-        let Some(slot) = layout.rect(item) else {
+        let Some(rest) = layout.rect(item) else {
             continue;
         };
         if !editing
@@ -43,34 +44,25 @@ pub(crate) fn add_circles(
                 .find(|(found, _)| *found == item)
                 .map(|(_, motion)| motion)
         {
-            let drawn = motion.bounds(slot);
-            let radius = motion.corner_radius(slot, slot.width / 2.0);
-            let tint = liquid_tint(theme, motion.glow());
+            let drawn = motion.flex(rest);
+            let glow = motion.glow();
             let index = pieces.push_tile(tile_tinted_with_border(
                 drawn,
-                radius,
-                tint,
+                rest.height / 2.0,
+                lighten(theme.tray.liquid_rest, glow),
                 theme.tray.liquid_border,
             ));
-            let side = measures::CIRCLE_ICON_SIDE * motion.scale();
+            let ratio = if rest.width > f32::EPSILON {
+                drawn.width / rest.width
+            } else {
+                1.0
+            };
+            let side = measures::CIRCLE_ICON_SIDE * ratio;
             pieces.push_icon(picture(theme, drawing, drawn, side));
             pieces.push_liquid(index);
             continue;
         }
-        pieces.push_tile(tile(theme, slot, slot.width / 2.0));
-        pieces.push_icon(picture(theme, drawing, slot, measures::CIRCLE_ICON_SIDE));
-    }
-}
-
-/// Tinte actual de la gota: alfa 40 + 120 * luz, entre ambos tokens.
-fn liquid_tint(theme: &Theme, glow: f32) -> Color {
-    let rest = theme.tray.liquid_rest.alpha as f32;
-    let lit = theme.tray.liquid_lit.alpha as f32;
-    let alpha = (rest + (lit - rest) * glow.clamp(0.0, 1.0))
-        .round()
-        .clamp(0.0, 255.0) as u8;
-    Color {
-        alpha,
-        ..theme.tray.liquid_rest
+        pieces.push_tile(tile(theme, rest, rest.width / 2.0));
+        pieces.push_icon(picture(theme, drawing, rest, measures::CIRCLE_ICON_SIDE));
     }
 }

@@ -73,9 +73,9 @@ pub(crate) fn preview_panels(
     let mut pieces = Pieces::new();
     match item {
         ControlItem::Network | ControlItem::Settings => {
-            add_capsules(&mut pieces, theme, &layout, props, icons);
+            add_capsules(&mut pieces, theme, &layout, props, icons, true);
         }
-        ControlItem::Music => add_music(&mut pieces, theme, &layout, props, icons),
+        ControlItem::Music => add_music(&mut pieces, theme, &layout, props, icons, true),
         ControlItem::Brightness => add_brightness(&mut pieces, theme, &layout, props, icons),
         ControlItem::Sound => add_slider(&mut pieces, theme, &layout, props, icons),
         // La galería nunca usa gotas: siempre cristal normal.

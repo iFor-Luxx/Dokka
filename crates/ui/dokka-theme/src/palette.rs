@@ -28,8 +28,6 @@ pub(crate) const TOOLTIP_BORDER: Color = Color::rgba(255, 255, 255, 160);
 
 /// Tinte de gota "Liquid Glass" en reposo: blanco casi invisible.
 pub(crate) const LIQUID_TINT_REST: Color = white(40);
-/// Tinte de gota con luz al máximo: blanco suave.
-pub(crate) const LIQUID_TINT_LIT: Color = white(160);
 /// Borde luminoso de la gota.
 pub(crate) const LIQUID_BORDER: Color = white(220);
 

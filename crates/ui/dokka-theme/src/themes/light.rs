@@ -79,7 +79,6 @@ pub fn light() -> Theme {
             shadow: palette::SHADOW,
             tile_translucent: palette::TRAY_TILE_TRANSLUCENT,
             liquid_rest: palette::LIQUID_TINT_REST,
-            liquid_lit: palette::LIQUID_TINT_LIT,
             liquid_border: palette::LIQUID_BORDER,
             text: palette::INK,
             secondary: palette::TRAY_SECONDARY,
