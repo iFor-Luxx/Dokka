@@ -157,6 +157,7 @@ fn overlay_inner(
         highlight: Some(highlight_panel(theme, bounds, rows, highlighted)),
         tiles: Vec::new(),
         liquid: Vec::new(),
+        fused: Vec::new(),
         panel_shadow: None,
         tile_shadow: None,
         lift_shadow: None,

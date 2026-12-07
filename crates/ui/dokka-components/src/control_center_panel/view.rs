@@ -106,6 +106,7 @@ pub fn control_center_panel(
         },
         tiles: pieces.tiles,
         liquid: pieces.liquid,
+        fused: Vec::new(),
         panel_shadow: None,
         tile_shadow: Some(Shadow {
             color: theme.tray.shadow,

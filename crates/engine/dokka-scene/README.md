@@ -21,6 +21,8 @@
 - `Overlay` lleva `icons` sobre el resaltado, junto a los textos (el chevrón del menú).
 - `Overlay` lleva `flat_panels`: rectángulos planos (sin cristal) para barras y tarjetas.
 - `Overlay` lleva `tiles`: piezas de cristal separadas, como en el Centro de control de Tahoe.
+- `Overlay` lleva `fused`: grupos de piezas que se pintan como un solo cristal
+  fundido, con sus contornos ya calculados; sus miembros no se pintan sueltos.
 - `Overlay` lleva `opacity` y escala con origen (`scale` y `origin`): los paneles
   animados crecen desde el icono; el menú siempre vale 1.
 - `Scene` añade `panel_shadow`: sombra suave opcional bajo el fondo, con su

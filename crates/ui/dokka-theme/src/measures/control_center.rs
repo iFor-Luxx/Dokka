@@ -140,3 +140,9 @@ pub const DROP_STIFFNESS: f32 = core::f32::consts::TAU / DROP_SECONDS;
 /// Margen a cada lado que se recorta de la vecina: el cambio se dispara
 /// cuando el centro de la pieza agarrada cae en su mitad central.
 pub const SWAP_INNER_FRACTION: f32 = 0.25;
+/// Hueco máximo para fundir dos piezas en un solo cristal: menor que `GAP`,
+/// así en reposo ninguna pieza cambia.
+pub const FUSE_REACH: f32 = 11.5;
+/// Mezcla máxima al fundir piezas: cuánto se hinchan una hacia la otra.
+/// Crece con lo que se aparta la pieza agarrada.
+pub const FUSE_BLEND: f32 = 16.0;

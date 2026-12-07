@@ -15,6 +15,11 @@ const HOVER_GLOW: f32 = 0.45;
 const HELD_GLOW: f32 = 1.0;
 /// Cuánto se alarga hacia donde se tira, por cada unidad apartada.
 const STRETCH: f32 = 0.55;
+/// Para `flex`: lado para el que está pensado el crecimiento (las piezas más
+/// anchas crecen en proporción menos) y cuánto más se dejan llevar, para que
+/// alcancen a sus vecinas.
+const FLEX_SIDE: f32 = 34.0;
+const FLEX_PULL: f32 = 1.6;
 /// Paso máximo del cálculo, para que el resorte no se descontrole.
 const STEP_SECONDS: f32 = 1.0 / 240.0;
 /// El avance de tiempo se recorta a este intervalo.
@@ -179,6 +184,26 @@ impl LiquidMotion {
             width,
             height,
         }
+    }
+
+    /// Como `bounds`, para piezas juntas en una rejilla: crecen menos cuanto
+    /// más anchas y se dejan arrastrar más, hasta tocar a la de al lado.
+    pub fn flex(&self, rest: Rect) -> Rect {
+        let full = self.bounds(rest);
+        let amount = (FLEX_SIDE / rest.width).clamp(0.2, 0.6);
+        let width = rest.width + (full.width - rest.width) * amount;
+        let height = rest.height + (full.height - rest.height) * amount;
+        Rect {
+            x: rest.x + (rest.width - width) / 2.0 + self.x.value * FLEX_PULL,
+            y: rest.y + (rest.height - height) / 2.0 + self.y.value * FLEX_PULL,
+            width,
+            height,
+        }
+    }
+
+    /// Cuánto se ha apartado de su sitio.
+    pub fn pulled(&self) -> f32 {
+        self.x.value.hypot(self.y.value)
     }
 
     /// Radio dibujado ahora: el de reposo escalado, sin pasar la mitad del
