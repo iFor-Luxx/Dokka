@@ -4,6 +4,7 @@
 //! `col` va de 0 a 4 menos el ancho de la pieza. Los huecos horizontales
 //! se permiten: una fila sin piezas visibles se colapsa al dibujar.
 
+use super::control_cells_flow::{first_free_cell, insertion_order, overlaps};
 use super::control_item::{ControlItem, HiddenControls};
 
 /// Esquina superior izquierda de una pieza en la rejilla de 4 columnas.
@@ -25,15 +26,7 @@ impl Default for ControlCells {
         let mut placed: Vec<(ControlCell, (u8, u8))> = Vec::with_capacity(13);
         for item in ControlItem::FACTORY_ORDER {
             let span = item.span();
-            let max_col = 4u8.saturating_sub(span.0);
-            let at = (0..=64u8)
-                .flat_map(|row| (0..=max_col).map(move |col| ControlCell { col, row }))
-                .find(|candidate| {
-                    !placed
-                        .iter()
-                        .any(|other| overlaps((*candidate, span), *other))
-                })
-                .unwrap_or_default();
+            let at = first_free_cell(span, &placed);
             cells.0[item as usize] = at;
             placed.push((at, span));
         }
@@ -187,14 +180,27 @@ impl ControlCells {
         }
     }
 
-    /// Mueve esta pieza a `(col, row)` y aparta las solapadas hacia abajo
-    /// (una fila cada vez); la arrastrada nunca se mueve al resolver.
+    /// Suelta la pieza en `(col, row)` como inserción estable: se ordenan
+    /// las visibles sin ella por (fila, columna, índice de fábrica), se
+    /// inserta donde señala el destino y cada una fluye a la primera
+    /// casilla libre; las ocultas no se tocan.
     pub fn place(&mut self, item: ControlItem, col: u8, row: u8, hidden: HiddenControls) {
         let (span_w, _) = item.span();
-        let max_col = 4u8.saturating_sub(span_w);
-        let clipped = col.min(max_col);
-        self.0[item as usize] = ControlCell { col: clipped, row };
-        *self = self.resolved(hidden, Some(item));
+        let dest = ControlCell {
+            col: col.min(4u8.saturating_sub(span_w)),
+            row,
+        };
+        let base = self.resolved(hidden, None);
+        let order = insertion_order(&base, item, dest, hidden);
+        let mut out = base;
+        let mut placed: Vec<(ControlCell, (u8, u8))> = Vec::with_capacity(order.len());
+        for next in order {
+            let span = next.span();
+            let at = first_free_cell(span, &placed);
+            out.0[next as usize] = at;
+            placed.push((at, span));
+        }
+        *self = out;
     }
 
     /// Coloca esta pieza en la primera casilla libre donde quepa (por
@@ -227,16 +233,6 @@ impl ControlCells {
             }
         }
     }
-}
-
-/// `true` si dos rectángulos de casillas se solapan.
-fn overlaps(first: (ControlCell, (u8, u8)), second: (ControlCell, (u8, u8))) -> bool {
-    let (a_cell, (a_w, a_h)) = first;
-    let (b_cell, (b_w, b_h)) = second;
-    a_cell.col < b_cell.col.saturating_add(b_w)
-        && b_cell.col < a_cell.col.saturating_add(a_w)
-        && a_cell.row < b_cell.row.saturating_add(b_h)
-        && b_cell.row < a_cell.row.saturating_add(a_h)
 }
 
 /// Marca las casillas de esta pieza en la rejilla de ocupación.

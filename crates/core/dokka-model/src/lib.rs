@@ -5,6 +5,7 @@ mod app_info;
 mod app_window;
 mod battery_style;
 mod control_cells;
+mod control_cells_flow;
 mod control_item;
 mod device_battery;
 mod dock_app;
