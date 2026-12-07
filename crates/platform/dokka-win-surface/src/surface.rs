@@ -88,6 +88,9 @@ pub struct Surface {
     /// Último alto de la ventana de la barra en píxeles: si no cambia, no se
     /// vuelve a pedir a Windows (redimensionar cada fotograma pesa).
     pub(crate) menubar_window_px: i32,
+    /// Última altura reservada de la barra en píxeles: para recuperarla al
+    /// salir de pantalla completa sin adivinarla.
+    pub(crate) menubar_bar_px: i32,
     /// Zonas activas de la barra en píxeles, para no repetir llamadas iguales.
     pub(crate) menubar_active: Vec<[i32; 4]>,
     /// Foco anterior al abrir el menú de la barra.
@@ -137,6 +140,7 @@ impl Surface {
             // Se actualiza en `menubar_show` con el DPI real de la barra.
             menubar_scale: scale,
             menubar_window_px: 0,
+            menubar_bar_px: 0,
             menubar_active: Vec::new(),
             menubar_previous: None,
             menubar_fullscreen: false,
