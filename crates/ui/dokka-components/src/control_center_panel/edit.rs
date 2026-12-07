@@ -84,6 +84,9 @@ pub(crate) fn bubble_hit(bounds: Rect, grid_height: f32, x: f32, y: f32) -> bool
 }
 
 /// Suma la burbuja (sin editar) o los botones "−" (al editar).
+/// Con `hide_under` no añade el botón cuyo cuadrado se solape con ese
+/// rectángulo (la pieza levantada tapa los "−" ajenos); con `None` añade
+/// todos como hoy.
 pub(crate) fn add_edit_chrome(
     pieces: &mut Pieces,
     theme: &Theme,
@@ -91,9 +94,15 @@ pub(crate) fn add_edit_chrome(
     bounds: Rect,
     grid_height: f32,
     editing: bool,
+    hide_under: Option<Rect>,
 ) {
     if editing {
         for (_, badge) in remove_badges(layout) {
+            if let Some(cover) = hide_under
+                && overlaps(badge, cover)
+            {
+                continue;
+            }
             pieces.tiles.push(tile(theme, badge, badge.width / 2.0));
             pieces.flats.push(flat(
                 remove_line(badge),
@@ -128,4 +137,12 @@ fn remove_line(badge: Rect) -> Rect {
 
 fn contains(area: Rect, x: f32, y: f32) -> bool {
     x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height
+}
+
+/// `true` si los rectángulos se solapan con área común.
+fn overlaps(first: Rect, second: Rect) -> bool {
+    first.x < second.x + second.width
+        && second.x < first.x + first.width
+        && first.y < second.y + second.height
+        && second.y < first.y + first.height
 }
