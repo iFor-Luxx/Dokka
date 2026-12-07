@@ -22,7 +22,10 @@ use crate::windows_color::windows_color;
 const LIQUID_BLUR_RADIUS: f32 = 7.0;
 
 /// Pincel del cristal según su fondo: escritorio o dentro de la ventana.
-fn liquid_glass_brush(compositor: &Compositor, source: GlassSource) -> Result<CompositionBrush> {
+pub(crate) fn liquid_glass_brush(
+    compositor: &Compositor,
+    source: GlassSource,
+) -> Result<CompositionBrush> {
     match source {
         GlassSource::Desktop => Ok(compositor.CreateHostBackdropBrush()?.cast()?),
         GlassSource::Window => {

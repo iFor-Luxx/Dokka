@@ -99,6 +99,7 @@ impl OverlayLayers {
                 );
             }
         }
+        self.sync_fluid(compositor, overlay);
         if let (Some(layer), Some(pill)) = (&self.pill, &overlay.pill) {
             layer.update(pill)?;
         }
