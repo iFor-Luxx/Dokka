@@ -37,6 +37,7 @@ pub fn battery_panel(
         panel: glass_panel(theme, bounds),
         tiles: Vec::new(),
         liquid: Vec::new(),
+        fused: Vec::new(),
         panel_shadow: None,
         tile_shadow: None,
         lift_shadow: None,

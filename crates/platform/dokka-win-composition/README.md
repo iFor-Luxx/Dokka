@@ -12,7 +12,10 @@ panel, piezas, píldora, punta, resaltado, líneas, puntos, textos e iconos; las
 (`tiles`: Centro de control y buscador) usan `PanelLayer::add_tile`, con filo de luz
 en diagonal en el trazo (`tile_brushes::edge_brush`) y brillo suave en la parte alta
 (`tile_brushes::sheen_brush`), ambos en `MappingMode::Relative` para seguir al tamaño
-sin reconstruir; el texto se repinta si cambia su contenido,
+sin reconstruir; las fusiones (`Overlay.fused`) se pintan una vez como un solo
+cristal (`fluid_layer.rs`: cristal, tinte, brillo, filo y sombra comparten el
+contorno D2D y por fotograma solo cambian la geometría, el tinte y el tamaño;
+sus piezas se ocultan sueltas pero su contenido sigue visible); el texto se repinta si cambia su contenido,
 estilo, color o alineación (izquierda o centro). Cada pieza lleva lo suyo en su
 mismo contenedor (`overlay_dismiss.rs`: lo que cae dentro de una pieza se mueve con
 ella alrededor de su centro); el overlay se escala sobre el icono sin reconstruir

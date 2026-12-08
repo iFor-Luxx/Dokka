@@ -14,8 +14,8 @@ use windows::core::{Interface, Ref, Result, implement};
 
 /// Fuente de geometría 2D que envuelve la D2D combinada para `CompositionPath`.
 #[implement(IGeometrySource2D, IGeometrySource2DInterop)]
-struct GeometrySource {
-    geometry: ID2D1Geometry,
+pub(crate) struct GeometrySource {
+    pub(crate) geometry: ID2D1Geometry,
 }
 
 impl IGeometrySource2D_Impl for GeometrySource_Impl {}

@@ -93,6 +93,7 @@ pub fn language_panel(
         panel: glass(theme, bounds),
         tiles: Vec::new(),
         liquid: Vec::new(),
+        fused: Vec::new(),
         panel_shadow: None,
         tile_shadow: None,
         lift_shadow: None,

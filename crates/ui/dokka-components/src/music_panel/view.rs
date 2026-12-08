@@ -40,6 +40,7 @@ pub fn music_panel_panel(
         },
         tiles: Vec::new(),
         liquid: Vec::new(),
+        fused: Vec::new(),
         panel_shadow: None,
         tile_shadow: None,
         lift_shadow: None,

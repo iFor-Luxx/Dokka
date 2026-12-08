@@ -152,6 +152,47 @@ pub fn control_center_piece_at(
     piece_at(&layout, x, y)
 }
 
+/// Las 11 piezas con gota (todo menos deslizadores), en orden de fábrica.
+const LIQUID_ITEMS: [ControlItem; 11] = [
+    ControlItem::Network,
+    ControlItem::Music,
+    ControlItem::Desktop,
+    ControlItem::Lock,
+    ControlItem::Settings,
+    ControlItem::TaskView,
+    ControlItem::Project,
+    ControlItem::Calculator,
+    ControlItem::ScreenClip,
+    ControlItem::Clock,
+    ControlItem::TaskManager,
+];
+
+/// Pieza con gota bajo el punto, por su rectángulo de reposo (no por el
+/// botón interior): la música reacciona también en su fondo. `None` sin
+/// centro o sobre deslizadores, burbuja o vacío.
+pub fn control_center_liquid_at(
+    bounds: Rect,
+    props: &ControlCenterProps,
+    x: f32,
+    y: f32,
+) -> Option<ControlItem> {
+    let layout = arrange(
+        bounds,
+        props.cells,
+        props.hidden,
+        props.brightness.is_some(),
+        false,
+    );
+    for item in LIQUID_ITEMS {
+        if let Some(slot) = layout.rect(item)
+            && contains(slot, x, y)
+        {
+            return Some(item);
+        }
+    }
+    None
+}
+
 /// Rectángulo en reposo de este círculo, si se ve. La isla lo usa para
 /// decidir el clic de la gota sobre su forma dibujada.
 pub fn control_center_circle_slot(

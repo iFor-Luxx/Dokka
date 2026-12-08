@@ -11,6 +11,7 @@ mod brightness;
 mod capsules;
 mod circles;
 mod edit;
+mod fluid;
 mod ghost;
 mod hit;
 mod icons;
@@ -26,7 +27,7 @@ mod view;
 
 pub use hit::{
     control_center_brightness_value, control_center_circle_slot, control_center_hit,
-    control_center_piece_at, control_center_slider_value,
+    control_center_liquid_at, control_center_piece_at, control_center_slider_value,
 };
 pub use icons::ControlCenterIcons;
 pub(crate) use preview::{preview_panels, preview_size};

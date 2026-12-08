@@ -52,6 +52,7 @@ pub fn search_panel_panel(
             },
         ],
         liquid: Vec::new(),
+        fused: Vec::new(),
         panel_shadow: None,
         tile_shadow: Some(dokka_scene::Shadow {
             color: theme.tray.shadow,
