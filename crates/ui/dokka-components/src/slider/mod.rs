@@ -11,14 +11,19 @@
 //! así no se reconstruyen capas. El área deja medio tirador de aire a cada
 //! lado para que el tirador no se salga en los extremos. Sin saber qué ajusta.
 
+//!
+//! Con [`Swell`] es Liquid Glass: mientras se mantiene, el tirador se abre en
+//! una lente transparente (`slider_liquid`).
+
 mod icons;
 mod props;
 mod view;
 
+pub use dokka_liquid::Swell;
 pub use icons::SliderIcons;
 pub use props::{SliderColors, SliderProps};
 pub use view::{
-    slider_fill_panel, slider_hit, slider_knob_bounds, slider_knob_panel, slider_panels,
-    slider_tick_bounds, slider_tick_panel, slider_track_bounds, slider_track_panel,
+    slider_fill_panel, slider_hit, slider_knob_bounds, slider_knob_panel, slider_liquid,
+    slider_panels, slider_tick_bounds, slider_tick_panel, slider_track_bounds, slider_track_panel,
     slider_value_at,
 };

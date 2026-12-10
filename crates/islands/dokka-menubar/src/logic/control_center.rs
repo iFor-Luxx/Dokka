@@ -88,6 +88,7 @@ impl Menubar {
             cells: self.shown.control_cells,
             motion: self.control_motion.rects(),
             lifted: self.control_motion.lifted_amount(),
+            clipped: None,
             ghost: self.control_motion.ghost(),
             liquid: self.control_liquid_motions(),
         }

@@ -12,7 +12,8 @@ use dokka_scene::{Drawing, Icon, IconImage, Rect, Text, TextAlign};
 use dokka_theme::{Theme, tray_glass as glass, volume as measures};
 
 use super::layout::{
-    level01, output_row, output_title_row, slider_left_icon, slider_right_icon, visible_count,
+    level01, output_row, output_title_row, short, slider_left_icon, slider_right_icon,
+    visible_count,
 };
 use super::{VolumePanelIcons, VolumePanelProps};
 
@@ -245,15 +246,4 @@ fn settings_icon(theme: &Theme, icons: &VolumePanelIcons, settings: Rect) -> Ico
         placeholder: theme.tray.text,
         placeholder_radius: 0.0,
     }
-}
-
-fn short(name: &str) -> String {
-    if name.chars().count() <= measures::MAX_NAME_CHARACTERS {
-        return name.to_owned();
-    }
-    let kept: String = name
-        .chars()
-        .take(measures::MAX_NAME_CHARACTERS - 1)
-        .collect();
-    format!("{}…", kept.trim_end())
 }

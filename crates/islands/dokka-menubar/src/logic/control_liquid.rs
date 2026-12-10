@@ -200,6 +200,7 @@ impl Menubar {
             cells: self.shown.control_cells,
             motion: dokka_components::control_center_panel::ControlMotionRects::default(),
             lifted: None,
+            clipped: None,
             ghost: None,
             liquid: Vec::new(),
         }

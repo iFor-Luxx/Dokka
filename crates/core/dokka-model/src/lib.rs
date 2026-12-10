@@ -3,6 +3,7 @@
 mod app_id;
 mod app_info;
 mod app_window;
+mod audio_app;
 mod battery_style;
 mod control_cells;
 mod control_cells_flow;
@@ -21,6 +22,7 @@ mod window_id;
 pub use app_id::AppId;
 pub use app_info::AppInfo;
 pub use app_window::AppWindow;
+pub use audio_app::AudioApp;
 pub use battery_style::{BatteryBarStyle, BatteryPanelStyle};
 pub use control_cells::{ControlCell, ControlCells};
 pub use control_item::{ControlItem, HiddenControls};

@@ -1,6 +1,7 @@
 //! Descripción de lo que se dibuja, independiente de la plataforma.
 
 mod bitmap;
+mod clipped_pieces;
 mod color;
 mod control_dismiss;
 mod cursor;
@@ -26,6 +27,7 @@ mod text;
 mod thumbnail;
 
 pub use bitmap::Bitmap;
+pub use clipped_pieces::ClippedPieces;
 pub use color::Color;
 pub use control_dismiss::ControlDismiss;
 pub use cursor::TextCursor;

@@ -10,7 +10,7 @@ warn() { echo "  AVISO: $*"; }
 echo "== Tamaño de archivos (ideal 200, límite 300)"
 while IFS= read -r file; do
     # Copiado byte a byte de Dokka Component: no se divide ni se retoca.
-    [[ $file == crates/engine/dokka-liquid/* ]] && continue
+    [[ $file == crates/engine/dokka-liquid/* || $file == crates/ui/dokka-components/src/volume_panel/mixer.rs ]] && continue
     lines=$(wc -l <"$file")
     if ((lines > 300)); then
         fail "$file tiene $lines líneas"

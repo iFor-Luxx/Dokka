@@ -3,6 +3,7 @@
 mod app_actions;
 mod app_catalog;
 mod app_launcher;
+mod audio_apps;
 mod battery_status;
 mod contract_error;
 mod datetime_controls;
@@ -23,6 +24,7 @@ mod window_source;
 pub use app_actions::AppActions;
 pub use app_catalog::AppCatalog;
 pub use app_launcher::AppLauncher;
+pub use audio_apps::AudioApps;
 pub use battery_status::BatteryStatus;
 pub use contract_error::ContractError;
 pub use datetime_controls::{DateTimeControls, ManualDateTime, TimezoneOption};

@@ -71,6 +71,7 @@ impl Default for ControlMotion {
             grab: None,
             lift: Spring::new(0.0, measures::LIFT_STIFFNESS),
             lifted: None,
+            clipped: None,
             cursor_velocity: (0.0, 0.0),
             last_cursor: None,
             serial: 0,

@@ -161,6 +161,7 @@ pub fn settings_scene(theme: &Theme, settings: &mut Settings) -> Scene {
         // los agarres y los textos son siempre los mismos.
         flat_panels: flats,
         lifted,
+        clipped: None,
         highlight: None,
         dividers,
         cursors,

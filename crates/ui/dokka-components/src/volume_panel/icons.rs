@@ -3,7 +3,7 @@ use std::sync::Arc;
 use dokka_icons::{
     volume_high_icon, volume_low_icon, volume_muted_icon, volume_off_icon, volume_settings_icon,
 };
-use dokka_scene::Drawing;
+use dokka_scene::{Color, Drawing, Shape};
 use dokka_theme::Theme;
 
 /// Altavoz del panel y de la barra ya construidos con los colores del tema,
@@ -26,6 +26,7 @@ pub struct VolumePanelIcons {
     slider_high_dim: Arc<Drawing>,
     check: Arc<Drawing>,
     chevron: Arc<Drawing>,
+    chevron_down: Arc<Drawing>,
 }
 
 impl VolumePanelIcons {
@@ -48,6 +49,7 @@ impl VolumePanelIcons {
             slider_high_dim: Arc::new(volume_high_icon(dim)),
             check: Arc::new(dokka_icons::language_check_icon(panel)),
             chevron: Arc::new(volume_settings_icon(panel)),
+            chevron_down: Arc::new(chevron_down(dim)),
         }
     }
 
@@ -98,6 +100,30 @@ impl VolumePanelIcons {
     /// Chevrón blanco de la fila de ajustes.
     pub fn chevron(&self) -> &Arc<Drawing> {
         &self.chevron
+    }
+
+    /// Flecha de lo que se despliega: hacia abajo cuando está abierto.
+    pub(crate) fn arrow(&self, open: bool) -> &Arc<Drawing> {
+        if open {
+            &self.chevron_down
+        } else {
+            &self.chevron
+        }
+    }
+}
+
+fn chevron_down(color: Color) -> Drawing {
+    let line = |from, to| Shape::Line {
+        from,
+        to,
+        width: 9.0,
+        color,
+    };
+    Drawing {
+        shapes: vec![
+            line((26.0, 38.0), (50.0, 62.0)),
+            line((50.0, 62.0), (74.0, 38.0)),
+        ],
     }
 }
 

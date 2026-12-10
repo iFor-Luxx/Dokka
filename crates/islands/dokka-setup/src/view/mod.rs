@@ -63,6 +63,7 @@ pub(super) fn base_scene(theme: &Theme) -> Scene {
         panels: Vec::new(),
         flat_panels: Vec::new(),
         lifted: Vec::new(),
+        clipped: None,
         highlight: None,
         dividers: Vec::new(),
         cursors: Vec::new(),
