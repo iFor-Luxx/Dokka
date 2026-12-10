@@ -24,6 +24,7 @@ use dokka_icons::{
     control_center_screen_clip_icon, control_center_sun_icon, control_center_task_view_icon,
     control_center_volume_icon, control_center_wifi_icon, menubar_icon, update_tray_icon,
 };
+use dokka_liquid::Glide;
 use dokka_model::{
     AudioApp, AudioOutput, DeviceBattery, EnergyState, MenubarPreferences, NetworkKind,
     NetworkState, NowPlayingInfo, UpdateNotice, VolumeState,
@@ -74,8 +75,8 @@ pub struct Menubar {
     /// Apps que suenan para "Opciones avanzadas", con sus iconos.
     pub(crate) audio_apps: Vec<AudioApp>,
     pub(crate) volume_app_icons: Vec<Option<Arc<Bitmap>>>,
-    /// Cuánto está desplegado el mezclador, de 0 a 1.
-    pub(crate) volume_mixer_open: f32,
+    /// Cuánto está desplegado el mezclador, de 0 a 100 con muelle.
+    pub(crate) volume_mixer_open: Glide,
     /// Destino del despliegue: `true` abierto.
     pub(crate) volume_mixer_target: bool,
     /// App con la barra pulsada, para abrir su tirador en lente.
@@ -205,7 +206,7 @@ impl Menubar {
             volume_mute: VolumeLens::at(false),
             audio_apps: Vec::new(),
             volume_app_icons: Vec::new(),
-            volume_mixer_open: 0.0,
+            volume_mixer_open: Glide::at(0.0),
             volume_mixer_target: false,
             volume_held: None,
             volume_menu: None,

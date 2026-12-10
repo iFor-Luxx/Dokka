@@ -80,6 +80,11 @@ pub struct MenuColors {
     pub highlighted_text: Color,
     pub highlight: Color,
     pub separator: Color,
+    /// Cristal y borde del menú compacto, como en la librería.
+    pub dropdown_background: Color,
+    pub dropdown_border: Color,
+    /// Sombra de la gota del menú compacto, como en la librería.
+    pub dropdown_shadow: Color,
 }
 
 /// Colores del Launchpad a pantalla completa.

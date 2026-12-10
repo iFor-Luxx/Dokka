@@ -45,9 +45,17 @@ impl SceneLayers {
             (None, None) => true,
             _ => false,
         };
+        // La gota se mueve por fotogramas: el contorno lo aplica `update`
+        // sin reconstruir; solo su forma (botón y menú) reconstruye.
+        let same_drop = match (&self.menu_drop, &scene.menu_drop) {
+            (Some(layers), Some(drop)) => layers.matches(drop),
+            (None, None) => true,
+            _ => false,
+        };
         same_overlay
             && same_submenu
             && same_clipped
+            && same_drop
             && self.panel_style == panel_style_of(&scene.panel)
             && self.panel_shadow_spec == scene.panel_shadow
             && veil_matches(&self.veil, &scene.header_veil)
@@ -109,6 +117,9 @@ impl SceneLayers {
         }
         if let (Some(layers), Some(submenu)) = (&mut self.submenu, &scene.submenu) {
             layers.update(compositor, painter, submenu)?;
+        }
+        if let (Some(layers), Some(drop)) = (&mut self.menu_drop, &scene.menu_drop) {
+            layers.update(compositor, painter, drop)?;
         }
         if let (Some(layers), Some(clipped)) = (&mut self.clipped, &scene.clipped) {
             // Si falla, solo ella se pierde: el resto sigue actualizado.

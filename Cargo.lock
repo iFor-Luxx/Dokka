@@ -113,10 +113,12 @@ dependencies = [
  "dokka-animation",
  "dokka-components",
  "dokka-icons",
+ "dokka-liquid",
  "dokka-liquid-glass",
  "dokka-model",
  "dokka-scene",
  "dokka-theme",
+ "lucide-icons",
 ]
 
 [[package]]

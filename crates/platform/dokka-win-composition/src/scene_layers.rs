@@ -7,6 +7,7 @@ use crate::clipped_layers::ClippedLayers;
 use crate::cursor_layer::CursorLayer;
 use crate::divider_layer::DividerLayer;
 use crate::dot_layer::DotLayer;
+use crate::dropdown_drop::DropLayers;
 use crate::header_veil_layer::HeaderVeilLayer;
 use crate::icon_layer::IconLayer;
 use crate::label_layer::LabelLayer;
@@ -53,6 +54,9 @@ pub(crate) struct SceneLayers {
     pub(crate) labels: Vec<LabelLayer>,
     pub(crate) overlay: Option<OverlayLayers>,
     pub(crate) submenu: Option<OverlayLayers>,
+    /// Gota del menú compacto a medio abrir, sobre el `overlay` y la lista
+    /// recortada. Falla sola.
+    pub(crate) menu_drop: Option<DropLayers>,
     /// Lista recortada sobre el `overlay` (apps del volumen). Falla sola.
     pub(crate) clipped: Option<ClippedLayers>,
     /// Gotas levantadas sobre el contenido y bajo la franja. Falla sola.
@@ -161,19 +165,25 @@ impl SceneLayers {
             .as_ref()
             .map(|overlay| OverlayLayers::add(compositor, painter, &content, overlay))
             .transpose()?;
+        // La lista recortada va sobre el `overlay` y DEBAJO del submenú y de
+        // la gota: se inserta antes que ellos para que no tapen el menú.
+        // Si falla, solo ella se pierde.
+        let clipped = scene
+            .clipped
+            .as_ref()
+            .and_then(|clipped| ClippedLayers::add(compositor, painter, &content, clipped).ok());
         // El submenú reutiliza las mismas capas y va encima del menú.
         let submenu = scene
             .submenu
             .as_ref()
             .map(|submenu| OverlayLayers::add(compositor, painter, &content, submenu))
             .transpose()?;
-        // La lista recortada va encima del `overlay` y debajo de las gotas:
-        // se inserta tras el submenú para que el menú quede encima de ella.
+        // La gota del compacto va sobre el `overlay` y la lista recortada.
         // Si falla, solo ella se pierde.
-        let clipped = scene
-            .clipped
+        let menu_drop = scene
+            .menu_drop
             .as_ref()
-            .and_then(|clipped| ClippedLayers::add(compositor, painter, &content, clipped).ok());
+            .and_then(|drop| DropLayers::add(compositor, painter, &content, drop).ok());
         // Van al final para quedar por encima de los iconos.
         let labels = scene
             .labels
@@ -222,6 +232,7 @@ impl SceneLayers {
             labels,
             overlay,
             submenu,
+            menu_drop,
             clipped,
             lenses,
             veil,

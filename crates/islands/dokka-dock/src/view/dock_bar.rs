@@ -140,6 +140,7 @@ impl Dock {
             highlight: None,
             overlay: None,
             submenu: None,
+            menu_drop: None,
             panel_shadow: None,
             labels,
             // El dock no usa el zoom del Launchpad: siempre en reposo.
@@ -245,6 +246,7 @@ impl Dock {
             highlight: None,
             overlay: None,
             submenu: None,
+            menu_drop: None,
             panel_shadow: None,
             labels: Vec::new(),
             opacity: 1.0,

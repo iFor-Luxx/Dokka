@@ -3,13 +3,15 @@
 //! La isla guarda los modelos y sus iconos; el componente solo recibe vistas.
 //! Sin "Volumen por app" no hay mezclador y no se consulta nada.
 
-use std::sync::Arc;
-
 use dokka_components::volume_panel::{AppVolume, VolumeMixer};
 use dokka_model::AudioApp;
 use dokka_scene::Bitmap;
+use std::sync::Arc;
 
 use crate::{Menubar, MenubarAction};
+
+/// `Glide` se para a 0,3 de su destino: se anima de 0 a 100, no de 0 a 1.
+const FULL: f32 = 100.0;
 
 impl Menubar {
     /// Guarda las apps que suenan con sus iconos; con el panel abierto,
@@ -59,7 +61,7 @@ impl Menubar {
         }
         Some(VolumeMixer {
             apps,
-            open: self.volume_mixer_open,
+            open: self.volume_mixer_open.value() / FULL,
             held: self.volume_held,
         })
     }

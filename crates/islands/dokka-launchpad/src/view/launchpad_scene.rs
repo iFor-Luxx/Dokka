@@ -115,6 +115,7 @@ pub fn launchpad_scene(
         highlight: Some(highlight),
         overlay: None,
         submenu: None,
+        menu_drop: None,
         panel_shadow: None,
         opacity: launchpad.zoom.opacity(),
         scale: launchpad.zoom.scale(),

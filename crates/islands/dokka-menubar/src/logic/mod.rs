@@ -3,6 +3,10 @@ mod basics;
 mod battery;
 mod calendar;
 mod click;
+mod click_calendar;
+mod click_hit;
+mod click_menu;
+mod click_tray;
 mod clock;
 mod close;
 mod control_center;
@@ -32,6 +36,7 @@ mod update;
 mod volume;
 mod volume_apps;
 mod volume_menu;
+mod volume_menu_input;
 mod volume_tick;
 
 pub(crate) use calendar::{OpenCalendar, calendar_panel_for};

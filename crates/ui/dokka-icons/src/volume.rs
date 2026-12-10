@@ -66,3 +66,12 @@ pub fn volume_settings_icon(color: Color) -> Drawing {
         color,
     )
 }
+
+/// Tres puntos del botón del menú compacto, como en la demo.
+pub fn volume_menu_dots_icon(color: Color) -> Drawing {
+    glyph(
+        lucide_icons::Icon::Ellipsis,
+        measures::SPEAKER_GLYPH_SIZE,
+        color,
+    )
+}

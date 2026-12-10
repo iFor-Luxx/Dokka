@@ -1,11 +1,12 @@
 //! Fotogramas del volumen: tiradores, interruptor, despliegue y menú.
 //!
 //! El shell avanza un paso por fotograma y repinta mientras algo cambie.
+//! El despliegue usa `Glide` de 0 a 100, como en la librería.
 
 use crate::Menubar;
 
-/// Velocidad del despliegue de "Opciones avanzadas", de 0 a 1 por segundo.
-const MIXER_SPEED: f32 = 4.0;
+/// `Glide` se para a 0,3 de su destino: se anima de 0 a 100, no de 0 a 1.
+const FULL: f32 = 100.0;
 
 impl Menubar {
     /// Avanza un paso; `true` si hay que repintar.
@@ -13,22 +14,14 @@ impl Menubar {
         let seconds = seconds.clamp(0.0, 0.05);
         let swell = self.volume_swell.tick(seconds);
         let mute = self.volume_mute.tick(seconds);
-        let target = if self.volume_mixer_target { 1.0 } else { 0.0 };
-        let before = self.volume_mixer_open;
-        let next = if (target - before).abs() <= MIXER_SPEED * seconds {
-            target
-        } else if target > before {
-            before + MIXER_SPEED * seconds
-        } else {
-            before - MIXER_SPEED * seconds
-        };
-        self.volume_mixer_open = next;
-        let mixer = before != next;
+        let before = self.volume_mixer_open.value();
+        let opening = self.volume_mixer_open.tick(seconds);
+        let mixer = before != self.volume_mixer_open.value();
         if mixer && self.tray_kind() == Some(super::TrayKind::Volume) {
             self.resize_volume();
         }
         let menu = self.tick_volume_menu(seconds);
-        swell || mute || mixer || menu
+        swell || mute || opening || mixer || menu
     }
 
     /// `true` mientras algún tirador, el interruptor, el despliegue o el
@@ -49,12 +42,58 @@ impl Menubar {
         if mute_moving {
             return true;
         }
-        if (self.volume_mixer_open - f32::from(u8::from(self.volume_mixer_target))).abs() > 0.001 {
+        let target = if self.volume_mixer_target { FULL } else { 0.0 };
+        if (self.volume_mixer_open.value() - target).abs() > 0.001 {
             return true;
         }
-        self.volume_menu
-            .as_ref()
-            .is_some_and(|menu| !menu.drop.is_settled())
+        if let Some(menu) = self.volume_menu.as_ref() {
+            if !menu.drop.is_settled() {
+                return true;
+            }
+            if menu.pushed_from.is_some() {
+                return true;
+            }
+            if menu.flex != (1.0, 0.0, 0.0) {
+                return true;
+            }
+            if let Some(index) = menu.highlighted {
+                let rows = dokka_components::volume_panel::volume_output_rows(
+                    &self.audio_outputs,
+                    &[
+                        dokka_icons::speakers,
+                        dokka_icons::headphones,
+                        dokka_icons::monitor,
+                    ],
+                    None,
+                );
+                let size = dokka_components::dropdown_menu::dropdown_menu_size(
+                    dokka_components::dropdown_menu::DropdownStyle::Compact,
+                    &rows,
+                );
+                let area = dokka_scene::Rect {
+                    x: 0.0,
+                    y: 0.0,
+                    width: size.width,
+                    height: size.height,
+                };
+                let theme = (*self.theme).clone();
+                let built = dokka_components::dropdown_menu::dropdown_menu(
+                    &theme,
+                    dokka_components::dropdown_menu::DropdownStyle::Compact,
+                    area,
+                    &rows,
+                    Some(index),
+                );
+                let top = built.highlight.map(|row| row.bounds.y);
+                if menu.plate != top {
+                    return true;
+                }
+            } else if menu.plate.is_some() {
+                return true;
+            }
+            return false;
+        }
+        false
     }
 
     /// Alto extra de ventana si el mezclador desplegado llega más abajo que

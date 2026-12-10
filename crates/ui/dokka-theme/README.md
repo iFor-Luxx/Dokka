@@ -2,7 +2,7 @@
 
 **Hace:** reúne todos los estilos. Cambiar un valor aquí lo cambia en todo Dokka.
 
-- `palette.rs`: colores base. Único lugar con valores de color. `PANEL_ADJACENT_TEXT`
+- `palette.rs`: colores base. Único lugar con valores de color. `DROPDOWN_LIGHT_BACKGROUND`, `DROPDOWN_LIGHT_BORDER`, `DROPDOWN_DARK_BACKGROUND`, `DROPDOWN_DARK_BORDER` y `DROPDOWN_SHADOW` son el cristal y la sombra del menú compacto, con los mismos valores de la librería. `PANEL_ADJACENT_TEXT`
   es el texto atenuado de los días vecinos del calendario. `HOME_LINE_FILL`
   con `HOME_LINE_BORDER` dibujan la línea del dock oculto sobre fondos
   claros y oscuros. `SHADOW` es la sombra negra suave del buscador y de

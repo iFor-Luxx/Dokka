@@ -78,6 +78,12 @@ pub(crate) const MENU_BACKGROUND: Color = Color::rgba(242, 242, 242, 175);
 pub(crate) const MENU_BORDER: Color = Color::rgba(0, 0, 0, 38);
 /// Línea separadora del menú del clic derecho.
 pub(crate) const MENU_SEPARATOR: Color = Color::rgba(0, 0, 0, 35);
+/// Cristal del menú compacto, de la librería.
+pub(crate) const DROPDOWN_LIGHT_BACKGROUND: Color = Color::rgba(255, 255, 255, 150);
+/// Borde del menú compacto, de la librería.
+pub(crate) const DROPDOWN_LIGHT_BORDER: Color = Color::rgba(0, 0, 0, 26);
+/// Sombra del menú compacto, de la librería.
+pub(crate) const DROPDOWN_SHADOW: Color = Color::rgba(0, 0, 0, 70);
 
 /// Cápsula de navegación: gris muy claro.
 pub(crate) const NAV_PILL_BACKGROUND: Color = Color::rgba(230, 232, 238, 235);
