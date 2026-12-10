@@ -29,6 +29,7 @@ mod label_layer;
 mod label_pointer;
 mod large_preview;
 mod layer_sync;
+mod lens_layer;
 mod liquid_layer;
 mod menubar_entrance;
 mod overlay_dismiss;

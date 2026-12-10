@@ -6,7 +6,8 @@
   es el texto atenuado de los días vecinos del calendario. `HOME_LINE_FILL`
   con `HOME_LINE_BORDER` dibujan la línea del dock oculto sobre fondos
   claros y oscuros. `SHADOW` es la sombra negra suave del buscador y de
-  Preferencias (negro ~30%, desenfoque ~30, caída de 8). `TRAY_TILE` y
+  Preferencias (negro ~30%, desenfoque ~30, caída de 8). `SETTINGS_SWITCH_LIFT_SHADOW`
+  es la sombra negra bajo el tirador en lente (negro con alfa 60 a plena hinchazón). `TRAY_TILE` y
   `TRAY_TILE_TRANSLUCENT` comparten el tono neutro de `MIST` y `MIST_STRONG` con
   menos alfa para las piezas Liquid Glass, sin aclarar el resto de paneles.
 - `palette.rs`: `BATTERY_GREEN` (#1f8a3b) y `BATTERY_TRACK` (negro al 10%) para la batería; el rojo de nivel bajo reutiliza `INSTALLER_RED` (#c4261d). El punto naranja de actualización reutiliza `ORANGE` (#fa8c28, el de la maqueta) mediante `TrayColors.update_dot`: no se añadió ningún color.
@@ -29,7 +30,7 @@
   glifos Lucide de 10, filas, búsqueda con cursor y límite, cabecera con su píldora de
   72 × 34, tarjetas de contenido con filas de 44 (56 la del deslizador, con
   "Pequeño" y "Grande" en 11 bajo la barra), interruptor de 40 × 22 con
-  tirador en cápsula de 24 × 18, deslizador de 168 con pista fina de 4,
+  tirador en cápsula de 24 × 18 y sombra de la gota (desenfoque 12, caída 5), deslizador de 168 con pista fina de 4,
   marca de fábrica de 2 × 10 y tirador en cápsula de 22 × 15 con borde fino,
   y segmentado de 204 × 28 con aire interior de 2 y texto de 12, agarre de 16
   con aire de 8 al nombre, umbral de arrastre de 4, resaltado de radio 8 y
@@ -52,7 +53,7 @@
   cabecera con azulejo de 68, tarjeta de novedades de radio 10 con una línea
   por novedad recortada, pie de 74 con aviso y botones fijos de 176 y 140, y
   estados centrados con insignia de 96 u 88 y barra de 320). `SettingsColors` trae además interruptor encendido y
-  apagado con su tirador y barra, relleno, marca y atenuado del deslizador,
+  apagado con su tirador, su sombra en lente y barra, relleno, marca y atenuado del deslizador,
   con cápsula y pastilla del segmentado, con ocho
   cuadrados de color (el nuevo de la barra superior en rosa) y el rojo del
   botón de desinstalar (`danger`, el mismo del instalador), `UpdateColors`

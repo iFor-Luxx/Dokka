@@ -187,6 +187,8 @@ pub struct SettingsColors {
     pub switch_off: Color,
     /// Tirador del interruptor.
     pub switch_knob: Color,
+    /// Sombra bajo el tirador en lente, a plena hinchazón.
+    pub switch_lift_shadow: Color,
     /// Texto rojo del botón de desinstalar en Preferencias.
     pub danger: Color,
     /// Barra del deslizador.

@@ -7,8 +7,8 @@
 //! interruptor sigue como hoy.
 
 use dokka_components::switch::{Lens, switch_animate, switch_knob_bounds};
-use dokka_scene::Panel;
-use dokka_theme::Theme;
+use dokka_scene::{Color, LiftedPiece, Panel, Rect, Shadow};
+use dokka_theme::{Theme, settings as measures};
 
 use super::switch_geo::{switch_control_at, switch_is_on, switch_touch_for};
 use crate::{PaintedControl, Settings, SettingsAction};
@@ -128,13 +128,43 @@ impl Settings {
         })
     }
 
-    /// Aplica `switch_animate` a los planos ya dibujados. Falla sola.
-    pub(crate) fn animate_switches(&self, theme: &Theme, flats: &mut [Panel]) {
+    /// Aplica `switch_animate` a los planos ya dibujados y recoge las gotas.
+    /// El tirador en lente sale de `flats` (queda a tamaño cero, sin cambiar
+    /// su número) y vuelve como `LiftedPiece` con su sombra. Falla sola.
+    pub(crate) fn animate_switches(&self, theme: &Theme, flats: &mut [Panel]) -> Vec<LiftedPiece> {
+        let mut lifted = Vec::new();
         for (control, lens) in &self.switches {
             let Some(touch) = switch_touch_for(self, *control) else {
                 continue;
             };
-            let _ = switch_animate(theme, flats, touch, lens);
+            let Some(knob) = switch_animate(theme, flats, touch, lens) else {
+                continue;
+            };
+            let lift = lens.lift().clamp(0.0, 1.0);
+            if lift <= 0.0 {
+                continue;
+            }
+            if let Some(slot) = flats.iter_mut().find(|panel| panel.bounds == knob.bounds) {
+                slot.bounds = Rect {
+                    x: 0.0,
+                    y: 0.0,
+                    width: 0.0,
+                    height: 0.0,
+                };
+            }
+            let base: Color = theme.settings.switch_lift_shadow;
+            lifted.push(LiftedPiece {
+                panel: knob,
+                shadow: Shadow {
+                    color: Color {
+                        alpha: (f32::from(base.alpha) * lift) as u8,
+                        ..base
+                    },
+                    blur: measures::SWITCH_LIFT_SHADOW_BLUR,
+                    offset: (0.0, measures::SWITCH_LIFT_SHADOW_OFFSET_Y),
+                },
+            });
         }
+        lifted
     }
 }

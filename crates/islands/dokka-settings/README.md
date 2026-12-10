@@ -118,12 +118,13 @@ botón de desinstalar responde vive en `uninstall_state.rs`; la fecha
 viva de "Fecha y hora" vive en `values.rs` (`now`). Los interruptores se
 animan como en la librería (`motion/switches.rs`: una lente por interruptor
 activo de todas las páginas; al pulsar se hincha en gota, cruza y vuelve a ser
-sólido con `switch_animate` sobre los planos ya dibujados; la huella incluye
-su posición e hinchado para repintar solo mientras se mueven).
+sólido con `switch_animate` sobre los planos ya dibujados; el tirador en lente
+sale de los planos a tamaño cero y vuelve como pieza levantada (`Scene.lifted`)
+con su sombra; la huella incluye su posición e hinchado para repintar solo mientras se mueven).
 
 **No hace:** no crea ventanas, no habla con Windows ni guarda en disco. Sin
 animaciones salvo la gota del interruptor: la ventana aparece, cambia de sección y se arrastra sin
-transiciones. La gota falla sola y no pinta sombra propia. No mide la fuente. La navegación (sección, historial, búsqueda)
+transiciones. La gota falla sola, con su sombra y su cristal sobre el contenido. No mide la fuente. La navegación (sección, historial, búsqueda)
 vive en `navigation.rs` para que `state.rs` no crezca; el zoom (`zoomed`) y el
 ancho actual (`content_width`, desde `dokka-theme`) adaptan cabecera, tarjetas,
 controles y golpes sin duplicar código: con el tamaño normal el resultado es

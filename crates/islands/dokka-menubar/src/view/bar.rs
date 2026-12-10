@@ -43,6 +43,7 @@ impl Menubar {
             },
             panels: Vec::new(),
             flat_panels,
+            lifted: Vec::new(),
             icons,
             dots: self.update_dot(bar_width).into_iter().collect(),
             dividers: Vec::new(),

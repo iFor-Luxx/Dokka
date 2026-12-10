@@ -9,6 +9,7 @@ use crate::dot_layer::DotLayer;
 use crate::header_veil_layer::HeaderVeilLayer;
 use crate::icon_layer::IconLayer;
 use crate::label_layer::LabelLayer;
+use crate::lens_layer::LensLayer;
 use crate::overlay_layers::OverlayLayers;
 use crate::painter::Painter;
 use crate::panel_layer::PanelLayer;
@@ -51,6 +52,8 @@ pub(crate) struct SceneLayers {
     pub(crate) labels: Vec<LabelLayer>,
     pub(crate) overlay: Option<OverlayLayers>,
     pub(crate) submenu: Option<OverlayLayers>,
+    /// Gotas levantadas sobre el contenido y bajo la franja. Falla sola.
+    pub(crate) lenses: Vec<LensLayer>,
     /// Franja difuminada bajo la cabecera, solo Preferencias. Falla sola.
     pub(crate) veil: Option<HeaderVeilLayer>,
 }
@@ -167,6 +170,15 @@ impl SceneLayers {
             .iter()
             .map(|_| LabelLayer::add(compositor, &content))
             .collect::<Result<_>>()?;
+        // Las gotas van encima de los planos y textos del contenido, bajo la
+        // franja: se insertan arriba del contenido. Si una falla, solo ella
+        // se pierde.
+        let mut lenses = Vec::with_capacity(scene.lifted.len());
+        for piece in &scene.lifted {
+            if let Ok(layer) = LensLayer::add(compositor, &content, piece) {
+                lenses.push(layer);
+            }
+        }
         // La franja va entre el contenido y la cabecera: su contenedor se
         // inserta arriba del contenido y el suyo propio aún más arriba.
         let veil = scene
@@ -200,6 +212,7 @@ impl SceneLayers {
             labels,
             overlay,
             submenu,
+            lenses,
             veil,
         };
         layers.apply_stage(compositor, scene)?;

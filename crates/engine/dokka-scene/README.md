@@ -32,6 +32,9 @@
 - `Scene` añade `flat_panels`: planos (tinte y borde, sin cristal) sobre el
   cristal de la misma ventana, como el buscador, la selección y el hover de
   Preferencias; el dock y el Launchpad no los usan.
+- `Scene` añade `lifted`: piezas levantadas sobre el contenido y bajo la
+  franja, como la gota del interruptor de Preferencias; el resto va vacío.
+- `LiftedPiece` es cristal con su sombra para una pieza levantada.
 - `Scene` añade `opacity` y `scale`: cuánto se ve todo (1 en reposo) y cuánto
   escala el contenido sobre el fondo, con origen en su centro. El dock siempre vale 1.
 - `Scene` añade `blur`: desenfoque gaussiano del contenido en unidades lógicas

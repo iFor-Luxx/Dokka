@@ -103,6 +103,7 @@ pub fn launchpad_scene(
         },
         panels: vec![search_panel(theme, &search), dot_halo(theme, &dots)],
         flat_panels: Vec::new(),
+        lifted: Vec::new(),
         icons,
         dots: page_dots(theme, &dots),
         dividers: Vec::new(),
