@@ -29,5 +29,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!(
         "cargo:rustc-link-arg-bins=/MANIFESTUAC:level='requireAdministrator' uiAccess='false'"
     );
+    // Icono del exe (gatito): solo si ya existe el .ico generado desde el svg.
+    println!("cargo:rerun-if-changed=../../assets/icon/dokka.ico");
+    if PathBuf::from("../../assets/icon/dokka.ico").is_file() {
+        let mut resource = winres::WindowsResource::new();
+        resource.set_icon("../../assets/icon/dokka.ico");
+        if let Err(error) = resource.compile() {
+            println!("cargo:warning=no se pudo incrustar el icono: {error}");
+        }
+    } else {
+        println!("cargo:warning=falta ../../assets/icon/dokka.ico: el exe sale sin icono");
+    }
     Ok(())
 }

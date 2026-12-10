@@ -23,6 +23,17 @@ fn main() -> Result<(), Box<dyn Error>> {
     list.push(']');
     let out = PathBuf::from(std::env::var_os("OUT_DIR").ok_or("falta OUT_DIR")?);
     fs::write(out.join("onboarding_pages.rs"), list)?;
+    // Icono del exe (gatito): solo si ya existe el .ico generado desde el svg.
+    println!("cargo:rerun-if-changed=../../assets/icon/dokka.ico");
+    if Path::new("../../assets/icon/dokka.ico").is_file() {
+        let mut resource = winres::WindowsResource::new();
+        resource.set_icon("../../assets/icon/dokka.ico");
+        if let Err(error) = resource.compile() {
+            println!("cargo:warning=no se pudo incrustar el icono: {error}");
+        }
+    } else {
+        println!("cargo:warning=falta ../../assets/icon/dokka.ico: el exe sale sin icono");
+    }
     Ok(())
 }
 
