@@ -2,7 +2,7 @@
 //!
 //! Recorre las salidas de render activas (`IMMDeviceEnumerator` +
 //! `IAudioSessionManager2`) y lee cada sesión con `IAudioSessionControl2`
-//! + `ISimpleAudioVolume`. Omite sonidos del sistema, expiradas y proceso
+//! y `ISimpleAudioVolume`. Omite sonidos del sistema, expiradas y proceso
 //! propio.
 //!
 //! Agrupa por ejecutable (ver `groups.rs`).
