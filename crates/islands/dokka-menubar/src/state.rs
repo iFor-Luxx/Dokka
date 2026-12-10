@@ -12,6 +12,7 @@ use dokka_components::nav_pill::{NavHalf, NavPillIcons};
 use dokka_components::network_panel::NetworkHit;
 use dokka_components::network_panel::NetworkIcons;
 use dokka_components::search_panel::{SearchPanelIcons, SearchPanelItem};
+use dokka_components::slider::Swell as ControlSwell;
 use dokka_components::update_card::UpdateCardIcons;
 use dokka_components::volume_panel::Lens as VolumeLens;
 use dokka_components::volume_panel::Swell as VolumeSwell;
@@ -96,6 +97,9 @@ pub struct Menubar {
     pub(crate) search_cursor: bool,
     pub(crate) dragging_slider: bool,
     pub(crate) dragging_brightness: bool,
+    /// Tiradores del centro abiertos en gota: Sonido y Pantalla.
+    pub(crate) control_volume_swell: ControlSwell,
+    pub(crate) control_brightness_swell: ControlSwell,
     pub(crate) control_motion: ControlMotion,
     /// `Tick` seguidos sin uso con el cursor fuera del centro.
     pub(crate) control_idle_ticks: u32,
@@ -229,6 +233,8 @@ impl Menubar {
             search_cursor: false,
             dragging_slider: false,
             dragging_brightness: false,
+            control_volume_swell: ControlSwell::default(),
+            control_brightness_swell: ControlSwell::default(),
             control_motion: ControlMotion::default(),
             control_idle_ticks: 0,
             control_cursor_inside: false,

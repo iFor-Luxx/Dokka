@@ -9,6 +9,7 @@
 use dokka_components::control_center_panel::{
     control_center_circle_slot, control_center_liquid_at,
 };
+use dokka_components::slider::Swell;
 use dokka_liquid_glass::LiquidMotion;
 use dokka_model::ControlItem;
 
@@ -202,6 +203,8 @@ impl Menubar {
             lifted: None,
             ghost: None,
             liquid: Vec::new(),
+            volume_swell: Swell::default(),
+            brightness_swell: Swell::default(),
         }
     }
 

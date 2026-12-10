@@ -128,6 +128,11 @@ impl Settings {
         })
     }
 
+    /// `true` si alguna lente (interruptor o deslizador) aún debe avanzar.
+    pub fn lenses_animating(&self) -> bool {
+        self.switches_animating() || self.sliders_animating()
+    }
+
     /// Aplica `switch_animate` a los planos ya dibujados y recoge las gotas.
     /// El tirador en lente sale de `flats` (queda a tamaño cero, sin cambiar
     /// su número) y vuelve como `LiftedPiece` con su sombra. Falla sola.

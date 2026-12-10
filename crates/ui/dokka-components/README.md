@@ -51,7 +51,9 @@ música de dos por dos con textos recortados a 16, Preferencias con dos círculo
 y textos de cápsula en 12/11 recortados a 12 con "…", Pantalla si hay,
 Sonido y cuatro círculos; fondo invisible sin cristal y piezas en cristal
 translúcido con sombra suave bajo cada pieza, por zonas: `capsules`, `music`, `circles`, `slider`, `brightness`; el Sonido
-y la Pantalla usan el componente `slider`, no dibujan el suyo) y buscador Spotlight
+y la Pantalla usan el componente `slider` con gota al mantener (`volume_swell`
+y `brightness_swell` en sus props; `control_center_lenses` da los tiradores
+abiertos para que la isla los pinte encima), no dibujan el suyo) y buscador Spotlight
 de Tahoe (`search_panel`: cápsula grande con lupa y texto más tarjeta de
 resultados con icono, hasta siete nombres, resaltado redondeado concéntrico,
 sombra suave bajo ambas piezas, "Sin resultados" y `filter_search_order` con tildes ignoradas) y segundo plano
@@ -69,7 +71,8 @@ para que la isla coloque sus interruptores, deslizadores y segmentado) y desliza
 en cápsula alargada de 22 × 15 con borde fino, cuatro planos siempre—;
 lo usan Preferencias (relleno desde la fábrica hasta el valor, con marca),
 el volumen y el Sonido y la Pantalla del centro (relleno desde la izquierda,
-sin marca); los paneles no dibujan el suyo) y segmentado (`segmented_control`:
+sin marca); con `Swell` el tirador se abre en gota de cristal (`slider_liquid`);
+los paneles no dibujan el suyo) y segmentado (`segmented_control`:
 cápsula gris de 204 × 28 con la opción elegida en pastilla blanca de radios
 concéntricos y texto centrado por tercio, sin saber qué ajusta: la isla
 traduce índices) y galería del modo editar (`control_gallery`: ventana de

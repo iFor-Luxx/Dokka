@@ -181,6 +181,7 @@ impl Settings {
             self.values_mut().drag = None;
             self.values_mut().reorder = None;
             self.switches.clear();
+            self.release_sliders();
         }
     }
 
@@ -211,6 +212,7 @@ impl Settings {
             // Pulsar ya mueve el valor hasta el punto, como en el volumen.
             self.values_mut().drag = Some(target);
             self.values_mut().drag_value = value;
+            self.press_slider(target);
             self.values_mut().control = match target {
                 SliderTarget::DockScale => Some(PaintedControl::DockSlider(0)),
                 SliderTarget::DockStrength => Some(PaintedControl::DockSlider(1)),
@@ -240,6 +242,7 @@ impl Settings {
         if let Some(target) = self.values().drag {
             // Suelta fuera de la barra: se queda en el extremo más cercano.
             let value = clamped_slider_value(target, self.values(), width, x);
+            self.release_slider(target);
             self.values_mut().drag = None;
             self.values_mut().control =
                 control_at(self.selected(), general, width, scroll, counts, x, y);

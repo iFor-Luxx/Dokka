@@ -17,8 +17,10 @@ pub(crate) fn handle_frame(
     // mientras algo se desliza o aterriza (ver `is_animating`).
     session.menubar.advance_control_motion(seconds);
     // El volumen nuevo (tiradores, silencio, despliegue y menú) también
-    // avanza por fotogramas mientras algo se mueve.
+    // avanza por fotogramas mientras algo se mueve; igual que el Sonido y
+    // la Pantalla del centro de control.
     session.menubar.tick_volume(seconds);
+    session.menubar.tick_control_sliders(seconds);
     // La salida del centro solo cuenta el tiempo hasta su cierre real:
     // la animan las capas de Composition sin repintar por fotograma.
     crate::menubar_dismiss::advance_menubar(session, surface, seconds);
@@ -46,10 +48,11 @@ pub(crate) fn handle_frame(
         crate::preview_safety::check_preview_cursor(session, surface);
         session.previews.advance(seconds);
     }
-    // El interruptor de Preferencias se hincha en gota y cruza solo mientras
-    // alguna lente se mueve; en reposo no pide fotogramas.
-    if session.settings.is_open() && session.settings.switches_animating() {
+    // Los interruptores y deslizadores de Preferencias se hinchan en gota y
+    // cruzan solo mientras alguna lente se mueve; en reposo no piden fotogramas.
+    if session.settings.is_open() && session.settings.lenses_animating() {
         session.settings.tick_switches(seconds);
+        session.settings.tick_sliders(seconds);
     }
     Ok(())
 }

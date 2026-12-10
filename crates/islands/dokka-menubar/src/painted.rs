@@ -60,6 +60,8 @@ pub struct MenubarPainted {
     pub volume_hovered: Option<VolumePanelHit>,
     pub audio_outputs: Vec<AudioOutput>,
     pub volume_swell_lift: f32,
+    pub control_volume_swell_lift: f32,
+    pub control_brightness_swell_lift: f32,
     pub volume_mute_position: f32,
     pub volume_mute_lift: f32,
     pub volume_mixer_open: f32,
@@ -132,6 +134,8 @@ impl PartialEq for MenubarPainted {
             && self.volume_hovered == other.volume_hovered
             && self.audio_outputs == other.audio_outputs
             && self.volume_swell_lift == other.volume_swell_lift
+            && self.control_volume_swell_lift == other.control_volume_swell_lift
+            && self.control_brightness_swell_lift == other.control_brightness_swell_lift
             && self.volume_mute_position == other.volume_mute_position
             && self.volume_mute_lift == other.volume_mute_lift
             && self.volume_mixer_open == other.volume_mixer_open
@@ -223,6 +227,8 @@ impl crate::Menubar {
             volume_hovered: self.volume_hovered,
             audio_outputs: self.audio_outputs.clone(),
             volume_swell_lift: self.volume_swell.lift(),
+            control_volume_swell_lift: self.control_volume_swell.lift(),
+            control_brightness_swell_lift: self.control_brightness_swell.lift(),
             volume_mute_position: self.volume_mute.position(),
             volume_mute_lift: self.volume_mute.lift(),
             volume_mixer_open: self.volume_mixer_open,

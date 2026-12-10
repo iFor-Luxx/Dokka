@@ -44,7 +44,11 @@ impl Menubar {
             },
             panels: Vec::new(),
             flat_panels,
-            lifted: self.volume_lifted(),
+            lifted: {
+                let mut lifted = self.volume_lifted();
+                lifted.extend(self.control_lifted());
+                lifted
+            },
             clipped: self.volume_clipped(),
             icons,
             dots: self.update_dot(bar_width).into_iter().collect(),

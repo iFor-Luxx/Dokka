@@ -31,7 +31,8 @@ pasar o con su panel abierto. Solo uno de los nueve a la vez: abrir uno cierra
 los demás. Guarda el nombre, la hora, el hoy, el código de idioma, si el menú,
 el calendario o la fila están abiertos, el desfase de mes,
 los resaltados y los datos de cada panel (volumen con tirador en gota, silencio en lente y
-mezclador con apps, iconos y menú, brillo DDC, red, idiomas, batería
+mezclador con apps, iconos y menú, Sonido y Pantalla del centro con tirador
+en gota, brillo DDC, red, idiomas, batería
 con energía e iconos de apps por identidad, segundo plano con iconos
 por identidad, canción y
 carátula, texto y resultados de búsqueda); decide el clic, el botón abajo y el arrastre
@@ -85,12 +86,13 @@ Cada panel usa su pieza de `dokka-components` (una carpeta por panel con
 | `volume_apps.rs` | `set_audio_apps` (guarda apps e iconos, recoloca el alto), `audio_app_id`, `audio_app_output_id` y clic en filas de app (`VolumeSetAppLevel`, `VolumeToggleAppMute`) |
 | `volume_menu.rs` | menú de salidas de una app como `dropdown_menu` compacto (`open_volume_menu`, resaltado, `volume_menu_click` con `VolumeSetAppOutput`, `volume_submenu` en el `submenu`) |
 | `volume_tick.rs` | `tick_volume` (tiradores, interruptor, despliegue y menú) e `is_volume_animating`; `volume_window_height` para que la superficie quepa al desplegar |
+| `control_sliders.rs` | `tick_control_sliders` (tiradores de Sonido y Pantalla) e `is_control_sliders_animating`; las gotas van en `lifted` (`view/control.rs`: `control_lifted` con la sombra del interruptor y `zero_control_knobs` deja su plano a tamaño cero) |
 | `network.rs` | `open_network`, `set_network`, clic en ajustes |
 | `language.rs` | `open_language`, `set_languages`, elección de idioma |
 | `music.rs` | `open_music`, `set_now_playing` (canción y carátula), botón anterior/pausa/siguiente; expone `artwork` para reutilizarla |
 | `battery.rs` | `open_battery`, `set_batteries` (cierra si se vacía como la música, recoloca si cambia con el panel abierto), `set_energy` (guarda energía e iconos y recoloca el alto con el panel abierto) y `energy`; icono del equipo o del de menos batería con `IconAndPercent` ("NN %" con su ancho) y panel con `battery_panel`/`battery_panel_size`/`battery_hit` con resaltado; `Mode` guarda el modo y avisa `SetEnergyMode`, `App` avisa `TaskManager` y `Settings` avisa `OpenBatterySettings` |
 | `search.rs` | `open_search` (separado de la barra, centrado a lo ancho), texto, flechas, Enter y resaltado; `set_search_results` recoloca al cambiar las filas |
-| `control_center.rs` | `open_control_center` con los datos combinados (incluida la carátula, los ocultos de `shown` y el brillo en sus props, con `set_brightness` que recoloca el alto y `set_shown` que lo recoloca si cambian los ocultos); los deslizadores delegan en volumen y brillo (`VolumeSetLevel` / `BrightnessSetLevel` en vivo, con recuerdo de cuál se arrastra), los botones en sus variantes (vista de tareas, proyectar, calculadora, recorte, reloj y tareas son variantes nuevas) y la tarjeta de red abre el panel de red |
+| `control_center.rs` | `open_control_center` con los datos combinados (incluida la carátula, los ocultos de `shown` y el brillo en sus props, con `set_brightness` que recoloca el alto y `set_shown` que lo recoloca si cambian los ocultos); los deslizadores delegan en volumen y brillo (`VolumeSetLevel` / `BrightnessSetLevel` en vivo, con recuerdo de cuál se arrastra y su `Swell` pulsado para la gota), los botones en sus variantes (vista de tareas, proyectar, calculadora, recorte, reloj y tareas son variantes nuevas) y la tarjeta de red abre el panel de red |
 | `control_idle.rs` | cierre solo del centro tras 6 s (`IDLE_CLOSE_SECONDS` del tema) con el cursor fuera y sin clics, arrastres ni teclas: cuenta un `Tick` de 1 s, decide en `control_should_auto_close` (el modo editar queda excluido ahí) y el shell cierra por el camino normal |
 | `control_center.rs` | `open_control_center` con los datos combinados (incluida la carátula, los ocultos de `shown` y el brillo en sus props, con `set_brightness` que recoloca el alto y `set_shown` que lo recoloca si cambian los ocultos); los deslizadores delegan en volumen y brillo (`VolumeSetLevel` / `BrightnessSetLevel` en vivo, con recuerdo de cuál se arrastra), los botones en sus variantes (vista de tareas, proyectar, calculadora, recorte, reloj y tareas son variantes nuevas) y la tarjeta de red abre el panel de red; la burbuja y los "−" pasan `editing` a tamaño, panel y golpe; el centro aporta `preview_panels`/`preview_size` para dibujar la galería igual |
 | `control_dismiss.rs` | salida del centro en bloque (destino y tiempo hasta el cierre real, clics ignorados, cancelación al reabrir o cambiar de panel, galería al instante; la anima Composition) |

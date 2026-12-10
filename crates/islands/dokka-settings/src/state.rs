@@ -7,7 +7,9 @@ use dokka_theme::settings as measures;
 use super::drawings::CachedDrawings;
 use super::general::GeneralPage;
 use super::navigation::Navigation;
-use super::painted::{PaintedSettings, painted_drag, painted_reorder, painted_switches};
+use super::painted::{
+    PaintedSettings, painted_drag, painted_reorder, painted_sliders, painted_switches,
+};
 use super::values::ContentValues;
 
 /// Ventana abierta o cerrada, zoom, hovers y dibujos creados una vez.
@@ -79,6 +81,7 @@ impl Settings {
         self.values.control = None;
         self.values.drag = None;
         self.values.reorder = None;
+        self.values.slider_swells = Default::default();
         self.switches.clear();
     }
 
@@ -95,6 +98,7 @@ impl Settings {
         self.values.control = None;
         self.values.drag = None;
         self.values.reorder = None;
+        self.values.slider_swells = Default::default();
         self.scroll = 0.0;
         self.datetime_edit.server_editing = false;
         self.datetime_edit.server_draft.clear();
@@ -245,6 +249,7 @@ impl Settings {
             zone_open: self.datetime_edit.zone_open,
             zone_scroll: self.datetime_edit.zone_scroll,
             switches: painted_switches(&self.switches),
+            slider_lifts: painted_sliders(&self.values.slider_swells),
         }
     }
 
@@ -289,7 +294,6 @@ impl Settings {
     pub(crate) fn pill_at(&self, x: f32, y: f32) -> Option<NavHalf> {
         nav_pill_at(&self.pill_props(), x, y)
     }
-
     pub(crate) fn filtered_at(&self, x: f32, y: f32) -> Option<usize> {
         filtered_row_at(&self.filtered_order(), x, y)
     }

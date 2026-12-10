@@ -245,9 +245,10 @@ impl DockSession {
             || self.menubar.is_control_closing()
             || self.menubar.is_control_moving()
             || self.menubar.is_volume_animating()
+            || self.menubar.is_control_sliders_animating()
             || (self.launchpad.is_open() && self.launchpad.is_moving())
             || (self.launchpad.is_open() && self.launchpad.is_zooming())
-            || (self.settings.is_open() && self.settings.switches_animating())
+            || (self.settings.is_open() && self.settings.lenses_animating())
     }
 
     /// Guarda si la barra está oculta; quien la cambia recoloca con `resize`.
