@@ -32,15 +32,21 @@ impl Menubar {
     }
 
     /// `true` mientras algún tirador, el interruptor, el despliegue o el
-    /// menú se mueven: el shell pide fotogramas.
+    /// menú se mueven: el shell pide fotogramas. Recién pulsado, la lente aún
+    /// mide cero: cuenta ya que le falta crecer, o nunca arrancaría.
     pub fn is_volume_animating(&self) -> bool {
-        if self.volume_swell.lift() > 0.0 {
+        let swell_target = f32::from(u8::from(self.volume_swell.is_pressed()));
+        if self.volume_swell.lift() != swell_target {
             return true;
         }
-        let mute_target = f32::from(u8::from(self.volume_mute.is_on()));
-        if (self.volume_mute.position() - mute_target).abs() > 0.004
-            || self.volume_mute.lift() > 0.0
-        {
+        let mute = &self.volume_mute;
+        let mute_moving = if mute.is_pressed() {
+            mute.lift() < 1.0
+        } else {
+            let target = f32::from(u8::from(mute.is_on()));
+            (mute.position() - target).abs() > 0.004 || mute.lift() > 0.0
+        };
+        if mute_moving {
             return true;
         }
         if (self.volume_mixer_open - f32::from(u8::from(self.volume_mixer_target))).abs() > 0.001 {

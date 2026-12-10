@@ -15,6 +15,7 @@ use std::collections::BTreeMap;
 
 use dokka_contracts::{AudioApps, ContractError};
 use dokka_model::AudioApp;
+use windows::Win32::Foundation::S_OK;
 use windows::Win32::Media::Audio::{
     AudioSessionStateExpired, DEVICE_STATE_ACTIVE, IAudioSessionControl, IAudioSessionControl2,
     IAudioSessionEnumerator, IAudioSessionManager2, IMMDevice, IMMDeviceEnumerator,
@@ -175,8 +176,9 @@ fn visit_one<T>(
         return None;
     }
     let control2: IAudioSessionControl2 = control.cast().ok()?;
-    // SAFETY: la sesión sigue viva; `S_OK` marca los sonidos del sistema.
-    if unsafe { control2.IsSystemSoundsSession() }.is_ok() {
+    // SAFETY: la sesión sigue viva; solo `S_OK` marca los sonidos del sistema
+    // (`S_FALSE`, que también es éxito, significa que no lo es).
+    if unsafe { control2.IsSystemSoundsSession() } == S_OK {
         return None;
     }
     // SAFETY: la sesión sigue viva; sin pid no se puede agrupar.
