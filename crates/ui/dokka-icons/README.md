@@ -19,7 +19,8 @@ para la barra y wifi, cable, globo, volumen, música, ajustes, escritorio, bloqu
 proyectar, calculadora, recorte, reloj y actividad oscuros para sus tarjetas claras, con las variantes
 azules de red, escritorio y bloqueo sobre círculo blanco y soles tenue y pleno
 para el brillo) y de batería estilo Tahoe (`battery`: barra con contorno fino,
-relleno interior concéntrico y rayo sólido, anillo con pista suave y arco proporcional;
+relleno interior concéntrico y rayo sólido, anillo con pista suave y arco proporcional
+(con hueco y rayo arriba al cargar);
 `battery_devices`: los seis dibujos propios de trazo uniforme —audífonos, mouse, teclado,
 mando, portátil y accesorio—; `battery_strokes` con los trazos comunes; el verde
 y el rojo salen del tema). Y de la ventana de actualización (`update_window`:

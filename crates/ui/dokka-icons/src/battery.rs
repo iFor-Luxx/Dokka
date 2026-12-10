@@ -122,31 +122,57 @@ fn bolt_into(out: &mut Vec<Shape>, color: Color) {
     }
 }
 
-/// Anillo de 64 de la rejilla: pista completa suave y arco proporcional
-/// desde arriba en sentido horario, con puntas redondas. Verde o rojo.
+/// Hueco a cada lado de arriba, en grados, donde va el rayo al cargar.
+const BOLT_GAP: f32 = 24.0;
+
+/// Anillo de la rejilla: pista completa suave y arco proporcional desde
+/// arriba en sentido horario, con puntas redondas. Verde o rojo. Cargando,
+/// se abre arriba y lleva ahí el rayo, como el widget de baterías de Apple.
 pub fn battery_ring(percent: u8, charging: bool, colors: &BatteryRingColors) -> Drawing {
     let mut shapes = Vec::new();
-    arc_smooth(
+    let gap = if charging { BOLT_GAP } else { 0.0 };
+    let full = 360.0 - gap * 2.0;
+    let start = -90.0 + gap;
+    // Con hueco, la pista lleva puntas redondas; cerrada, no hacen falta.
+    let track = if charging { arc_into } else { arc_smooth };
+    track(
         &mut shapes,
         (CENTER, CENTER),
         38.0,
         (9.0, colors.track),
-        (0.0, 360.0),
+        (start, full),
         TRACK_SEGMENTS,
     );
     let fill = ring_fill(percent, charging, colors);
-    let sweep = 360.0 * level01(percent);
+    let sweep = full * level01(percent);
     if sweep <= 0.5 {
         shapes.push(dot(CENTER, CENTER - 38.0, 9.0, fill));
     } else {
-        arc_into(
+        let steps = (TRACK_SEGMENTS as f32 * level01(percent)).round().max(8.0) as usize;
+        let arc = (CENTER, CENTER);
+        arc_into(&mut shapes, arc, 38.0, (9.0, fill), (start, sweep), steps);
+        // Un repaso corrido medio tramo tapa las juntas, que si no se ven
+        // como rayas.
+        let half = sweep / steps as f32 / 2.0;
+        arc_smooth(
             &mut shapes,
-            (CENTER, CENTER),
+            arc,
             38.0,
             (9.0, fill),
-            (-90.0, sweep),
-            (TRACK_SEGMENTS as f32 * level01(percent)).round().max(8.0) as usize,
+            (start + half, sweep - half * 2.0),
+            steps.saturating_sub(1),
         );
+    }
+    if charging {
+        for points in [
+            [(54.0, 0.0), (41.0, 14.0), (51.0, 14.0)],
+            [(49.0, 10.0), (59.0, 10.0), (46.0, 24.0)],
+        ] {
+            shapes.push(Shape::Triangle {
+                points,
+                color: fill,
+            });
+        }
     }
     Drawing { shapes }
 }

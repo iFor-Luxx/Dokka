@@ -8,6 +8,7 @@
 use std::sync::Arc;
 
 use dokka_components::background_panel::BackgroundHit;
+use dokka_components::battery_panel::BatteryHit as BatteryPanelHit;
 use dokka_components::language_panel::LanguageEntry;
 use dokka_components::language_panel::LanguageHit;
 use dokka_components::music_panel::MusicTrack;
@@ -15,7 +16,8 @@ use dokka_components::network_panel::NetworkHit;
 use dokka_components::update_card::UpdateCardHit;
 use dokka_components::volume_panel::VolumePanelHit;
 use dokka_model::{
-    AudioOutput, DeviceBattery, MenubarPreferences, NetworkKind, TrayItemId, UpdateNotice,
+    AudioOutput, DeviceBattery, EnergyState, MenubarPreferences, NetworkKind, TrayItemId,
+    UpdateNotice,
 };
 use dokka_scene::Bitmap;
 
@@ -67,6 +69,9 @@ pub struct MenubarPainted {
     pub track: Option<MusicTrack>,
     pub artwork: Option<Arc<Bitmap>>,
     pub batteries: Vec<DeviceBattery>,
+    pub energy: EnergyState,
+    pub app_icons: Vec<Option<Arc<Bitmap>>>,
+    pub battery_highlighted: Option<BatteryPanelHit>,
     pub background_ids: Vec<TrayItemId>,
     pub background_names: Vec<String>,
     pub background_icons: Vec<Option<Arc<Bitmap>>>,
@@ -126,6 +131,9 @@ impl PartialEq for MenubarPainted {
             && self.track == other.track
             && same_artwork(&self.artwork, &other.artwork)
             && self.batteries == other.batteries
+            && self.energy == other.energy
+            && same_icons(&self.app_icons, &other.app_icons)
+            && self.battery_highlighted == other.battery_highlighted
             && self.background_ids == other.background_ids
             && self.background_names == other.background_names
             && same_icons(&self.background_icons, &other.background_icons)
@@ -204,6 +212,9 @@ impl crate::Menubar {
             track: self.track.clone(),
             artwork: self.artwork.clone(),
             batteries: self.batteries.clone(),
+            energy: self.energy.clone(),
+            app_icons: self.app_icons.clone(),
+            battery_highlighted: self.battery_highlighted,
             background_ids: self.background_apps.iter().map(|app| app.id).collect(),
             background_names: self
                 .background_apps

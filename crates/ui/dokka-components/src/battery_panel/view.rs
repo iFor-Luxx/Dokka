@@ -1,156 +1,187 @@
 use std::sync::Arc;
 
-use dokka_model::{BatteryPanelStyle, DeviceBattery};
-use dokka_scene::{Dot, Icon, IconImage, Overlay, Panel, PieceOwners, Rect, Size};
-use dokka_theme::{Theme, battery_panel as measures};
+use dokka_scene::{
+    Color, Divider, Dot, Drawing, Icon, IconImage, Overlay, Panel, PieceOwners, Rect, Size, Text,
+    TextAlign,
+};
+use dokka_theme::{Theme, battery_panel as measures, tray_glass};
 
-use super::layout::{battery_in, circle_in, list_row, ring_cell, ring_in};
-use super::texts::panel_texts;
+use super::layout::{Layout, computer, layout};
+use super::rows::{device_row, ring_cell, rows};
+use super::texts::{charge_label, text};
 use super::{BatteryPanelIcons, BatteryPanelProps};
 
-/// Tamaño del panel para estos aparatos y estilo (vacío: solo el título).
-pub fn battery_panel_size(style: BatteryPanelStyle, count: usize) -> Size {
+/// Tamaño del panel para estos datos.
+pub fn battery_panel_size(props: &BatteryPanelProps) -> Size {
+    let bounds = Rect {
+        x: 0.0,
+        y: 0.0,
+        width: measures::PANEL_WIDTH,
+        height: 0.0,
+    };
     Size {
         width: measures::PANEL_WIDTH,
-        height: match style {
-            BatteryPanelStyle::Rings => measures::rings_height(count),
-            BatteryPanelStyle::List => measures::list_height(count),
-        },
+        height: layout(bounds, props).height,
     }
 }
 
-/// Un solo cristal oscuro Tahoe: título "Batería" y rejilla de anillos o
-/// filas con círculo, nombre, porcentaje y batería. Sin aparatos, el título.
+/// Lo que se va apilando sobre el cristal.
+pub(crate) struct Pieces<'a> {
+    pub theme: &'a Theme,
+    pub icons_of: &'a BatteryPanelIcons,
+    pub dots: Vec<Dot>,
+    pub icons: Vec<Icon>,
+    pub texts: Vec<Text>,
+}
+
+impl Pieces<'_> {
+    pub(crate) fn drawing(&mut self, center: (f32, f32), side: f32, image: Arc<Drawing>) {
+        self.image(center, side, Some(IconImage::Drawing(image)));
+    }
+
+    pub(crate) fn image(&mut self, center: (f32, f32), side: f32, image: Option<IconImage>) {
+        self.icons.push(Icon {
+            x: center.0 - side / 2.0,
+            y: center.1 - side / 2.0,
+            side,
+            image,
+            placeholder: self.theme.tray.clear,
+            placeholder_radius: 0.0,
+        });
+    }
+
+    pub(crate) fn circle(&mut self, left: f32, middle: f32, color: Color) {
+        self.dots.push(Dot {
+            x: left,
+            y: middle - measures::CIRCLE / 2.0,
+            diameter: measures::CIRCLE,
+            color,
+        });
+    }
+}
+
+/// El panel entero sobre un solo cristal.
 pub fn battery_panel(
     theme: &Theme,
     icons: &BatteryPanelIcons,
     bounds: Rect,
     props: &BatteryPanelProps,
 ) -> Overlay {
-    let is_rings = props.style == BatteryPanelStyle::Rings;
-    let (dots, panel_icons) = if is_rings {
-        rings(theme, icons, bounds, props.devices)
-    } else {
-        rows(theme, icons, bounds, props.devices)
+    let places = layout(bounds, props);
+    let mut out = Pieces {
+        theme,
+        icons_of: icons,
+        dots: Vec::new(),
+        icons: Vec::new(),
+        texts: Vec::new(),
     };
+    header(&mut out, bounds, props, &places);
+    let left = bounds.x + measures::SIDE;
+    for &(center, title, bold) in &places.headings {
+        out.texts.push(Text {
+            is_bold: bold,
+            ..text(left, center, title, theme.tray.secondary)
+        });
+    }
+    rows(&mut out, bounds, props, &places);
+    for &(index, area) in &places.devices {
+        if let Some(device) = props.devices.get(index) {
+            device_row(&mut out, area, device);
+        }
+    }
+    for &(index, cell) in &places.rings {
+        if let Some(device) = props.devices.get(index) {
+            ring_cell(&mut out, cell, device);
+        }
+    }
+    let dividers = places
+        .lines
+        .iter()
+        .map(|&y| Divider {
+            bounds: Rect {
+                x: left,
+                y,
+                width: bounds.width - measures::SIDE * 2.0,
+                height: tray_glass::SEPARATOR_HEIGHT,
+            },
+            color: theme.tray.separator,
+        })
+        .collect();
+    let highlight = props.highlighted.and_then(|wanted| {
+        places
+            .rows
+            .iter()
+            .find(|(hit, _)| *hit == wanted)
+            .map(|&(_, area)| Panel {
+                bounds: area,
+                corner_radius: measures::PANEL_RADIUS - measures::HIGHLIGHT_MARGIN,
+                border_width: 0.0,
+                tint: theme.tray.hover,
+                border: theme.tray.hover,
+            })
+    });
     Overlay {
-        panel: glass_panel(theme, bounds),
+        panel: Panel {
+            bounds,
+            corner_radius: measures::PANEL_RADIUS.min(bounds.height / 2.0),
+            border_width: measures::PANEL_BORDER_WIDTH,
+            tint: theme.tray.panel,
+            border: theme.tray.panel_border,
+        },
         tiles: Vec::new(),
-        liquid: Vec::new(),
-        fused: Vec::new(),
         panel_shadow: None,
         tile_shadow: None,
         lift_shadow: None,
         pill: None,
-        highlight: None,
+        highlight,
         flat_panels: Vec::new(),
-        dividers: Vec::new(),
+        dividers,
         cursors: Vec::new(),
-        dots,
+        dots: out.dots,
         pointer: None,
-        texts: panel_texts(theme, bounds, props.devices, is_rings),
-        icons: panel_icons,
+        texts: out.texts,
+        icons: out.icons,
         thumbnails: Vec::new(),
         controls: None,
         owners: PieceOwners::default(),
         opacity: 1.0,
         scale: 1.0,
         origin: (0.0, 0.0),
+        liquid: Vec::new(),
+        fused: Vec::new(),
     }
 }
 
-/// Anillo con el dibujo del aparato dentro, por cada aparato.
-fn rings(
-    theme: &Theme,
-    icons: &BatteryPanelIcons,
-    bounds: Rect,
-    devices: &[DeviceBattery],
-) -> (Vec<Dot>, Vec<Icon>) {
-    let dots = Vec::new();
-    let mut panel_icons = Vec::with_capacity(devices.len() * 2);
-    for (index, device) in devices.iter().enumerate() {
-        let cell = ring_cell(bounds, index);
-        let ring = ring_in(cell);
-        panel_icons.push(Icon {
-            x: ring.x,
-            y: ring.y,
-            side: ring.width,
-            image: Some(IconImage::Drawing(
-                icons.ring(device.percent, device.charging),
-            )),
-            placeholder: theme.tray.panel,
-            placeholder_radius: 0.0,
-        });
-        let side = measures::RING_DEVICE_SIDE;
-        panel_icons.push(Icon {
-            x: ring.x + (ring.width - side) / 2.0,
-            y: ring.y + (ring.height - side) / 2.0,
-            side,
-            image: Some(IconImage::Drawing(Arc::clone(icons.device(device.kind)))),
-            placeholder: theme.tray.panel,
-            placeholder_radius: 0.0,
-        });
+/// "Batería", el porcentaje y de dónde se alimenta.
+fn header(out: &mut Pieces, bounds: Rect, props: &BatteryPanelProps, places: &Layout) {
+    let (strong, soft) = (out.theme.tray.text, out.theme.tray.secondary);
+    let left = bounds.x + measures::SIDE;
+    let title_y = bounds.y + measures::TITLE_CENTER;
+    out.texts.push(Text {
+        is_bold: true,
+        ..text(left, title_y, measures::TITLE, strong)
+    });
+    let Some(device) = computer(props.devices) else {
+        return;
+    };
+    let right = bounds.x + bounds.width - measures::SIDE;
+    out.texts.push(Text {
+        align: TextAlign::Right,
+        ..text(
+            right,
+            title_y,
+            format!("{}%", device.percent.min(100)),
+            soft,
+        )
+    });
+    let source = if props.plugged {
+        measures::SOURCE_ADAPTER
+    } else {
+        measures::SOURCE_BATTERY
+    };
+    let source_y = bounds.y + measures::SOURCE_CENTER;
+    out.texts.push(text(left, source_y, source, soft));
+    if let (Some(y), Some(minutes)) = (places.charge_line, props.minutes_to_full) {
+        out.texts.push(text(left, y, charge_label(minutes), soft));
     }
-    (dots, panel_icons)
-}
-
-/// Círculo con dibujo, nombre y porcentaje con batería por fila.
-fn rows(
-    theme: &Theme,
-    icons: &BatteryPanelIcons,
-    bounds: Rect,
-    devices: &[DeviceBattery],
-) -> (Vec<Dot>, Vec<Icon>) {
-    let mut dots = Vec::new();
-    let mut panel_icons = Vec::with_capacity(devices.len() * 2);
-    for (index, device) in devices.iter().enumerate() {
-        let row = list_row(bounds, index);
-        let circle = circle_in(row);
-        let battery = battery_in(row);
-        dots.push(Dot {
-            x: circle.x,
-            y: circle.y,
-            diameter: circle.width,
-            color: theme.tray.circle,
-        });
-        panel_icons.push(Icon {
-            x: circle.x + (circle.width - measures::LIST_CIRCLE_ICON) / 2.0,
-            y: circle.y + (circle.height - measures::LIST_CIRCLE_ICON) / 2.0,
-            side: measures::LIST_CIRCLE_ICON,
-            image: Some(IconImage::Drawing(Arc::clone(icons.device(device.kind)))),
-            placeholder: theme.tray.panel,
-            placeholder_radius: 0.0,
-        });
-        panel_icons.push(Icon {
-            x: battery.x,
-            y: battery.y,
-            side: battery.width,
-            image: Some(IconImage::Drawing(
-                icons.bar(device.percent, device.charging),
-            )),
-            placeholder: theme.tray.panel,
-            placeholder_radius: 0.0,
-        });
-    }
-    (dots, panel_icons)
-}
-
-fn glass_panel(theme: &Theme, bounds: Rect) -> Panel {
-    Panel {
-        bounds,
-        corner_radius: capped(bounds, measures::PANEL_RADIUS),
-        border_width: measures::PANEL_BORDER_WIDTH,
-        tint: theme.tray.panel,
-        border: theme.tray.panel_border,
-    }
-}
-
-fn capped(tile: Rect, maximum: f32) -> f32 {
-    if tile.width <= 0.0 || tile.height <= 0.0 {
-        return 0.0;
-    }
-    maximum
-        .min(tile.width / 2.0)
-        .min(tile.height / 2.0)
-        .max(0.0)
 }
