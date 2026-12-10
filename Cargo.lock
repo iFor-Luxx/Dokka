@@ -7,21 +7,9 @@ name = "dokka-animation"
 version = "0.0.2"
 
 [[package]]
-name = "dokka-battery-panel"
-version = "0.1.0"
-source = "git+https://github.com/iFor-Luxx/Dokka-Component.git?tag=v0.1.0#c1c5b9e9aafde1e5b7bca5417121d5530d936f0f"
-dependencies = [
- "dokka-icons",
- "dokka-model",
- "dokka-scene",
- "dokka-theme",
-]
-
-[[package]]
 name = "dokka-components"
 version = "0.0.2"
 dependencies = [
- "dokka-battery-panel",
  "dokka-icons",
  "dokka-liquid-glass",
  "dokka-model",

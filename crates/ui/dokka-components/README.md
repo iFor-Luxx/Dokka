@@ -88,4 +88,4 @@ dos líneas a 13 y dos botones grises abajo del mismo ancho ("Más tarde" e
 "Instalar"/"Probar", radio concéntrico de 10 con resaltado al pasar);
 clic fuera de los botones no hace nada).
 
-**No hace:** no conoce ninguna isla ni contiene lógica de negocio. No dibuja: describe qué dibujar. `battery_panel` no vive aquí: se reexporta de la dependencia externa `dokka-battery-panel`.
+**No hace:** no conoce ninguna isla ni contiene lógica de negocio. No dibuja: describe qué dibujar. `battery_panel/` es el Battery Panel de Dokka Component (MIT) copiado aquí con su mismo diseño.

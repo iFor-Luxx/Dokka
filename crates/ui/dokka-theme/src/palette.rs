@@ -174,6 +174,10 @@ pub(crate) const BATTERY_GREEN: Color = Color::rgba(31, 138, 59, 255);
 pub(crate) const BATTERY_TRACK: Color = Color::rgba(0, 0, 0, 26);
 /// Número del volumen dentro del relleno blanco: gris oscuro.
 pub(crate) const TRAY_PERCENT: Color = Color::rgba(30, 32, 36, 170);
+/// Panel de batería: azul del modo elegido y los dos tonos de su número.
+pub(crate) const BATTERY_MODE_BLUE: Color = Color::rgba(10, 132, 255, 255);
+pub(crate) const BATTERY_NUMBER_LIGHT: Color = white(255);
+pub(crate) const BATTERY_NUMBER_DARK: Color = Color::rgba(20, 20, 24, 255);
 
 /// Días vecinos del calendario (mes anterior y siguiente): mismo tono
 /// que el texto, atenuado para distinguirse sin perder legibilidad.
