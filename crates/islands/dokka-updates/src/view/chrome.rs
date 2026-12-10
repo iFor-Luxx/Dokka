@@ -72,14 +72,15 @@ pub(super) fn traffic(theme: &Theme, window: &UpdateWindow) -> Vec<Icon> {
     .collect()
 }
 
-/// Azulejo azul de la app a su lado y posición.
+/// Marca de la app a su lado y posición.
+// TODO: el tile debería ser el rojo de marca (#FF1E26), aún no existe en dokka-theme.
 pub(super) fn app_icon(theme: &Theme, x: f32, y: f32, side: f32, radius: f32) -> Icon {
     Icon {
         x,
         y,
         side,
         image: Some(IconImage::Drawing(std::sync::Arc::new(
-            dokka_icons::app_mark(theme.updates.app, theme.updates.app_ink),
+            dokka_icons::dokka_mark(theme.updates.app, theme.updates.app_ink),
         ))),
         placeholder: theme.updates.app,
         placeholder_radius: radius,

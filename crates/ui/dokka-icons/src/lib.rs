@@ -7,6 +7,7 @@ mod battery_strokes;
 mod calendar;
 mod clock;
 mod control_center;
+mod dokka_mark;
 mod explorer;
 mod launchpad;
 mod lucide;
@@ -44,6 +45,7 @@ pub use control_center::{
     control_center_task_view_icon, control_center_volume_icon, control_center_wifi_icon,
     control_center_wifi_off_icon,
 };
+pub use dokka_mark::dokka_mark;
 pub use explorer::explorer_icon;
 pub use launchpad::launchpad_icon;
 pub use lucide::{
