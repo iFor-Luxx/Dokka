@@ -53,6 +53,8 @@ for manifest in crates/*/*/Cargo.toml; do
     esac
     for dependency in $(grep -oE '^dokka-[a-z-]+' "$manifest"); do
         target=$(zone_of "$dependency")
+        # Componentes de Dokka Component: vienen de fuera y cuentan como `ui`.
+        [[ -z $target && $dependency == dokka-battery-panel ]] && target="ui"
         [[ " $allowed " == *" $target "* ]] ||
             fail "$crate ($zone) no puede usar $dependency ($target)"
     done
