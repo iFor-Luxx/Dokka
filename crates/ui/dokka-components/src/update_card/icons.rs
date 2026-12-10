@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use dokka_icons::update_badge_icon;
+use dokka_icons::dokka_mark;
 use dokka_scene::Drawing;
 use dokka_theme::Theme;
 
@@ -18,7 +18,10 @@ pub struct UpdateCardIcons {
 impl UpdateCardIcons {
     pub fn new(theme: &Theme) -> Self {
         Self {
-            badge: Arc::new(update_badge_icon(theme.tray.circle_active_icon)),
+            badge: Arc::new(dokka_mark(
+                theme.tray.circle_active_icon,
+                theme.tray.circle_active,
+            )),
         }
     }
 
