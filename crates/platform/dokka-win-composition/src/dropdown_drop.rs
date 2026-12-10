@@ -114,11 +114,15 @@ fn content(
     menu: &dokka_scene::Overlay,
     frame: &DropdownDropMenu,
 ) -> Result<()> {
+    // El recorte va en un contenedor quieto: en la librería se recorta a la
+    // gota ANTES de girar y escalar las acciones.
+    let clipped = compositor.CreateContainerVisual()?;
+    parent.Children()?.InsertAtTop(&clipped)?;
+    clip_outline(compositor, frame, &clipped)?;
     let holder = compositor.CreateContainerVisual()?;
-    parent.Children()?.InsertAtTop(&holder)?;
-    let layers = OverlayLayers::add(compositor, painter, &holder, menu)?;
-    let _ = layers;
-    clip_outline(compositor, frame, &holder)?;
+    clipped.Children()?.InsertAtTop(&holder)?;
+    // `add` solo crea las capas: `update` pinta los textos y coloca los iconos.
+    OverlayLayers::add(compositor, painter, &holder, menu)?.update(compositor, painter, menu)?;
     lean(&holder, frame.frame.center, frame.frame.lean)?;
     // El lienzo hace `translate(origen) * scale * translate(-límites)` tras
     // girar: el pivote del visual pide el mismo desplazamiento ya girado.
@@ -154,7 +158,11 @@ fn face_on_the_drop(
 ) -> Result<()> {
     let holder = compositor.CreateContainerVisual()?;
     parent.Children()?.InsertAtTop(&holder)?;
-    let _ = IconLayer::add(compositor, painter, &holder, &frame.face)?;
+    IconLayer::add(compositor, painter, &holder, &frame.face)?.update(
+        compositor,
+        painter,
+        &frame.face,
+    )?;
     lean(&holder, frame.frame.center, frame.frame.lean)?;
     let middle = (
         trigger.x + trigger.width / 2.0,
@@ -206,7 +214,11 @@ pub(crate) fn paint(
     if 1.0 - frame.frame.glass_opacity > 0.0 {
         let button_holder = compositor.CreateContainerVisual()?;
         parent.Children()?.InsertAtTop(&button_holder)?;
-        let _ = IconLayer::add(compositor, painter, &button_holder, &frame.button)?;
+        IconLayer::add(compositor, painter, &button_holder, &frame.button)?.update(
+            compositor,
+            painter,
+            &frame.button,
+        )?;
         button_holder.SetOpacity(1.0 - frame.frame.glass_opacity)?;
     }
     // Encima, el contorno de cristal con su sombra.
