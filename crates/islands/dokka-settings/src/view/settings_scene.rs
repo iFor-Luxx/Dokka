@@ -103,9 +103,10 @@ pub fn settings_scene(theme: &Theme, settings: &mut Settings) -> Scene {
         filtered_hover(theme, selected, settings.hovered(), &order),
     ];
     flats.extend(content.flats);
-    // La gota del interruptor crece sobre los planos ya dibujados: su tirador
-    // sale de `flats` y vuelve como pieza levantada con su sombra.
-    let lifted = settings.animate_switches(theme, &mut flats);
+    // Las gotas crecen sobre los planos ya dibujados: cada tirador sale de
+    // `flats` y vuelve como pieza levantada con su sombra.
+    let mut lifted = settings.animate_switches(theme, &mut flats);
+    lifted.extend(settings.animate_sliders(theme, &mut flats));
     let cursors = vec![settings_search_cursor(
         theme.settings.search_text,
         search,

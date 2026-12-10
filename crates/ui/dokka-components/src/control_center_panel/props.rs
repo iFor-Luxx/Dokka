@@ -7,6 +7,8 @@ use dokka_model::{
 };
 use dokka_scene::{Bitmap, Rect};
 
+use crate::slider::Swell;
+
 /// Estado que pinta el panel: red, volumen, reproducción en curso, carátula,
 /// brillo y qué controles están ocultos.
 #[derive(Debug, Clone, PartialEq)]
@@ -31,6 +33,10 @@ pub struct ControlCenterProps {
     pub ghost: Option<ControlItem>,
     /// Gota de cada pieza con fusión (todo menos deslizadores); vacío sin gotas.
     pub liquid: Vec<(ControlItem, dokka_liquid_glass::LiquidMotion)>,
+    /// Lente del tirador de Sonido.
+    pub volume_swell: Swell,
+    /// Lente del tirador de Pantalla.
+    pub brightness_swell: Swell,
 }
 
 /// Posición animada de cada pieza en coordenadas locales del panel

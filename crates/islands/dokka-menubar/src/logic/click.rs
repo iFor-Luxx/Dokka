@@ -40,6 +40,7 @@ impl Menubar {
         }
         if std::mem::take(&mut self.dragging_slider) {
             self.volume_swell.release();
+            self.release_control_swells();
             return None;
         }
         // Arrastrar una app fuera del panel tampoco es un clic.
@@ -88,15 +89,12 @@ impl Menubar {
                     width: 10_000.0,
                     height: 10_000.0,
                 };
-                if self
-                    .volume_menu_bounds(screen)
-                    .is_some_and(|bounds| {
-                        x >= bounds.x
-                            && x <= bounds.x + bounds.width
-                            && y >= bounds.y
-                            && y <= bounds.y + bounds.height
-                    })
-                {
+                if self.volume_menu_bounds(screen).is_some_and(|bounds| {
+                    x >= bounds.x
+                        && x <= bounds.x + bounds.width
+                        && y >= bounds.y
+                        && y <= bounds.y + bounds.height
+                }) {
                     self.volume_menu_press(x, y, screen.width);
                 }
                 None

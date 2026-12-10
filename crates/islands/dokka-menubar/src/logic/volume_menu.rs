@@ -13,8 +13,8 @@ use dokka_components::volume_panel::{
 use dokka_icons::{headphones, monitor, speakers};
 use dokka_scene::{Rect, Shadow};
 
-use crate::motion::{glide_plate, settle_flex};
 use crate::Menubar;
+use crate::motion::{glide_plate, settle_flex};
 
 /// Lo que hay que arrastrar desde el botón para elegir al soltar.
 pub(crate) const DRAG: f32 = 8.0;

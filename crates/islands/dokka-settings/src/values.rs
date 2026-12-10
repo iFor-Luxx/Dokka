@@ -1,3 +1,4 @@
+use dokka_components::slider::Swell;
 use dokka_model::Preferences;
 
 use super::general::PageNow;
@@ -14,6 +15,8 @@ pub(crate) struct ContentValues {
     pub drag: Option<SliderTarget>,
     /// Valor de 0 a 1 del deslizador agarrado.
     pub drag_value: f32,
+    /// Gota de cada deslizador del Dock (0 tamaño, 1 cantidad).
+    pub slider_swells: [Swell; 2],
     /// Fila de la barra a medias, si hay alguna agarrada.
     pub reorder: Option<MenubarDrag>,
     /// Control bajo el cursor, para repintar su hover.
@@ -29,6 +32,7 @@ impl Default for ContentValues {
             taskbar_auto: false,
             drag: None,
             drag_value: 0.0,
+            slider_swells: Default::default(),
             reorder: None,
             control: None,
             now: None,
@@ -42,6 +46,7 @@ impl ContentValues {
         self.preferences = preferences;
         self.taskbar_auto = taskbar_auto;
         self.drag = None;
+        self.slider_swells = Default::default();
         self.reorder = None;
         self.control = None;
         self.now = None;

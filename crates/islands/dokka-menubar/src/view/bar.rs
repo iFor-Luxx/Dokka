@@ -44,7 +44,11 @@ impl Menubar {
             },
             panels: Vec::new(),
             flat_panels,
-            lifted: self.volume_lifted(),
+            lifted: {
+                let mut lifted = self.volume_lifted();
+                lifted.extend(self.control_lifted());
+                lifted
+            },
             clipped: self.volume_clipped(),
             icons,
             dots: self.update_dot(bar_width).into_iter().collect(),
@@ -62,6 +66,7 @@ impl Menubar {
             submenu: self
                 .gallery_overlay(bar_width, screen_height)
                 .or_else(|| self.volume_menu_overlay(bar_width, screen_height)),
+            menu_drop: None,
             panel_shadow: None,
             opacity: 1.0,
             scale: 1.0,

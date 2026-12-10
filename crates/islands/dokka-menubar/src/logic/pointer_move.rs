@@ -36,6 +36,7 @@ impl Menubar {
                     self.dragging_slider = false;
                     self.volume_held = None;
                     self.volume_swell.release();
+                    self.release_control_swells();
                     None
                 }
             };

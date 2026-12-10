@@ -17,6 +17,7 @@ impl Menubar {
         if self.volume_mute.is_pressed() {
             self.volume_mute.release();
         }
+        self.release_control_swells();
         self.network_hovered = None;
         self.language_hovered = None;
         self.background_hovered = None;

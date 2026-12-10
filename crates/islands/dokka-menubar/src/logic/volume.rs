@@ -271,7 +271,8 @@ impl Menubar {
 
 /// Deja a tamaño cero el tirador en lente del `overlay`, sin cambiar el
 /// número de planos: su cristal va en `scene.lifted`.
-fn zero_overlay_knob(overlay: &mut Overlay, props: &VolumePanelProps) {    use dokka_scene::Rect;
+fn zero_overlay_knob(overlay: &mut Overlay, props: &VolumePanelProps) {
+    use dokka_scene::Rect;
     let zero = Rect {
         x: 0.0,
         y: 0.0,

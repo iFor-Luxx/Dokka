@@ -42,11 +42,7 @@ impl Menubar {
         if mute_moving {
             return true;
         }
-        let target = if self.volume_mixer_target {
-            FULL
-        } else {
-            0.0
-        };
+        let target = if self.volume_mixer_target { FULL } else { 0.0 };
         if (self.volume_mixer_open.value() - target).abs() > 0.001 {
             return true;
         }
@@ -63,7 +59,11 @@ impl Menubar {
             if let Some(index) = menu.highlighted {
                 let rows = dokka_components::volume_panel::volume_output_rows(
                     &self.audio_outputs,
-                    &[dokka_icons::speakers, dokka_icons::headphones, dokka_icons::monitor],
+                    &[
+                        dokka_icons::speakers,
+                        dokka_icons::headphones,
+                        dokka_icons::monitor,
+                    ],
                     None,
                 );
                 let size = dokka_components::dropdown_menu::dropdown_menu_size(

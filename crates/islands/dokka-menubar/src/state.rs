@@ -12,18 +12,19 @@ use dokka_components::nav_pill::{NavHalf, NavPillIcons};
 use dokka_components::network_panel::NetworkHit;
 use dokka_components::network_panel::NetworkIcons;
 use dokka_components::search_panel::{SearchPanelIcons, SearchPanelItem};
+use dokka_components::slider::Swell as ControlSwell;
 use dokka_components::update_card::UpdateCardIcons;
 use dokka_components::volume_panel::Lens as VolumeLens;
 use dokka_components::volume_panel::Swell as VolumeSwell;
 use dokka_components::volume_panel::VolumePanelHit;
 use dokka_components::volume_panel::VolumePanelIcons;
-use dokka_liquid::Glide;
 use dokka_icons::{
     TrayIcons, control_center_calculator_icon, control_center_clock_icon,
     control_center_desktop_icon, control_center_lock_icon, control_center_play_icon,
     control_center_screen_clip_icon, control_center_sun_icon, control_center_task_view_icon,
     control_center_volume_icon, control_center_wifi_icon, menubar_icon, update_tray_icon,
 };
+use dokka_liquid::Glide;
 use dokka_model::{
     AudioApp, AudioOutput, DeviceBattery, EnergyState, MenubarPreferences, NetworkKind,
     NetworkState, NowPlayingInfo, UpdateNotice, VolumeState,
@@ -75,7 +76,7 @@ pub struct Menubar {
     pub(crate) audio_apps: Vec<AudioApp>,
     pub(crate) volume_app_icons: Vec<Option<Arc<Bitmap>>>,
     /// Cuánto está desplegado el mezclador, de 0 a 100 con muelle.
-    pub(crate) volume_mixer_open: dokka_liquid::Glide,
+    pub(crate) volume_mixer_open: Glide,
     /// Destino del despliegue: `true` abierto.
     pub(crate) volume_mixer_target: bool,
     /// App con la barra pulsada, para abrir su tirador en lente.
@@ -97,6 +98,9 @@ pub struct Menubar {
     pub(crate) search_cursor: bool,
     pub(crate) dragging_slider: bool,
     pub(crate) dragging_brightness: bool,
+    /// Tiradores del centro abiertos en gota: Sonido y Pantalla.
+    pub(crate) control_volume_swell: ControlSwell,
+    pub(crate) control_brightness_swell: ControlSwell,
     pub(crate) control_motion: ControlMotion,
     /// `Tick` seguidos sin uso con el cursor fuera del centro.
     pub(crate) control_idle_ticks: u32,
@@ -202,7 +206,7 @@ impl Menubar {
             volume_mute: VolumeLens::at(false),
             audio_apps: Vec::new(),
             volume_app_icons: Vec::new(),
-            volume_mixer_open: dokka_liquid::Glide::at(0.0),
+            volume_mixer_open: Glide::at(0.0),
             volume_mixer_target: false,
             volume_held: None,
             volume_menu: None,
@@ -230,6 +234,8 @@ impl Menubar {
             search_cursor: false,
             dragging_slider: false,
             dragging_brightness: false,
+            control_volume_swell: ControlSwell::default(),
+            control_brightness_swell: ControlSwell::default(),
             control_motion: ControlMotion::default(),
             control_idle_ticks: 0,
             control_cursor_inside: false,

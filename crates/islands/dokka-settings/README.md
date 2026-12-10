@@ -81,7 +81,8 @@ exterior mayor (más el aire de la sombra por cada lado, desplazado en un único
 sitio): fondo, barra
 flotante y píldora como paneles; tarjeta, buscador, selección, hover de filas,
 resaltado de la píldora, tarjetas del contenido, deslizadores (barra fina,
-relleno desde la fábrica, marca y tirador en cápsula con "Pequeño" y "Grande" debajo),
+relleno desde la fábrica, marca y tirador en cápsula con "Pequeño" y "Grande" debajo,
+que se abre en gota al mantener),
 segmentado (fondo y pastilla), interruptores
 (pista y tirador en cápsula) y agarre con resaltado de la fila como planos (las tarjetas van planas sobre el
 fondo claro y el resaltado como en el calendario, sin cristal); sin
@@ -122,9 +123,12 @@ activo de todas las páginas; al pulsar se hincha en gota, cruza y vuelve a ser
 sólido con `switch_animate` sobre los planos ya dibujados; el tirador en lente
 sale de los planos a tamaño cero y vuelve como pieza levantada (`Scene.lifted`)
 con su sombra; la huella incluye su posición e hinchado para repintar solo mientras se mueven).
+Los deslizadores igual (`motion/sliders.rs`: un `Swell` por deslizador del Dock;
+al mantener se abre en gota con `slider_liquid` y al soltar vuelve a ser sólido,
+con su sombra; la huella incluye su hinchado).
 
 **No hace:** no crea ventanas, no habla con Windows ni guarda en disco. Sin
-animaciones salvo la gota del interruptor: la ventana aparece, cambia de sección y se arrastra sin
+animaciones salvo las gotas de interruptores y deslizadores: la ventana aparece, cambia de sección y se arrastra sin
 transiciones. La gota falla sola, con su sombra y su cristal sobre el contenido. No mide la fuente. La navegación (sección, historial, búsqueda)
 vive en `navigation.rs` para que `state.rs` no crezca; el zoom (`zoomed`) y el
 ancho actual (`content_width`, desde `dokka-theme`) adaptan cabecera, tarjetas,

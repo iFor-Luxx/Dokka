@@ -23,4 +23,3 @@ pub fn headphones(color: Color) -> Drawing {
 pub fn monitor(color: Color) -> Drawing {
     glyph(lucide_icons::Icon::Monitor, color)
 }
-

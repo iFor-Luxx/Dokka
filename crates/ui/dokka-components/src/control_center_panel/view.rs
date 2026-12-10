@@ -138,6 +138,39 @@ pub fn control_center_panel(
     }
 }
 
+/// Los tiradores abiertos en lente, para pintarlos encima como cristal, cada
+/// uno con cuánto está abierto.
+pub fn control_center_lenses(
+    theme: &Theme,
+    icons: &ControlCenterIcons,
+    bounds: Rect,
+    props: &ControlCenterProps,
+) -> Vec<(Panel, f32)> {
+    let layout = arrange_moving(
+        bounds,
+        props.cells,
+        props.hidden,
+        props.brightness.is_some(),
+        false,
+        props.motion,
+    );
+    let mut lenses = Vec::new();
+    for (lift, add) in [
+        (props.volume_swell.lift(), add_slider as AddPiece),
+        (props.brightness_swell.lift(), add_brightness as AddPiece),
+    ] {
+        let mut pieces = Pieces::new();
+        add(&mut pieces, theme, &layout, props, icons);
+        // El tirador es la última de las piezas planas del deslizador.
+        if let Some(knob) = pieces.flats.last().filter(|_| lift > 0.0) {
+            lenses.push((*knob, lift));
+        }
+    }
+    lenses
+}
+
+type AddPiece = fn(&mut Pieces, &Theme, &ControlLayout, &ControlCenterProps, &ControlCenterIcons);
+
 /// Suma las piezas de este reparto: cada zona anota lo suyo con su pieza.
 fn add_pieces(
     pieces: &mut Pieces,

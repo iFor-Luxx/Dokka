@@ -3,10 +3,10 @@
 //! La isla guarda los modelos y sus iconos; el componente solo recibe vistas.
 //! Sin "Volumen por app" no hay mezclador y no se consulta nada.
 
-use std::sync::Arc;
 use dokka_components::volume_panel::{AppVolume, VolumeMixer};
 use dokka_model::AudioApp;
 use dokka_scene::Bitmap;
+use std::sync::Arc;
 
 use crate::{Menubar, MenubarAction};
 
