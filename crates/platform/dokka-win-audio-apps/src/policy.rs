@@ -7,7 +7,6 @@
 use std::ffi::c_void;
 
 use dokka_contracts::ContractError;
-use windows::core::GUID;
 
 use super::vtable::{
     CLASS_NAME, FLOW_RENDER, IID_21H2, IID_DOWNLEVEL, IID_INSPECTABLE, PREFIX, PolicyVtable,
