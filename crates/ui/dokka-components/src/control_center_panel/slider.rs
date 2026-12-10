@@ -1,5 +1,5 @@
 //! Tarjeta ancha de Sonido donde la ponga la rejilla: título arriba a la
-//! izquierda, pista fina del componente `slider` con relleno blanco y
+//! izquierda, pista fina del componente `slider` con el relleno de acento y
 //! tirador en cápsula en la parte baja e icono pequeño a cada extremo (el
 //! derecho silencia), alineados con la barra. Oculta no se dibuja.
 
@@ -10,10 +10,10 @@ use super::ControlCenterProps;
 use super::icons::ControlCenterIcons;
 use super::layout::{ControlLayout, slider_area, sound_left_icon, sound_mute_icon};
 use super::paint::{Pieces, picture, tile, title};
-use crate::slider::{SliderColors, SliderProps, slider_panels, slider_track_bounds};
+use crate::slider::{SliderColors, SliderProps, slider_liquid, slider_track_bounds};
 
 /// Suma el Sonido si se ve: cristal, pista con relleno y tirador, título y
-/// los dos iconos. Sin silencio el relleno es blanco; con él, atenuado.
+/// los dos iconos. Con silencio el relleno va atenuado.
 pub(crate) fn add_slider(
     pieces: &mut Pieces,
     theme: &Theme,
@@ -32,7 +32,12 @@ pub(crate) fn add_slider(
         active: !props.volume.is_muted,
     };
     pieces.push_tile(tile(theme, card, glass::TILE_RADIUS));
-    pieces.extend_flats(slider_panels(track, &slider, &SliderColors::glass(theme)));
+    pieces.extend_flats(slider_liquid(
+        track,
+        &slider,
+        &SliderColors::card(theme),
+        &props.volume_swell,
+    ));
     pieces.push_text(title(
         theme,
         card.x + measures::PADDING,

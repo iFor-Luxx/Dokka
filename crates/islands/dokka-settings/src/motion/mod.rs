@@ -1,8 +1,9 @@
-//! Movimiento de Preferencias: solo las lentes de los interruptores.
+//! Movimiento de Preferencias: las lentes de interruptores y deslizadores.
 //!
-//! Cada interruptor pulsado se hincha en una gota de cristal, cruza y vuelve
-//! a ser sólido. Si algo falla, el interruptor sigue como hoy.
+//! Cada control pulsado se hincha en una gota de cristal, cruza y vuelve
+//! a ser sólido. Si algo falla, el control sigue como hoy.
 
+mod sliders;
 mod switch_apply;
 mod switch_geo;
 mod switches;

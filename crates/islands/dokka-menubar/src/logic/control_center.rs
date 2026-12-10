@@ -90,6 +90,8 @@ impl Menubar {
             lifted: self.control_motion.lifted_amount(),
             ghost: self.control_motion.ghost(),
             liquid: self.control_liquid_motions(),
+            volume_swell: self.control_volume_swell,
+            brightness_swell: self.control_brightness_swell,
         }
     }
 
@@ -109,13 +111,15 @@ impl Menubar {
         });
         // Sin fundido por fotograma: la salida por piezas la anima
         // Composition con la orden de `dismiss_order`, una sola vez.
-        control_center_panel(
+        let mut overlay = control_center_panel(
             &self.theme,
             &self.control_icons,
             bounds,
             &props,
             self.control_editing,
-        )
+        );
+        self.zero_control_knobs(&mut overlay);
+        overlay
     }
 
     /// Botón abajo en un deslizador: fija el nivel ya, como en volumen.
@@ -144,11 +148,13 @@ impl Menubar {
             Some(ControlCenterHit::Slider(level)) => {
                 self.dragging_slider = true;
                 self.dragging_brightness = false;
+                self.control_volume_swell.press();
                 Some(MenubarAction::VolumeSetLevel(level))
             }
             Some(ControlCenterHit::Brightness(level)) => {
                 self.dragging_slider = true;
                 self.dragging_brightness = true;
+                self.control_brightness_swell.press();
                 Some(MenubarAction::BrightnessSetLevel(level))
             }
             _ => None,
@@ -174,14 +180,10 @@ impl Menubar {
         }
     }
 
-    /// Arrastrando una pieza en modo editar: su esquina superior izquierda
-    /// marca la casilla destino; si cambia, la pieza se coloca allí y las
-    /// solapadas se apartan hacia abajo con su resorte, sin guardar aún.
-    /// La columna sale de la `x` y la fila de unas bandas guardadas: mientras
-    /// las entradas no cambian no hay `arrange`; si la casilla es la misma
-    /// que la última, no hay `resolved` ni `compact`; solo un cambio real
-    /// coloca (`place`) una sola vez. Tope: la pieza entera con su sombra
-    /// dentro de la caja del panel con la galería.
+    /// Arrastra una pieza en modo editar a su casilla destino, apartando las
+    /// solapadas con su resorte sin guardar aún. Sin cambios no hay `arrange`
+    /// ni `resolved` ni `compact`. Tope: la pieza entera con su sombra dentro
+    /// de la caja del panel con la galería.
     pub(crate) fn control_reorder(&mut self, x: f32, y: f32, bar_width: f32, screen_height: f32) {
         let Some((item, original)) = self.control_motion.grabbed() else {
             return;
@@ -249,11 +251,8 @@ impl Menubar {
         self.resize_control_center();
     }
 
-    /// El resto delega en las variantes de cada panel; la tarjeta de red
-    /// abre el panel de red sin pasar por el shell. Los círculos nuevos
-    /// devuelven su acción para que el shell los abra con el lanzador.
-    /// La burbuja entra en modo editar; un "−" oculta ese control al momento
-    /// y pide guardarlo. Al editar, lo demás no hace su acción.
+    /// El resto delega en cada panel (la tarjeta de red abre el suyo). La
+    /// burbuja entra en modo editar; un "−" oculta al momento y pide guardar.
     pub(crate) fn control_click(
         &mut self,
         x: f32,

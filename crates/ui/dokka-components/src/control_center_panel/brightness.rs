@@ -1,5 +1,5 @@
 //! Tarjeta ancha de Pantalla donde la ponga la rejilla: título arriba a la
-//! izquierda, pista fina del componente `slider` con relleno blanco y
+//! izquierda, pista fina del componente `slider` con el relleno de acento y
 //! tirador en cápsula en la parte baja y un sol pequeño a cada extremo
 //! (tenue a la izquierda, pleno a la derecha), alineados con la barra.
 //! Solo existe visible y con brillo DDC.
@@ -11,7 +11,7 @@ use super::ControlCenterProps;
 use super::icons::ControlCenterIcons;
 use super::layout::{ControlLayout, slider_area, sound_left_icon, sound_mute_icon};
 use super::paint::{Pieces, picture, tile, title};
-use crate::slider::{SliderColors, SliderProps, slider_panels, slider_track_bounds};
+use crate::slider::{SliderColors, SliderProps, slider_liquid, slider_track_bounds};
 
 /// Suma la Pantalla si se ve y hay brillo; si no, no añade nada.
 pub(crate) fn add_brightness(
@@ -35,7 +35,12 @@ pub(crate) fn add_brightness(
         active: true,
     };
     pieces.push_tile(tile(theme, card, glass::TILE_RADIUS));
-    pieces.extend_flats(slider_panels(track, &slider, &SliderColors::glass(theme)));
+    pieces.extend_flats(slider_liquid(
+        track,
+        &slider,
+        &SliderColors::card(theme),
+        &props.brightness_swell,
+    ));
     pieces.push_text(title(
         theme,
         card.x + measures::PADDING,

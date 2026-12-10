@@ -1,3 +1,5 @@
+use dokka_components::slider::Swell;
+
 use super::general::{GeneralPage, PageNow};
 use super::logic::SliderTarget;
 use super::values::ContentValues;
@@ -114,6 +116,8 @@ pub struct PaintedSettings {
     pub zone_scroll: usize,
     /// Lentes en movimiento: control con su posición y su hinchado.
     pub switches: Vec<(PaintedControl, OrderedF32, OrderedF32)>,
+    /// Gotas de los deslizadores (0 tamaño, 1 cantidad): su hinchado.
+    pub slider_lifts: [OrderedF32; 2],
 }
 
 /// Fila arrastrada en la huella: hueco de origen, destino y altura.
@@ -156,6 +160,11 @@ pub(crate) fn painted_reorder(values: &ContentValues) -> Option<PaintedReorder> 
         target: drag.target(),
         height: OrderedF32(drag.current_y()),
     })
+}
+
+/// Huella de las gotas de los deslizadores para repintar mientras se mueven.
+pub(crate) fn painted_sliders(swells: &[Swell; 2]) -> [OrderedF32; 2] {
+    [OrderedF32(swells[0].lift()), OrderedF32(swells[1].lift())]
 }
 
 /// Huella de las lentes para repintar solo mientras se mueven.

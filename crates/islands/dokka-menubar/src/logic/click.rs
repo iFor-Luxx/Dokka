@@ -40,6 +40,7 @@ impl Menubar {
         }
         if std::mem::take(&mut self.dragging_slider) {
             self.volume_swell.release();
+            self.release_control_swells();
             return None;
         }
         // Arrastrar una app fuera del panel tampoco es un clic.

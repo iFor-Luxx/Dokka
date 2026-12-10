@@ -13,6 +13,7 @@ mod control_idle;
 mod control_liquid;
 mod control_motion;
 mod control_motion_grab;
+mod control_sliders;
 mod drag_limit;
 mod drag_zones;
 mod energy_mode;

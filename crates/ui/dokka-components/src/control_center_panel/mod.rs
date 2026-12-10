@@ -33,4 +33,4 @@ pub use icons::ControlCenterIcons;
 pub(crate) use preview::{preview_panels, preview_size};
 pub use props::{ControlCenterHit, ControlCenterProps, ControlMotionRects};
 pub use targets::{control_center_cell_at, control_center_row_bands, control_center_targets};
-pub use view::{control_center_panel, control_center_size};
+pub use view::{control_center_lenses, control_center_panel, control_center_size};
