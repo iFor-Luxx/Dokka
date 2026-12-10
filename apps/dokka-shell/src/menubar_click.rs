@@ -73,6 +73,7 @@ pub(crate) fn click_menubar(
         match session.menubar.tray_kind() {
             Some(dokka_menubar::TrayKind::Battery) => {
                 crate::menubar_battery::request_battery(session);
+                crate::menubar_energy::request_energy(session);
             }
             Some(dokka_menubar::TrayKind::Volume) => {
                 crate::menubar_volume::refresh_audio_outputs(session);

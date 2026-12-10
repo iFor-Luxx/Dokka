@@ -67,7 +67,7 @@ pub(crate) fn battery_top() -> Option<f32> {
     super::content::card_tops(SECTION_MENUBAR).get(1).copied()
 }
 
-/// Altura total de la tarjeta de batería con sus tres filas.
+/// Altura total de la tarjeta de batería con sus cuatro filas.
 pub(crate) fn battery_bottom(top: f32) -> f32 {
     top + card_heights(SECTION_MENUBAR, 1).iter().sum::<f32>()
 }

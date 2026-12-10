@@ -21,6 +21,7 @@ use dokka_win_composition::SceneRenderer;
 use dokka_win_control::{SystemBrightness, SystemWindowControl, foreground_window};
 use dokka_win_install::InstalledDokka;
 use dokka_win_media::MediaMonitor;
+use dokka_win_power::WindowsEnergy;
 use dokka_win_surface::{Surface, local_time};
 use dokka_win_system::SystemSystemInfo;
 use dokka_win_tracking::SystemWindows;
@@ -45,6 +46,10 @@ pub(crate) struct DockSession {
     pub(crate) background_error_logged: bool,
     /// Lector de baterías; `None` si no arrancó.
     pub(crate) batteries: Option<WindowsBatteries>,
+    /// Lector de energía; `None` si no arrancó. Nace apagado.
+    pub(crate) energy: Option<WindowsEnergy>,
+    /// Último estado ya pasado a la isla; solo se copia si cambió.
+    pub(crate) energy_last: dokka_model::EnergyState,
     /// El error de salidas de audio ya se avisó una vez.
     pub(crate) audio_error_logged: bool,
     pub(crate) previews: Previews,
@@ -131,6 +136,8 @@ impl DockSession {
             background_revision: 0,
             background_error_logged: false,
             batteries: None,
+            energy: None,
+            energy_last: dokka_model::EnergyState::default(),
             audio_error_logged: false,
             previews: Previews::new(Arc::clone(&theme)),
             foreground: None,

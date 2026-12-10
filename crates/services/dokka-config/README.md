@@ -11,11 +11,12 @@ las preferencias en `%APPDATA%\Dokka\preferences.txt` (`PreferencesFile`,
 `menubar.music`, `menubar.language`, `menubar.search`, `menubar.control_center`,
 `menubar.background_apps`, `menubar.battery_bar` (`icon`/`icon_percent`),
 `menubar.battery_panel` (`list`/`rings`), `menubar.battery_receivers`,
+`menubar.battery_energy`,
 `menubar.hidden_controls` (nombres en minúsculas
 separados por comas, en el orden de fábrica; lo desconocido se ignora y vacío
 es nada oculto), `menubar.battery_bar` (`icon` o `percent`), `menubar.battery_panel`
-(`rings` o `list`), `menubar.battery_receivers` (`true` o `false`; lo desconocido
-deja el defecto), `menubar.order` (`battery,volume,network,music,background_apps,language,search,control_center`
+(`rings` o `list`), `menubar.battery_receivers` (`true` o `false`), `menubar.battery_energy`
+(`true` o `false`; lo desconocido deja el defecto), `menubar.order` (`battery,volume,network,music,background_apps,language,search,control_center`
 de izquierda a derecha; un orden guardado sin `battery` se completa sin perder el orden del usuario), `general.hour_24` y `general.week_starts_monday`
 (formato de 24 horas y semana desde el lunes, propios de Dokka), `updates.automatic` y
 `updates.test_versions` (buscar versiones al abrir y una vez al día, y ofrecer

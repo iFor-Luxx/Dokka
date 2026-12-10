@@ -73,8 +73,8 @@ pub(crate) fn run_menubar_action(
         MenubarAction::OpenSoundSettings => {
             crate::menubar_volume::open_sound_settings(session, surface)?;
         }
-        MenubarAction::SetEnergyMode(_) => {
-            // se conecta con dokka-win-power en la siguiente tarea
+        MenubarAction::SetEnergyMode(mode) => {
+            crate::menubar_energy::set_energy_mode(session, mode);
         }
         MenubarAction::OpenBatterySettings => {
             crate::menubar_battery::open_battery_settings(session, surface)?;
