@@ -18,9 +18,11 @@ El volumen trae además la salida activa (`AudioOutput`). Los controles del cent
 por defecto) viven en `control_item.rs`; `MenubarPreferences.hidden_controls` dice
 cuáles no se ven. La barra trae además la batería (`MenubarItem::Battery`, el
 primero en `FACTORY_ORDER`, con `battery` encendido por defecto, `battery_bar`
-`Icon` o `IconAndPercent`, `battery_panel` `List` o `Rings`, `battery_receivers` y
-`battery_energy`;
-`DeviceBattery` con `BatteryKind` es el último dato de cada aparato).
+`Icon` o `IconAndPercent`, `battery_panel` `List` o `Rings`, `battery_receivers`,
+`battery_energy` y `volume_apps` (volumen por app, encendido por defecto);
+`DeviceBattery` con `BatteryKind` es el último dato de cada aparato). Las apps
+que suenan (`AudioApp`: id estable, nombre, ejecutable, nivel, silencio y
+salida opcional) las guarda la barra para el mezclador del volumen.
 La energía del equipo (`EnergyState`: enchufado, minutos para cargarse, `mode`
 opcional y `apps` que más gastan como `EnergyApp` con `EnergyMode`) la guarda
 la barra para el panel de batería.

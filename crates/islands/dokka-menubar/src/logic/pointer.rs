@@ -14,6 +14,10 @@ impl Menubar {
         self.update_hovered = false;
         self.update_button = None;
         self.volume_hovered = None;
+        if let Some(menu) = self.volume_menu.as_mut() {
+            menu.highlighted = None;
+            menu.held_from = None;
+        }
         self.network_hovered = None;
         self.language_hovered = None;
         self.background_hovered = None;
@@ -63,7 +67,7 @@ impl Menubar {
         self.update_hovered = self.update_hit(bar_width, x, y);
         self.update_button = None;
         match self.tray_kind() {
-            Some(super::TrayKind::Volume) => self.volume_hover(x, y),
+            Some(super::TrayKind::Volume) => self.volume_hover(x, y, bar_width),
             Some(super::TrayKind::Network) => self.network_hover(x, y),
             Some(super::TrayKind::Language) => self.language_hover(x, y),
             Some(super::TrayKind::Background) => self.background_hover(x, y),

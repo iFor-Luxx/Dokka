@@ -225,6 +225,12 @@ pub(crate) fn apply_menubar(preferences: &mut Preferences, key: &str, value: &st
             }
             true
         }
+        "menubar.volume_apps" => {
+            if let Some(parsed) = parse_bool(value) {
+                preferences.menubar.volume_apps = parsed;
+            }
+            true
+        }
         _ => false,
     }
 }
@@ -273,6 +279,10 @@ pub(crate) fn render_menubar(preferences: &Preferences) -> Vec<(&'static str, St
         (
             "menubar.battery_energy",
             format_bool(preferences.menubar.battery_energy),
+        ),
+        (
+            "menubar.volume_apps",
+            format_bool(preferences.menubar.volume_apps),
         ),
     ]
 }

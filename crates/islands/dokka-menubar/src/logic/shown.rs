@@ -17,6 +17,7 @@ impl Menubar {
         let control_cells_changed = self.shown.control_cells != shown.control_cells;
         let bar_changed = self.shown.battery_bar != shown.battery_bar;
         let panel_changed = self.shown.battery_panel != shown.battery_panel;
+        let volume_apps_changed = self.shown.volume_apps != shown.volume_apps;
         self.shown = shown;
         if order_changed && self.tray.is_some() {
             self.close_tray();
@@ -42,6 +43,13 @@ impl Menubar {
         }
         if panel_changed && self.tray_kind() == Some(TrayKind::Battery) {
             self.resize_battery();
+        }
+        if volume_apps_changed && self.tray_kind() == Some(TrayKind::Volume) {
+            if !self.shown.volume_apps {
+                self.volume_menu = None;
+                self.volume_held = None;
+            }
+            self.resize_volume();
         }
     }
 

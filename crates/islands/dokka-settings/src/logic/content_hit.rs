@@ -199,6 +199,11 @@ pub(crate) fn battery_energy_switch_at(section: usize, width: f32, x: f32, y: f3
     battery_switch_row_at(section, width, x, y, 3)
 }
 
+/// Interruptor de volumen por app bajo el punto, si cae en él.
+pub(crate) fn volume_apps_switch_at(section: usize, width: f32, x: f32, y: f32) -> Option<()> {
+    battery_switch_row_at(section, width, x, y, 4)
+}
+
 /// Interruptor de la fila `row` de la tarjeta de batería bajo el punto.
 fn battery_switch_row_at(section: usize, width: f32, x: f32, y: f32, row: usize) -> Option<()> {
     if section != SECTION_MENUBAR {
@@ -219,6 +224,7 @@ pub(crate) fn content_control_at(section: usize, width: f32, x: f32, y: f32) -> 
         || battery_segment_at(section, width, x, y).is_some()
         || battery_switch_at(section, width, x, y).is_some()
         || battery_energy_switch_at(section, width, x, y).is_some()
+        || volume_apps_switch_at(section, width, x, y).is_some()
         || taskbar_switch_at(section, width, x, y).is_some()
         || dock_slider_at(section, width, x, y).is_some()
         || dock_segment_at(section, width, x, y).is_some()

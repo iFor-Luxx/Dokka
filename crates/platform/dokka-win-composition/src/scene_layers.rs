@@ -3,6 +3,7 @@ use windows::UI::Composition::{Compositor, ContainerVisual};
 use windows::core::Result;
 
 use crate::blur_stage::BlurStage;
+use crate::clipped_layers::ClippedLayers;
 use crate::cursor_layer::CursorLayer;
 use crate::divider_layer::DividerLayer;
 use crate::dot_layer::DotLayer;
@@ -52,6 +53,8 @@ pub(crate) struct SceneLayers {
     pub(crate) labels: Vec<LabelLayer>,
     pub(crate) overlay: Option<OverlayLayers>,
     pub(crate) submenu: Option<OverlayLayers>,
+    /// Lista recortada sobre el `overlay` (apps del volumen). Falla sola.
+    pub(crate) clipped: Option<ClippedLayers>,
     /// Gotas levantadas sobre el contenido y bajo la franja. Falla sola.
     pub(crate) lenses: Vec<LensLayer>,
     /// Franja difuminada bajo la cabecera, solo Preferencias. Falla sola.
@@ -164,6 +167,13 @@ impl SceneLayers {
             .as_ref()
             .map(|submenu| OverlayLayers::add(compositor, painter, &content, submenu))
             .transpose()?;
+        // La lista recortada va encima del `overlay` y debajo de las gotas:
+        // se inserta tras el submenú para que el menú quede encima de ella.
+        // Si falla, solo ella se pierde.
+        let clipped = scene
+            .clipped
+            .as_ref()
+            .and_then(|clipped| ClippedLayers::add(compositor, painter, &content, clipped).ok());
         // Van al final para quedar por encima de los iconos.
         let labels = scene
             .labels
@@ -212,6 +222,7 @@ impl SceneLayers {
             labels,
             overlay,
             submenu,
+            clipped,
             lenses,
             veil,
         };

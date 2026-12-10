@@ -59,8 +59,9 @@ Barra superior: ocho filas reordenables (Batería, Volumen, Red, Música,
 Idioma, Buscar, Centro de control y Apps en segundo plano) en una tarjeta,
 cada una con agarre a la izquierda (seis puntos verticales en color
 secundario), nombre e interruptor; debajo, el grupo "Batería" con dos
-segmentados ("Solo icono" o "Con porcentaje" y "Anillos" o "Lista") y el
-interruptor "Leer accesorios con receptor USB"; debajo, texto pequeño secundario que
+segmentados ("Solo icono" o "Con porcentaje" y "Anillos" o "Lista") y los
+interruptores "Leer accesorios con receptor USB", "Energía y modos
+(portátiles)" y "Volumen por app"; debajo, texto pequeño secundario que
 explica el arrastre. Arrastrar desde cualquier punto de la fila salvo el
 interruptor cambia el orden: tras unos 4 px la fila sigue al cursor en
 vertical, resaltada en plano, sin salirse de la tarjeta y dejando el hueco

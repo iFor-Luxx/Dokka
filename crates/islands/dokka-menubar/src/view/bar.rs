@@ -2,15 +2,16 @@
 
 use dokka_components::calendar_panel::{calendar_month, calendar_panel, calendar_pill_props};
 use dokka_components::menu_panel::submenu_overlay;
-use dokka_scene::{Icon, IconImage, Panel, Rect, Scene, Text, TextAlign};
-use dokka_theme::{menubar as measures, typography};
+use dokka_scene::{Panel, Rect, Scene};
+use dokka_theme::menubar as measures;
 
 use crate::Menubar;
 
 impl Menubar {
     /// Franja de lado a lado con icono, app, fila derecha y hora; el menú,
-    /// el calendario o el panel provisional va en `overlay` (nunca dos) y la
-    /// galería del modo editar, si está abierta, en `submenu` encima del centro.
+    /// el calendario o el panel provisional va en `overlay` (nunca dos), el
+    /// menú de salidas del volumen o la galería del modo editar en `submenu`
+    /// encima del centro y las gotas en `lifted` con el mezclador en `clipped`.
     pub fn scene(&self, bar_width: f32, screen_height: f32) -> Scene {
         let bar = Rect {
             x: 0.0,
@@ -43,8 +44,8 @@ impl Menubar {
             },
             panels: Vec::new(),
             flat_panels,
-            lifted: Vec::new(),
-            clipped: None,
+            lifted: self.volume_lifted(),
+            clipped: self.volume_clipped(),
             icons,
             dots: self.update_dot(bar_width).into_iter().collect(),
             dividers: Vec::new(),
@@ -58,7 +59,9 @@ impl Menubar {
                 .or_else(|| self.calendar_overlay(bar_width))
                 .or_else(|| self.tray_overlay())
                 .or_else(|| self.update_overlay()),
-            submenu: self.gallery_overlay(bar_width, screen_height),
+            submenu: self
+                .gallery_overlay(bar_width, screen_height)
+                .or_else(|| self.volume_menu_overlay(bar_width, screen_height)),
             panel_shadow: None,
             opacity: 1.0,
             scale: 1.0,
@@ -140,6 +143,15 @@ impl Menubar {
                     margin,
                 ));
             }
+            // El menú de salidas cuelga fuera del panel: también recibe ratón.
+            if let Some(menu) = self.volume_menu_bounds(Rect {
+                x: 0.0,
+                y: 0.0,
+                width: bar_width,
+                height: screen_height,
+            }) {
+                areas.push(expand(menu, measures::PANEL_SHADOW_ROOM));
+            }
         } else if let Some(bounds) = self.update_bounds() {
             areas.push(Rect {
                 x: bounds.x,
@@ -154,91 +166,6 @@ impl Menubar {
             areas.extend(self.control_drag_zones(bar_width, screen_height));
         }
         areas
-    }
-
-    fn mark_icon(&self) -> Icon {
-        Icon {
-            x: measures::SIDE_PADDING,
-            y: (measures::HEIGHT - measures::ICON_SIDE) / 2.0,
-            side: measures::ICON_SIDE,
-            image: Some(IconImage::Drawing(std::sync::Arc::clone(&self.icon))),
-            placeholder: self.theme.menubar.background,
-            placeholder_radius: 0.0,
-        }
-    }
-
-    fn highlight_panel(&self) -> Panel {
-        let visible = self.icon_hovered || self.menu.is_some();
-        Panel {
-            bounds: if visible {
-                self.icon_hover_bounds()
-            } else {
-                Rect {
-                    x: 0.0,
-                    y: 0.0,
-                    width: 0.0,
-                    height: 0.0,
-                }
-            },
-            corner_radius: measures::HOVER_RADIUS,
-            border_width: 0.0,
-            tint: self.theme.menubar.hover,
-            border: self.theme.menubar.hover,
-        }
-    }
-
-    fn clock_highlight_panel(&self, bar_width: f32) -> Panel {
-        let visible = self.clock_hovered || self.calendar.is_some();
-        let bounds = if visible {
-            self.clock_hover_bounds(bar_width)
-        } else {
-            Rect {
-                x: 0.0,
-                y: 0.0,
-                width: 0.0,
-                height: 0.0,
-            }
-        };
-        Panel {
-            bounds,
-            corner_radius: capsule_radius(bounds),
-            border_width: 0.0,
-            tint: self.theme.menubar.hover,
-            border: self.theme.menubar.hover,
-        }
-    }
-
-    fn bar_texts(&self, bar_width: f32) -> Vec<Text> {
-        let mut texts = Vec::new();
-        if !self.app_name.is_empty() {
-            texts.push(Text {
-                x: measures::SIDE_PADDING + measures::ICON_SIDE + measures::ICON_GAP,
-                center_y: measures::HEIGHT / 2.0,
-                content: self.app_name.clone(),
-                size: typography::MENU_SIZE,
-                is_bold: true,
-                color: self.theme.menubar.text,
-                align: TextAlign::Left,
-            });
-        }
-        if let Some(language) = self.tray_language_text(bar_width) {
-            texts.push(language);
-        }
-        if let Some(battery) = self.tray_battery_text(bar_width) {
-            texts.push(battery);
-        }
-        if !self.clock.is_empty() {
-            texts.push(Text {
-                x: bar_width - measures::SIDE_PADDING - measures::CLOCK_SLOT / 2.0,
-                center_y: measures::HEIGHT / 2.0,
-                content: self.clock.clone(),
-                size: typography::MENU_SIZE,
-                is_bold: false,
-                color: self.theme.menubar.text,
-                align: TextAlign::Center,
-            });
-        }
-        texts
     }
 
     fn menu_overlay(&self) -> Option<dokka_scene::Overlay> {
@@ -266,15 +193,6 @@ impl Menubar {
             &pill,
         ))
     }
-}
-
-/// Cápsula translúcida como en Tahoe: extremos totalmente redondos.
-/// Con tamaño cero, el radio es cero para no superar la mitad del lado.
-fn capsule_radius(bounds: Rect) -> f32 {
-    if bounds.width <= 0.0 || bounds.height <= 0.0 {
-        return 0.0;
-    }
-    (bounds.width / 2.0).min(bounds.height / 2.0)
 }
 
 /// Región con el aire de la sombra alrededor para no recortarla.

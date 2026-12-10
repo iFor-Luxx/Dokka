@@ -52,6 +52,10 @@ pub(crate) struct DockSession {
     pub(crate) energy_last: dokka_model::EnergyState,
     /// El error de salidas de audio ya se avisó una vez.
     pub(crate) audio_error_logged: bool,
+    /// Lector de volumen por app; `None` si no arrancó. Nace apagado.
+    pub(crate) volume_apps: Option<dokka_win_audio_apps::WindowsAudioApps>,
+    /// Última lista ya pasada a la isla; solo se copia si cambió.
+    pub(crate) volume_apps_last: Vec<dokka_model::AudioApp>,
     pub(crate) previews: Previews,
     /// Ventana al frente en el último `Refresh`: otro primer plano también
     /// pide cerrar el panel, aunque la lista siga igual.
@@ -139,6 +143,8 @@ impl DockSession {
             energy: None,
             energy_last: dokka_model::EnergyState::default(),
             audio_error_logged: false,
+            volume_apps: None,
+            volume_apps_last: Vec::new(),
             previews: Previews::new(Arc::clone(&theme)),
             foreground: None,
             dock_apps: None,
@@ -238,6 +244,7 @@ impl DockSession {
             || self.previews.is_waiting()
             || self.menubar.is_control_closing()
             || self.menubar.is_control_moving()
+            || self.menubar.is_volume_animating()
             || (self.launchpad.is_open() && self.launchpad.is_moving())
             || (self.launchpad.is_open() && self.launchpad.is_zooming())
             || (self.settings.is_open() && self.settings.switches_animating())

@@ -3,6 +3,7 @@
 
 mod blur_effect;
 mod blur_stage;
+mod clipped_layers;
 mod composition_error;
 mod controls_layer;
 mod cursor_layer;

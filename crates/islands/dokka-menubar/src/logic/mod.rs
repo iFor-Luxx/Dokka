@@ -1,4 +1,5 @@
 mod background;
+mod basics;
 mod battery;
 mod calendar;
 mod click;
@@ -28,6 +29,9 @@ mod shown;
 mod tray;
 mod update;
 mod volume;
+mod volume_apps;
+mod volume_menu;
+mod volume_tick;
 
 pub(crate) use calendar::{OpenCalendar, calendar_panel_for};
 pub use clock::clock_text;
@@ -41,3 +45,4 @@ pub(crate) use network::network_type;
 pub(crate) use tray::OpenTray;
 pub use tray::TrayKind;
 pub use update::UpdateRequest;
+pub(crate) use volume_menu::VolumeOutputMenu;

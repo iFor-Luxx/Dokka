@@ -38,8 +38,16 @@ impl SceneLayers {
             (None, None) => true,
             _ => false,
         };
+        // La lista recortada crece por fotogramas al desplegarse: el área
+        // la aplica `update` sin reconstruir; solo su cantidad reconstruye.
+        let same_clipped = match (&self.clipped, &scene.clipped) {
+            (Some(layers), Some(clipped)) => layers.matches(clipped),
+            (None, None) => true,
+            _ => false,
+        };
         same_overlay
             && same_submenu
+            && same_clipped
             && self.panel_style == panel_style_of(&scene.panel)
             && self.panel_shadow_spec == scene.panel_shadow
             && veil_matches(&self.veil, &scene.header_veil)
@@ -101,6 +109,10 @@ impl SceneLayers {
         }
         if let (Some(layers), Some(submenu)) = (&mut self.submenu, &scene.submenu) {
             layers.update(compositor, painter, submenu)?;
+        }
+        if let (Some(layers), Some(clipped)) = (&mut self.clipped, &scene.clipped) {
+            // Si falla, solo ella se pierde: el resto sigue actualizado.
+            let _ = layers.update(compositor, painter, clipped);
         }
         sync_labels(&mut self.labels, compositor, painter, &scene.labels)?;
         sync_lenses(

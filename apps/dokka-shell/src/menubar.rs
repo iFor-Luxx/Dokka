@@ -67,7 +67,15 @@ pub(crate) fn render_menubar(
     // de dibujar para que nada quede cortado, también si lo dibujado no
     // cambió (un clic sin efecto la pudo devolver a su alto normal con
     // `reset_menubar_window`); si todo cabe no se toca.
-    if let Some(height) = session.menubar.control_window_height(width, screen_height) {
+    let control_height = session.menubar.control_window_height(width, screen_height);
+    let volume_height = session.menubar.volume_window_height(screen_height);
+    let needed = match (control_height, volume_height) {
+        (Some(first), Some(second)) => Some(first.max(second)),
+        (first @ Some(_), None) => first,
+        (None, second @ Some(_)) => second,
+        (None, None) => None,
+    };
+    if let Some(height) = needed {
         surface.menubar_set_window_height(height);
     }
     let finger = session.menubar.painted();
@@ -108,6 +116,7 @@ pub(crate) fn reset_menubar_window(session: &DockSession, surface: &mut Surface)
 /// que la barra tome el foco).
 fn refresh_panels(session: &mut DockSession) {
     crate::menubar_volume::refresh_volume(session);
+    crate::menubar_volume_apps::refresh_volume_apps(session);
     crate::menubar_brightness::refresh_brightness(session);
     crate::menubar_music::refresh_music(session);
     crate::menubar_battery::refresh_battery(session);
@@ -213,15 +222,29 @@ pub(crate) fn handle_menubar_event(
         }
         SurfaceEvent::MenubarEnter => {
             session.menubar.note_control_used();
-            crate::menubar_search::confirm_search(session, surface)?;
+            if session.menubar.volume_menu_open() {
+                if let Some(action) = session.menubar.confirm_volume_menu() {
+                    run_menubar_action(session, surface, action)?;
+                }
+            } else {
+                crate::menubar_search::confirm_search(session, surface)?;
+            }
         }
         SurfaceEvent::MenubarUp => {
             session.menubar.note_control_used();
-            crate::menubar_search::step_search_up(session);
+            if session.menubar.volume_menu_open() {
+                session.menubar.step_volume_menu(false);
+            } else {
+                crate::menubar_search::step_search_up(session);
+            }
         }
         SurfaceEvent::MenubarDown => {
             session.menubar.note_control_used();
-            crate::menubar_search::step_search_down(session);
+            if session.menubar.volume_menu_open() {
+                session.menubar.step_volume_menu(true);
+            } else {
+                crate::menubar_search::step_search_down(session);
+            }
         }
         SurfaceEvent::MenubarDismissed => {
             crate::menubar_dismiss::dismiss_menubar(session, surface);

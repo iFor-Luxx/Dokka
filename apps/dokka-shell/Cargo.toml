@@ -22,6 +22,7 @@ dokka-theme.workspace = true
 dokka-updater.workspace = true
 dokka-updates.workspace = true
 dokka-win-apps.workspace = true
+dokka-win-audio-apps.workspace = true
 dokka-win-audio-output.workspace = true
 dokka-win-battery.workspace = true
 dokka-win-power.workspace = true

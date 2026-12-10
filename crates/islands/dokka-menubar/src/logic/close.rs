@@ -10,6 +10,13 @@ impl Menubar {
         self.control_dismiss = None;
         self.tray_hovered = None;
         self.volume_hovered = None;
+        self.volume_held = None;
+        self.volume_menu = None;
+        self.volume_swell.release();
+        // La lente vuelve sola por fotogramas; se suelta sin cruzar.
+        if self.volume_mute.is_pressed() {
+            self.volume_mute.release();
+        }
         self.network_hovered = None;
         self.language_hovered = None;
         self.background_hovered = None;

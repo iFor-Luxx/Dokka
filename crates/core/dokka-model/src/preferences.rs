@@ -116,6 +116,8 @@ pub struct MenubarPreferences {
     pub battery_receivers: bool,
     /// Energía y modos con sus apps (portátiles); apagado no se consulta nada.
     pub battery_energy: bool,
+    /// Volumen por app en "Opciones avanzadas"; apagado no se consulta nada.
+    pub volume_apps: bool,
     /// Orden de izquierda a derecha en la barra; cada icono aparece una vez.
     /// La hora no se ordena: va siempre al final.
     pub order: [MenubarItem; 8],
@@ -167,6 +169,7 @@ impl Default for MenubarPreferences {
             battery_panel: BatteryPanelStyle::List,
             battery_receivers: true,
             battery_energy: true,
+            volume_apps: true,
             order: MenubarItem::FACTORY_ORDER,
             hidden_controls: HiddenControls::empty(),
             control_cells: ControlCells::default(),

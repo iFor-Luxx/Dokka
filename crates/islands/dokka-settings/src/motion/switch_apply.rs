@@ -49,6 +49,12 @@ pub(crate) fn apply_switch_on(
             settings.values_mut().preferences = preferences;
             SettingsAction::Changed(preferences)
         }
+        PaintedControl::VolumeApps => {
+            let mut preferences = settings.preferences();
+            preferences.menubar.volume_apps = on;
+            settings.values_mut().preferences = preferences;
+            SettingsAction::Changed(preferences)
+        }
         PaintedControl::TaskbarSwitch => {
             settings.values_mut().taskbar_auto = on;
             SettingsAction::TaskbarAuto(on)
