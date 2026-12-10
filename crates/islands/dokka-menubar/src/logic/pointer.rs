@@ -17,6 +17,7 @@ impl Menubar {
         if let Some(menu) = self.volume_menu.as_mut() {
             menu.highlighted = None;
             menu.held_from = None;
+            menu.pushed_from = None;
         }
         self.network_hovered = None;
         self.language_hovered = None;

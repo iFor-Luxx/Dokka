@@ -63,7 +63,10 @@ actualizan por fotograma tamaño, tinte, borde y radio sin reconstruir la ventan
 fotograma tamaño, tinte y radio sin reconstruir y el panel crece de alto sin
 parpadear (`overlay_layer_update`: `matches` solo exige la misma cantidad de
 planos). Las gotas (`Scene.lifted`) también las pide el volumen, con la misma
-sombra del interruptor.
+sombra del interruptor. El menú compacto a medio abrir se pinta con su gota
+(`dropdown_drop.rs`: traducción de `compact.rs` de la librería —`clip_outline`,
+`lean`, `content`, `face_on_the_drop`, `paint`, `flex`— sobre el cristal de
+contorno libre de `fluid_layer`).
 
 **No hace:** no decide qué dibujar ni crea ventanas. Las miniaturas siempre quedan por encima del resto.
 Todavía no se recupera si falla la tarjeta gráfica.

@@ -31,6 +31,7 @@ mod update;
 mod volume;
 mod volume_apps;
 mod volume_menu;
+mod volume_menu_input;
 mod volume_tick;
 
 pub(crate) use calendar::{OpenCalendar, calendar_panel_for};

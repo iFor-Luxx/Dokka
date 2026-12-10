@@ -143,29 +143,29 @@ impl Menubar {
 /// Botón redondo con tres puntos, como el compacto de la librería.
 fn output_button_icon(theme: &dokka_theme::Theme, button: Rect, hovered: bool) -> Icon {
     use dokka_scene::{Color, Drawing, Shape};
-    let dot = |x: f32, color: Color| Shape::Circle {
-        x,
-        y: 50.0,
-        radius: 8.0,
-        color,
-    };
+    let mut tint = Color::rgba(255, 255, 255, 150);
+    if hovered {
+        tint = Color {
+            alpha: tint.alpha.saturating_add(40),
+            ..tint
+        };
+    }
     let image = Drawing {
-        shapes: vec![
-            dot(26.0, theme.tray.text),
-            dot(50.0, theme.tray.text),
-            dot(74.0, theme.tray.text),
-        ],
+        shapes: vec![Shape::Glyph {
+            glyph: char::from(lucide_icons::Icon::Ellipsis),
+            x: 50.0,
+            y: 50.0,
+            size: 100.0,
+            color: theme.tray.text,
+        }],
     };
+    let side = dokka_theme::menu::DROPDOWN_DOTS_SIDE;
     Icon {
-        x: button.x,
-        y: button.y,
-        side: button.width.min(button.height).max(1.0),
+        x: button.x + (button.width - side) / 2.0,
+        y: button.y + (button.height - side) / 2.0,
+        side,
         image: Some(IconImage::Drawing(Arc::new(image))),
-        placeholder: if hovered {
-            theme.tray.hover
-        } else {
-            theme.tray.track
-        },
+        placeholder: tint,
         placeholder_radius: button.height / 2.0,
     }
 }

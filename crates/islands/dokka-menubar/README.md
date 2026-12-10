@@ -83,8 +83,8 @@ Cada panel usa su pieza de `dokka-components` (una carpeta por panel con
 |---|---|
 | `volume.rs` | `open_volume` (mide y coloca), `set_volume`, `set_audio_outputs` (recoloca el alto), gesto de botón abajo y arrastre del deslizador con `VolumeSetLevel` en vivo, `ChooseOutput` por índice; el silencio cruza en lente con `VolumeToggleMute` y "Opciones avanzadas" despliega el mezclador |
 | `volume_apps.rs` | `set_audio_apps` (guarda apps e iconos, recoloca el alto), `audio_app_id`, `audio_app_output_id` y clic en filas de app (`VolumeSetAppLevel`, `VolumeToggleAppMute`) |
-| `volume_menu.rs` | menú de salidas de una app como `dropdown_menu` compacto (`open_volume_menu`, resaltado, `volume_menu_click` con `VolumeSetAppOutput`, `volume_submenu` en el `submenu`) |
-| `volume_tick.rs` | `tick_volume` (tiradores, interruptor, despliegue y menú) e `is_volume_animating`; `volume_window_height` para que la superficie quepa al desplegar |
+| `volume_menu.rs` + `volume_menu_input.rs` | menú de salidas de una app como `dropdown_menu` compacto de la librería (`OutputMenu`: `open`, `plate` que se desliza, `flex` al pulsar, `held_from`/`pushed_from`, gota al abrir/cerrar; `volume_submenu` en el `submenu` con su sombra) |
+| `volume_tick.rs` | `tick_volume` (tiradores, interruptor, despliegue con `Glide` de 0 a 100 y menú) e `is_volume_animating` (pide fotogramas desde el primer instante); `volume_window_height` para que la superficie quepa al desplegar |
 | `network.rs` | `open_network`, `set_network`, clic en ajustes |
 | `language.rs` | `open_language`, `set_languages`, elección de idioma |
 | `music.rs` | `open_music`, `set_now_playing` (canción y carátula), botón anterior/pausa/siguiente; expone `artwork` para reutilizarla |

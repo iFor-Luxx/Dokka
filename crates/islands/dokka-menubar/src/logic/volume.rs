@@ -109,19 +109,40 @@ impl Menubar {
 
     /// Botón abajo: el deslizador fija el nivel ya y abre su gota; el
     /// silencio empieza a hincharse; la salida de una app abre su menú.
-    /// Con el menú abierto, solo cambia a otra app.
+    /// Con el menú abierto, dentro lo deja pulsado y fuera lo cierra.
     pub(crate) fn volume_press(&mut self, x: f32, y: f32) -> Option<MenubarAction> {
+        if self.volume_menu_open() {
+            let screen = dokka_scene::Rect {
+                x: 0.0,
+                y: 0.0,
+                width: 10_000.0,
+                height: 10_000.0,
+            };
+            if self
+                .volume_menu_bounds(screen)
+                .is_some_and(|bounds| contains_point(bounds, x, y))
+            {
+                self.volume_menu_hover(x, y, screen.width);
+                if let Some(menu) = self.volume_menu.as_mut() {
+                    menu.pushed_from = Some((x, y));
+                }
+                return None;
+            }
+            let bounds = self.tray_bounds()?;
+            let apps = self.app_volumes();
+            let mixer = self.volume_mixer_for(&apps);
+            let hit = volume_panel_hit(bounds, x, y, &self.audio_outputs, mixer.as_ref())?;
+            if let VolumePanelHit::AppOutputs(index) = hit {
+                self.open_volume_menu(index, (x, y));
+            } else if let Some(menu) = self.volume_menu.as_mut() {
+                menu.drop.set(false);
+            }
+            return None;
+        }
         let bounds = self.tray_bounds()?;
         let apps = self.app_volumes();
         let mixer = self.volume_mixer_for(&apps);
         let hit = volume_panel_hit(bounds, x, y, &self.audio_outputs, mixer.as_ref())?;
-        // Con el menú abierto, solo se cambia a otra app.
-        if self.volume_menu_open() {
-            if let VolumePanelHit::AppOutputs(index) = hit {
-                self.open_volume_menu(index, (x, y));
-            }
-            return None;
-        }
         match hit {
             VolumePanelHit::Slider(level) => {
                 self.dragging_slider = true;
@@ -212,6 +233,8 @@ impl Menubar {
             Some(VolumePanelHit::Settings) => Some(MenubarAction::OpenSoundSettings),
             Some(VolumePanelHit::Advanced) => {
                 self.volume_mixer_target = !self.volume_mixer_target;
+                let target = if self.volume_mixer_target { 100.0 } else { 0.0 };
+                self.volume_mixer_open.set_target(target);
                 if !self.volume_mixer_target {
                     self.volume_menu = None;
                 }
@@ -248,8 +271,7 @@ impl Menubar {
 
 /// Deja a tamaño cero el tirador en lente del `overlay`, sin cambiar el
 /// número de planos: su cristal va en `scene.lifted`.
-fn zero_overlay_knob(overlay: &mut Overlay, props: &VolumePanelProps) {
-    use dokka_scene::Rect;
+fn zero_overlay_knob(overlay: &mut Overlay, props: &VolumePanelProps) {    use dokka_scene::Rect;
     let zero = Rect {
         x: 0.0,
         y: 0.0,
@@ -267,4 +289,8 @@ fn zero_overlay_knob(overlay: &mut Overlay, props: &VolumePanelProps) {
     if props.mute_switch.lift() > 0.0 {
         overlay.flat_panels[5].bounds = zero;
     }
+}
+
+fn contains_point(area: dokka_scene::Rect, x: f32, y: f32) -> bool {
+    x >= area.x && x <= area.x + area.width && y >= area.y && y <= area.y + area.height
 }

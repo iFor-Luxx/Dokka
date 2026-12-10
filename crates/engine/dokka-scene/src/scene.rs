@@ -1,6 +1,6 @@
 use crate::{
-    ClippedPieces, Divider, Dot, HeaderVeil, Icon, Label, LiftedPiece, Overlay, Panel, Shadow,
-    Text, TextCursor, Thumbnail,
+    ClippedPieces, Divider, Dot, DropdownDropMenu, HeaderVeil, Icon, Label, LiftedPiece, Overlay,
+    Panel, Shadow, Text, TextCursor, Thumbnail,
 };
 
 /// Todo lo que muestra una superficie.
@@ -37,7 +37,11 @@ pub struct Scene {
     pub highlight: Option<Panel>,
     pub overlay: Option<Overlay>,
     /// Segundo panel del menú (submenú), sobre el principal y sin punta.
+    /// Mientras se abre o se cierra va `None` y la gota va en `menu_drop`.
     pub submenu: Option<Overlay>,
+    /// Gota del menú compacto a medio camino, sobre el `overlay` y la lista
+    /// recortada. Solo el volumen la pide; el resto va `None`.
+    pub menu_drop: Option<DropdownDropMenu>,
     /// Cuánto se ve toda la escena, de 0 (oculta) a 1 (reposo). El dock siempre vale 1.
     pub opacity: f32,
     /// Escala del contenido sobre el fondo, con origen en el centro del fondo.

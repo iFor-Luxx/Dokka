@@ -1,33 +1,96 @@
-//! Menú de salidas de una app: abre, resalta, elige y cierra.
+//! Menú de salidas de una app: es el Dropdown Menu compacto tal cual.
 //!
-//! Es el `dropdown_menu` compacto tal cual: filas con
-//! `volume_output_rows`, posición con `volume_output_menu_bounds` y
-//! traducción con `volume_output_choice`. Mientras está abierto se queda con
-//! la entrada; soltar sobre el botón que lo abrió no elige.
+//! Copia `demos/volume_panel/src/menu.rs` de la librería: mismos campos
+//! (`plate`, `flex`, `held_from`, `pushed_from`), mismos nombres y mismo
+//! orden. La entrada vive en `volume_menu_input`.
 
 use dokka_components::dropdown_menu::{
-    DropdownDrop, DropdownStyle, dropdown_menu, dropdown_menu_hit, dropdown_menu_next,
+    DropdownDrop, DropdownRow, DropdownStyle, IconBuilder, dropdown_menu, dropdown_menu_size,
 };
 use dokka_components::volume_panel::{
-    volume_output_button, volume_output_choice, volume_output_menu_bounds, volume_output_rows,
+    volume_output_button, volume_output_menu_bounds, volume_output_rows,
 };
-use dokka_scene::{Overlay, Rect};
+use dokka_icons::{headphones, monitor, speakers};
+use dokka_scene::{Rect, Shadow};
 
-use crate::{Menubar, MenubarAction};
+use crate::motion::{glide_plate, settle_flex};
+use crate::Menubar;
 
-/// Menú de salidas de una app del mezclador.
+/// Lo que hay que arrastrar desde el botón para elegir al soltar.
+pub(crate) const DRAG: f32 = 8.0;
+/// El icono de cada salida, en su orden, como en la demo.
+pub(crate) const DEVICES: [IconBuilder; 3] = [speakers, headphones, monitor];
+
+/// Menú de salidas de una app del mezclador, abierto o cerrándose.
 #[derive(Debug)]
 pub(crate) struct VolumeOutputMenu {
     /// App de cuyo botón salió.
     pub(crate) app: usize,
     pub(crate) drop: DropdownDrop,
     pub(crate) highlighted: Option<usize>,
+    /// Por dónde va el resaltado, que se desliza.
+    pub(crate) plate: Option<f32>,
+    /// Lo que cede al pulsarlo: escala y desplazamiento.
+    pub(crate) flex: (f32, f32, f32),
     /// Dónde se pulsó el botón, mientras no se suelte.
     pub(crate) held_from: Option<(f32, f32)>,
+    /// Dónde se pulsó el menú, mientras no se suelte.
+    pub(crate) pushed_from: Option<(f32, f32)>,
+    /// Huella del movimiento: cambia cada fotograma mientras la gota, el
+    /// resaltado o la flexión se mueven.
+    pub(crate) motion: u32,
 }
 
-/// Lo que hay que arrastrar desde el botón para elegir al soltar.
-const DRAG: f32 = 8.0;
+impl VolumeOutputMenu {
+    pub(crate) fn open(app: usize, from: (f32, f32)) -> Self {
+        let mut drop = DropdownDrop::default();
+        drop.set(true);
+        Self {
+            app,
+            drop,
+            highlighted: None,
+            plate: None,
+            flex: (1.0, 0.0, 0.0),
+            held_from: Some(from),
+            pushed_from: None,
+            motion: 1,
+        }
+    }
+
+    pub(crate) fn hovering(&self) -> bool {
+        self.highlighted.is_some()
+    }
+
+    /// Avanza la gota, el resaltado y la flexión; `true` si hay que repintar.
+    pub(crate) fn tick(
+        &mut self,
+        seconds: f32,
+        outputs: &[dokka_model::AudioOutput],
+        theme: &dokka_theme::Theme,
+    ) -> bool {
+        let top = self.highlighted.and_then(|index| {
+            let rows = volume_output_rows(outputs, &DEVICES, None);
+            let size = dropdown_menu_size(DropdownStyle::Compact, &rows);
+            let area = Rect {
+                x: 0.0,
+                y: 0.0,
+                width: size.width,
+                height: size.height,
+            };
+            let menu = dropdown_menu(theme, DropdownStyle::Compact, area, &rows, Some(index));
+            menu.highlight.map(|row| row.bounds.y)
+        });
+        let dropping = self.drop.tick(seconds);
+        let gliding = glide_plate(&mut self.plate, top, seconds);
+        let flexing = settle_flex(&mut self.flex, self.pushed_from.is_some(), seconds);
+        dropping || gliding || flexing
+    }
+
+    /// `true` si el menú abierto cubre ese punto.
+    pub(crate) fn covers(&self, bounds: Rect, x: f32, y: f32) -> bool {
+        self.drop.is_open() && contains(bounds, x, y)
+    }
+}
 
 impl Menubar {
     /// Abre el menú de salidas de la app desde su botón.
@@ -35,14 +98,7 @@ impl Menubar {
         if index >= self.audio_apps.len() {
             return;
         }
-        let mut drop = DropdownDrop::default();
-        drop.set(true);
-        self.volume_menu = Some(VolumeOutputMenu {
-            app: index,
-            drop,
-            highlighted: None,
-            held_from: Some(at),
-        });
+        self.volume_menu = Some(VolumeOutputMenu::open(index, at));
         self.volume_hovered = None;
     }
 
@@ -54,13 +110,13 @@ impl Menubar {
     }
 
     /// Filas del menú de la app abierta, con la elegida marcada.
-    fn menu_rows(&self) -> Option<Vec<dokka_components::dropdown_menu::DropdownRow>> {
+    pub(crate) fn menu_rows(&self) -> Option<Vec<DropdownRow>> {
         let menu = self.volume_menu.as_ref()?;
         let chosen = self.app_volumes().get(menu.app).and_then(|app| app.output);
-        Some(volume_output_rows(&self.audio_outputs, &[], chosen))
+        Some(volume_output_rows(&self.audio_outputs, &DEVICES, chosen))
     }
 
-    fn menu_button(&self, index: usize) -> Option<Rect> {
+    pub(crate) fn menu_button(&self, index: usize) -> Option<Rect> {
         let bounds = self.tray_bounds()?;
         let apps = self.app_volumes();
         let mixer = self.volume_mixer_for(&apps)?;
@@ -75,153 +131,22 @@ impl Menubar {
         Some(volume_output_menu_bounds(button, &rows, screen))
     }
 
-    /// Resalta la fila bajo el cursor con el menú abierto.
-    pub(crate) fn volume_menu_hover(&mut self, x: f32, y: f32, bar_width: f32) {
-        let screen = Rect {
-            x: 0.0,
-            y: 0.0,
-            width: bar_width,
-            height: 10_000.0,
-        };
-        let bounds = self.volume_menu_bounds(screen);
-        let rows = self.menu_rows();
-        let highlighted = match (bounds, rows) {
-            (Some(bounds), Some(rows)) => {
-                dropdown_menu_hit(DropdownStyle::Compact, &rows, bounds, x, y)
-            }
-            _ => None,
-        };
+    /// Tema del menú compacto, de la librería.
+    pub(crate) fn menu_theme(&self) -> dokka_theme::Theme {
+        let mut theme = (*self.theme).clone();
+        theme.menu.background = dokka_scene::Color::rgba(255, 255, 255, 150);
+        theme.menu.border = dokka_scene::Color::rgba(0, 0, 0, 26);
+        theme
+    }
+
+    /// Escape con el menú abierto: lo cierra con su gota.
+    pub fn cancel_volume_menu(&mut self) {
         if let Some(menu) = self.volume_menu.as_mut() {
-            menu.highlighted = highlighted;
+            menu.drop.set(false);
         }
     }
+}
 
-    /// Clic con el menú abierto: elige o cierra. Soltar sobre el botón que
-    /// lo abrió sin arrastrar lo deja abierto.
-    pub(crate) fn volume_menu_click(
-        &mut self,
-        x: f32,
-        y: f32,
-        bar_width: f32,
-        screen_height: f32,
-    ) -> Option<MenubarAction> {
-        let screen = Rect {
-            x: 0.0,
-            y: 0.0,
-            width: bar_width,
-            height: screen_height,
-        };
-        let bounds = self.volume_menu_bounds(screen)?;
-        let rows = self.menu_rows()?;
-        let row = dropdown_menu_hit(DropdownStyle::Compact, &rows, bounds, x, y);
-        let menu = self.volume_menu.as_mut()?;
-        // Desde el botón, solo cuenta si se arrastró hasta la opción.
-        let click_on_button = menu
-            .held_from
-            .take()
-            .is_some_and(|(from_x, from_y)| (x - from_x).hypot(y - from_y) <= DRAG);
-        if click_on_button {
-            return None;
-        }
-        let Some(row) = row else {
-            // Fuera del menú: se cierra sin elegir.
-            self.volume_menu = None;
-            return None;
-        };
-        let choice = volume_output_choice(row);
-        let choice = choice?;
-        let app = menu.app;
-        self.volume_menu = None;
-        Some(MenubarAction::VolumeSetAppOutput(app, choice))
-    }
-
-    /// El menú como `submenu` sobre el panel, con su resaltado.
-    pub(crate) fn volume_submenu(&self, screen: Rect) -> Option<Overlay> {
-        let menu = self.volume_menu.as_ref()?;
-        if !menu.drop.is_open() {
-            return None;
-        }
-        let rows = self.menu_rows()?;
-        let bounds = self.volume_menu_bounds(screen)?;
-        Some(dropdown_menu(
-            &self.theme,
-            DropdownStyle::Compact,
-            bounds,
-            &rows,
-            menu.highlighted,
-        ))
-    }
-
-    /// `true` si el punto cae en el menú abierto.
-    pub(crate) fn volume_menu_contains(&self, x: f32, y: f32, screen: Rect) -> bool {
-        let Some(bounds) = self.volume_menu_bounds(screen) else {
-            return false;
-        };
-        self.volume_menu_open()
-            && x >= bounds.x
-            && x <= bounds.x + bounds.width
-            && y >= bounds.y
-            && y <= bounds.y + bounds.height
-    }
-
-    /// Avanza la gota del menú; `true` mientras cambie.
-    pub(crate) fn tick_volume_menu(&mut self, seconds: f32) -> bool {
-        let Some(menu) = self.volume_menu.as_mut() else {
-            return false;
-        };
-        let moving = menu.drop.tick(seconds);
-        if !menu.drop.is_visible() {
-            self.volume_menu = None;
-        }
-        moving
-    }
-
-    /// Flechas del teclado: la siguiente opción del menú, dando la vuelta.
-    pub fn step_volume_menu(&mut self, down: bool) {
-        let rows = self.menu_rows();
-        let Some(menu) = self.volume_menu.as_mut() else {
-            return;
-        };
-        let Some(rows) = rows else {
-            return;
-        };
-        menu.highlighted = dropdown_menu_next(&rows, menu.highlighted, down);
-    }
-
-    /// Enter con el menú abierto: elige la opción resaltada.
-    pub fn confirm_volume_menu(&mut self) -> Option<MenubarAction> {
-        let menu = self.volume_menu.as_ref()?;
-        let row = menu.highlighted?;
-        let choice = volume_output_choice(row)?;
-        let app = menu.app;
-        self.volume_menu = None;
-        Some(MenubarAction::VolumeSetAppOutput(app, choice))
-    }
-
-    /// Clic con el menú de salidas abierto: es suyo aunque caiga fuera del
-    /// panel (elige o cierra sin tocar la fila). `None` si no le toca.
-    pub(crate) fn click_volume_menu(
-        &mut self,
-        x: f32,
-        y: f32,
-        bar_width: f32,
-        screen_height: f32,
-    ) -> Option<super::click::MenubarClick> {
-        if self.tray_kind() != Some(super::TrayKind::Volume) || !self.volume_menu_open() {
-            return None;
-        }
-        let screen = Rect {
-            x: 0.0,
-            y: 0.0,
-            width: bar_width,
-            height: screen_height,
-        };
-        if !self.tray_contains(x, y) && !self.volume_menu_contains(x, y, screen) {
-            return None;
-        }
-        if let Some(action) = self.volume_click(x, y, bar_width, screen_height) {
-            return Some(super::click::MenubarClick::Chosen(action));
-        }
-        Some(super::click::MenubarClick::TrayKept)
-    }
+pub(crate) fn contains(area: Rect, x: f32, y: f32) -> bool {
+    x >= area.x && x <= area.x + area.width && y >= area.y && y <= area.y + area.height
 }

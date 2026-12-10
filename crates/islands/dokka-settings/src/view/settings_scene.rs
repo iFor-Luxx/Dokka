@@ -176,6 +176,7 @@ pub fn settings_scene(theme: &Theme, settings: &mut Settings) -> Scene {
         header_veil: Some(veil),
         overlay: None,
         submenu: None,
+        menu_drop: None,
     };
     // La ventana exterior añade el aire de la sombra por cada lado: todo el
     // contenido se desplaza por él en este único sitio (golpes y hover usan

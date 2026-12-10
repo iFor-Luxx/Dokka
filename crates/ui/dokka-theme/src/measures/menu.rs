@@ -35,3 +35,12 @@ pub const SEPARATOR_HEIGHT: f32 = 11.0;
 pub const DIVIDER_HEIGHT: f32 = 1.0;
 /// Punta que apunta al sitio pulsado: centro x y altura (base = 2 × altura).
 pub const POINTER_HEIGHT: f32 = 9.0;
+/// Sombra del menú compacto, de la librería.
+pub const DROPDOWN_SHADOW_BLUR: f32 = 30.0;
+/// Desplazamiento de la sombra del menú compacto, de la librería.
+pub const DROPDOWN_SHADOW_OFFSET: (f32, f32) = (0.0, 12.0);
+/// Lado del icono de tres puntos del botón compacto, de la librería.
+pub const DROPDOWN_DOTS_SIDE: f32 = 20.0;
+/// Aire para que la sombra de la gota no se corte: desenfoque más
+/// desplazamiento más el margen con el que la plataforma la recorta.
+pub const DROPDOWN_SHADOW_ROOM: f32 = 46.0;

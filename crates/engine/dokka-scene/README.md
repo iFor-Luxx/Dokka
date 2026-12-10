@@ -51,5 +51,8 @@
 - `Shadow` es la sombra negra suave (color con su alfa, desenfoque y
   desplazamiento) que pide una `Scene` bajo su fondo o un `Overlay` bajo su
   fondo o sus piezas.
+- `dropdown_drop` son los datos puros del menú compacto a medio abrir: la gota
+  (`DropdownDropFrame` con los campos de `DropFrame` de la librería) más el
+  menú (`Overlay`), su botón (`trigger`) y su sombra.
 
 **No hace:** no dibuja ni habla con Windows. Las medidas son lógicas, sin escalar por DPI.

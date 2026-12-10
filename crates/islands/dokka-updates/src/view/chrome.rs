@@ -44,6 +44,7 @@ pub(super) fn base_scene(theme: &Theme) -> dokka_scene::Scene {
         header_veil: None,
         overlay: None,
         submenu: None,
+        menu_drop: None,
     }
 }
 

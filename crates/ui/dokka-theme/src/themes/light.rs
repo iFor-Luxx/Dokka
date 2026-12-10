@@ -48,6 +48,9 @@ pub fn light() -> Theme {
             highlighted_text: palette::white(255),
             highlight: palette::MACOS_BLUE,
             separator: palette::MENU_SEPARATOR,
+            dropdown_background: palette::DROPDOWN_LIGHT_BACKGROUND,
+            dropdown_border: palette::DROPDOWN_LIGHT_BORDER,
+            dropdown_shadow: palette::DROPDOWN_SHADOW,
         },
         launchpad: LaunchpadColors {
             background: palette::LAUNCHPAD_BACKGROUND,

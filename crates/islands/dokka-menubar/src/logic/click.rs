@@ -81,6 +81,26 @@ impl Menubar {
         self.volume_held = None;
         match self.tray_kind() {
             Some(super::TrayKind::Volume) if self.tray_contains(x, y) => self.volume_press(x, y),
+            Some(super::TrayKind::Volume) if self.volume_menu_open() => {
+                let screen = dokka_scene::Rect {
+                    x: 0.0,
+                    y: 0.0,
+                    width: 10_000.0,
+                    height: 10_000.0,
+                };
+                if self
+                    .volume_menu_bounds(screen)
+                    .is_some_and(|bounds| {
+                        x >= bounds.x
+                            && x <= bounds.x + bounds.width
+                            && y >= bounds.y
+                            && y <= bounds.y + bounds.height
+                    })
+                {
+                    self.volume_menu_press(x, y, screen.width);
+                }
+                None
+            }
             Some(super::TrayKind::ControlCenter) if self.tray_contains(x, y) => {
                 self.control_liquid_press(x, y);
                 self.control_press(x, y)

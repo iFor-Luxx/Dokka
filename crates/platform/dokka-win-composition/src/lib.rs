@@ -9,6 +9,7 @@ mod controls_layer;
 mod cursor_layer;
 mod divider_layer;
 mod dot_layer;
+mod dropdown_drop;
 mod fill_triangle;
 mod fit_thumbnail;
 mod fluid_layer;

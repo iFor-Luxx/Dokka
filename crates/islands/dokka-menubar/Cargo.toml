@@ -8,10 +8,12 @@ publish.workspace = true
 dokka-animation.workspace = true
 dokka-components.workspace = true
 dokka-icons.workspace = true
+dokka-liquid.workspace = true
 dokka-liquid-glass.workspace = true
 dokka-model.workspace = true
 dokka-scene.workspace = true
 dokka-theme.workspace = true
+lucide-icons.workspace = true
 
 [lints]
 workspace = true

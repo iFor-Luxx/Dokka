@@ -69,6 +69,10 @@ pub struct MenubarPainted {
     pub volume_menu_app: Option<usize>,
     pub volume_menu_highlighted: Option<usize>,
     pub volume_menu_open: bool,
+    pub volume_menu_visible: bool,
+    pub volume_menu_settled: bool,
+    pub volume_menu_plate: Option<f32>,
+    pub volume_menu_flex: (f32, f32, f32),
     pub network_kind: NetworkKind,
     pub network_name: String,
     pub network_online: bool,
@@ -141,6 +145,10 @@ impl PartialEq for MenubarPainted {
             && self.volume_menu_app == other.volume_menu_app
             && self.volume_menu_highlighted == other.volume_menu_highlighted
             && self.volume_menu_open == other.volume_menu_open
+            && self.volume_menu_visible == other.volume_menu_visible
+            && self.volume_menu_settled == other.volume_menu_settled
+            && self.volume_menu_plate == other.volume_menu_plate
+            && self.volume_menu_flex == other.volume_menu_flex
             && self.network_kind == other.network_kind
             && self.network_name == other.network_name
             && self.network_online == other.network_online
@@ -225,16 +233,17 @@ impl crate::Menubar {
             volume_swell_lift: self.volume_swell.lift(),
             volume_mute_position: self.volume_mute.position(),
             volume_mute_lift: self.volume_mute.lift(),
-            volume_mixer_open: self.volume_mixer_open,
+            volume_mixer_open: self.volume_mixer_open.value(),
             volume_held: self.volume_held,
             volume_apps: self.audio_apps.clone(),
             volume_app_icons: self.volume_app_icons.clone(),
             volume_menu_app: self.volume_menu.as_ref().map(|menu| menu.app),
             volume_menu_highlighted: self.volume_menu.as_ref().and_then(|menu| menu.highlighted),
-            volume_menu_open: self
-                .volume_menu
-                .as_ref()
-                .is_some_and(|menu| menu.drop.is_open()),
+            volume_menu_open: self.volume_menu.as_ref().is_some_and(|menu| menu.drop.is_open()),
+            volume_menu_visible: self.volume_menu.as_ref().is_some_and(|m| m.drop.is_visible()),
+            volume_menu_settled: self.volume_menu.as_ref().is_some_and(|m| m.drop.is_settled()),
+            volume_menu_plate: self.volume_menu.as_ref().and_then(|menu| menu.plate),
+            volume_menu_flex: self.volume_menu.as_ref().map(|m| m.flex).unwrap_or((1.0, 0.0, 0.0)),
             network_kind: self.network.kind,
             network_name: self.network.name.clone(),
             network_online: self.network.has_internet,

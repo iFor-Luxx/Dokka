@@ -72,7 +72,8 @@ pub use trash::trash_icon;
 pub use update_tray::{update_badge_icon, update_tray_icon};
 pub use update_window::{app_mark, status_error, status_ok, traffic_close_dot, traffic_dot};
 pub use volume::{
-    volume_high_icon, volume_low_icon, volume_muted_icon, volume_off_icon, volume_settings_icon,
+    volume_high_icon, volume_low_icon, volume_menu_dots_icon, volume_muted_icon, volume_off_icon,
+    volume_settings_icon,
 };
 
 pub use lucide_icons::LUCIDE_FONT_BYTES;

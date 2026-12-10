@@ -17,6 +17,7 @@ use dokka_components::volume_panel::Lens as VolumeLens;
 use dokka_components::volume_panel::Swell as VolumeSwell;
 use dokka_components::volume_panel::VolumePanelHit;
 use dokka_components::volume_panel::VolumePanelIcons;
+use dokka_liquid::Glide;
 use dokka_icons::{
     TrayIcons, control_center_calculator_icon, control_center_clock_icon,
     control_center_desktop_icon, control_center_lock_icon, control_center_play_icon,
@@ -73,8 +74,8 @@ pub struct Menubar {
     /// Apps que suenan para "Opciones avanzadas", con sus iconos.
     pub(crate) audio_apps: Vec<AudioApp>,
     pub(crate) volume_app_icons: Vec<Option<Arc<Bitmap>>>,
-    /// Cuánto está desplegado el mezclador, de 0 a 1.
-    pub(crate) volume_mixer_open: f32,
+    /// Cuánto está desplegado el mezclador, de 0 a 100 con muelle.
+    pub(crate) volume_mixer_open: dokka_liquid::Glide,
     /// Destino del despliegue: `true` abierto.
     pub(crate) volume_mixer_target: bool,
     /// App con la barra pulsada, para abrir su tirador en lente.
@@ -201,7 +202,7 @@ impl Menubar {
             volume_mute: VolumeLens::at(false),
             audio_apps: Vec::new(),
             volume_app_icons: Vec::new(),
-            volume_mixer_open: 0.0,
+            volume_mixer_open: dokka_liquid::Glide::at(0.0),
             volume_mixer_target: false,
             volume_held: None,
             volume_menu: None,
