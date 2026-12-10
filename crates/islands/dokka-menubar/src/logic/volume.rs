@@ -6,8 +6,8 @@
 //! silencio y su menú de salidas.
 
 use dokka_components::volume_panel::{
-    AppVolume, VolumePanelHit, VolumePanelProps, volume_app_value, volume_panel,
-    volume_panel_hit, volume_panel_size, volume_slider_value,
+    AppVolume, VolumePanelHit, VolumePanelProps, volume_app_value, volume_panel, volume_panel_hit,
+    volume_panel_size, volume_slider_value,
 };
 use dokka_model::AudioOutput;
 use dokka_scene::Overlay;
@@ -75,7 +75,7 @@ impl Menubar {
     }
 
     /// Lo que pide el componente, con el mezclador si toca.
-    pub(crate) fn volume_props_with(&self, apps: &[AppVolume]) -> VolumePanelProps<'_> {
+    pub(crate) fn volume_props_with<'a>(&self, apps: &'a [AppVolume]) -> VolumePanelProps<'a> {
         VolumePanelProps {
             level: self.volume.level,
             is_muted: self.volume.is_muted,
@@ -134,11 +134,10 @@ impl Menubar {
                 None
             }
             VolumePanelHit::AppSlider(index, level) => {
-                let id = self.audio_app_id(index)?;
                 self.volume_held = Some(index);
                 self.volume_swell.press();
                 self.volume_hovered = Some(VolumePanelHit::AppSlider(index, level));
-                Some(MenubarAction::VolumeSetAppLevel(id, level))
+                Some(MenubarAction::VolumeSetAppLevel(index, level))
             }
             VolumePanelHit::AppOutputs(index) => {
                 self.open_volume_menu(index, (x, y));
@@ -155,9 +154,8 @@ impl Menubar {
             let apps = self.app_volumes();
             let mixer = self.volume_mixer_for(&apps)?;
             let level = volume_app_value(bounds, x, index, &self.audio_outputs, &mixer);
-            let id = self.audio_app_id(index)?;
             self.volume_hovered = Some(VolumePanelHit::AppSlider(index, level));
-            return Some(MenubarAction::VolumeSetAppLevel(id, level));
+            return Some(MenubarAction::VolumeSetAppLevel(index, level));
         }
         if !self.dragging_slider {
             return None;

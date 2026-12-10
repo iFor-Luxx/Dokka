@@ -28,8 +28,8 @@ use std::f32::consts::{FRAC_PI_2, PI};
 
 use dokka_scene::Rect;
 
-use crate::DropdownStyle;
-use crate::layout::metrics;
+use crate::dropdown_menu::DropdownStyle;
+use crate::dropdown_menu::layout::metrics;
 
 /// Muelle al abrir y al cerrar: rigidez y amortiguación.
 const OPENING: (f32, f32) = (600.0, 46.0);

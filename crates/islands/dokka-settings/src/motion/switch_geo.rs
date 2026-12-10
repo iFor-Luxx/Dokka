@@ -129,7 +129,9 @@ pub(crate) fn switch_touch_for(settings: &Settings, control: PaintedControl) -> 
             let heights = card_heights(SECTION_MENUBAR, 0);
             Some(switch_touch(content_row(top, &heights, row.min(7), width)))
         }
-        PaintedControl::BatteryReceivers | PaintedControl::BatteryEnergy | PaintedControl::VolumeApps => {
+        PaintedControl::BatteryReceivers
+        | PaintedControl::BatteryEnergy
+        | PaintedControl::VolumeApps => {
             let top = battery_top()?;
             let heights = card_heights(SECTION_MENUBAR, 1);
             let index = if control == PaintedControl::BatteryReceivers {

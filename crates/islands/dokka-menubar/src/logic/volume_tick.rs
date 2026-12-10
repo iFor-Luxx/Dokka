@@ -48,7 +48,7 @@ impl Menubar {
         }
         self.volume_menu
             .as_ref()
-            .is_some_and(|menu| !menu.drop.is_settled() || menu.drop.is_open())
+            .is_some_and(|menu| !menu.drop.is_settled())
     }
 
     /// Alto extra de ventana si el mezclador desplegado llega más abajo que
@@ -87,6 +87,8 @@ fn menu_room(menubar: &Menubar) -> f32 {
     let Some(bounds) = menubar.volume_menu_bounds(screen) else {
         return 0.0;
     };
-    let panel = menubar.tray_bounds().map_or(0.0, |panel| panel.y + panel.height);
+    let panel = menubar
+        .tray_bounds()
+        .map_or(0.0, |panel| panel.y + panel.height);
     (bounds.y + bounds.height - panel).max(0.0)
 }

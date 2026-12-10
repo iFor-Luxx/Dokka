@@ -5,8 +5,8 @@ use dokka_scene::{
 };
 use dokka_theme::Theme;
 
-use crate::layout::{PADDING, height, metrics};
-use crate::{DropdownRow, DropdownStyle};
+use crate::dropdown_menu::layout::{PADDING, height, metrics};
+use crate::dropdown_menu::{DropdownRow, DropdownStyle};
 
 const ICON_GAP: f32 = 10.0;
 /// Rojo de peligro sobre cristal claro y sobre cristal oscuro.

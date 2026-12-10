@@ -227,7 +227,12 @@ fn battery_pieces(
         width,
     ));
     flats.append(&mut switch_pieces(
-        theme, top, &heights, 4, menubar.volume_apps, width,
+        theme,
+        top,
+        &heights,
+        4,
+        menubar.volume_apps,
+        width,
     ));
     Some(battery_bottom(top))
 }

@@ -56,10 +56,7 @@ impl Menubar {
     /// Filas del menú de la app abierta, con la elegida marcada.
     fn menu_rows(&self) -> Option<Vec<dokka_components::dropdown_menu::DropdownRow>> {
         let menu = self.volume_menu.as_ref()?;
-        let chosen = self
-            .app_volumes()
-            .get(menu.app)
-            .and_then(|app| app.output);
+        let chosen = self.app_volumes().get(menu.app).and_then(|app| app.output);
         Some(volume_output_rows(&self.audio_outputs, &[], chosen))
     }
 
@@ -117,9 +114,7 @@ impl Menubar {
         let bounds = self.volume_menu_bounds(screen)?;
         let rows = self.menu_rows()?;
         let row = dropdown_menu_hit(DropdownStyle::Compact, &rows, bounds, x, y);
-        let Some(menu) = self.volume_menu.as_mut() else {
-            return None;
-        };
+        let menu = self.volume_menu.as_mut()?;
         // Desde el botón, solo cuenta si se arrastró hasta la opción.
         let click_on_button = menu
             .held_from
@@ -134,17 +129,10 @@ impl Menubar {
             return None;
         };
         let choice = volume_output_choice(row);
-        let Some(choice) = choice else {
-            return None;
-        };
+        let choice = choice?;
         let app = menu.app;
         self.volume_menu = None;
-        let app_id = self.audio_app_id(app)?;
-        let output_id = match choice {
-            None => None,
-            Some(index) => self.audio_output_id(index),
-        };
-        Some(MenubarAction::VolumeSetAppOutput(app_id, output_id))
+        Some(MenubarAction::VolumeSetAppOutput(app, choice))
     }
 
     /// El menú como `submenu` sobre el panel, con su resaltado.
@@ -204,16 +192,10 @@ impl Menubar {
     pub fn confirm_volume_menu(&mut self) -> Option<MenubarAction> {
         let menu = self.volume_menu.as_ref()?;
         let row = menu.highlighted?;
-        let rows = self.menu_rows()?;
-        let choice = volume_output_choice(row)??;
+        let choice = volume_output_choice(row)?;
         let app = menu.app;
         self.volume_menu = None;
-        let app_id = self.audio_app_id(app)?;
-        let output_id = match choice {
-            None => None,
-            Some(index) => self.audio_output_id(index),
-        };
-        Some(MenubarAction::VolumeSetAppOutput(app_id, output_id))
+        Some(MenubarAction::VolumeSetAppOutput(app, choice))
     }
 
     /// Clic con el menú de salidas abierto: es suyo aunque caiga fuera del

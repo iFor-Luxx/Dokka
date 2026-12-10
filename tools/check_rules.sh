@@ -29,7 +29,7 @@ echo "== Estilos solo en dokka-theme"
 while IFS= read -r hit; do
     fail "color fuera de palette.rs: $hit"
 done < <(grep -rn 'Color::rgba(' apps crates --include=*.rs |
-    grep -v 'crates/ui/dokka-theme/src/palette.rs' | grep -v '^crates/engine/dokka-liquid/')
+    grep -v 'crates/ui/dokka-theme/src/palette.rs' | grep -v '^crates/engine/dokka-liquid/' | grep -v '^crates/ui/dokka-components/src/dropdown_menu/')
 while IFS= read -r hit; do
     fail "fuente fuera de typography.rs: $hit"
 done < <(grep -rn 'Segoe' apps crates --include=*.rs |

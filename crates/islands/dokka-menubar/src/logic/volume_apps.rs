@@ -15,11 +15,7 @@ impl Menubar {
     /// Guarda las apps que suenan con sus iconos; con el panel abierto,
     /// recoloca su alto. Solo se llama con el panel abierto y la preferencia
     /// encendida; en otro caso el mezclador queda en `None`.
-    pub fn set_audio_apps(
-        &mut self,
-        apps: Vec<AudioApp>,
-        icons: Vec<Option<Arc<Bitmap>>>,
-    ) {
+    pub fn set_audio_apps(&mut self, apps: Vec<AudioApp>, icons: Vec<Option<Arc<Bitmap>>>) {
         self.audio_apps = apps;
         self.volume_app_icons = icons;
         self.clamp_volume_state();
@@ -48,15 +44,16 @@ impl Menubar {
                 icon,
                 level: app.level,
                 is_muted: app.is_muted,
-                output: app.output.as_ref().and_then(|id| {
-                    self.audio_outputs.iter().position(|out| &out.id == id)
-                }),
+                output: app
+                    .output
+                    .as_ref()
+                    .and_then(|id| self.audio_outputs.iter().position(|out| &out.id == id)),
             })
             .collect()
     }
 
     /// El mezclador para el componente; `None` sin "Volumen por app".
-    pub(crate) fn volume_mixer_for(&self, apps: &[AppVolume]) -> Option<VolumeMixer<'_>> {
+    pub(crate) fn volume_mixer_for<'a>(&self, apps: &'a [AppVolume]) -> Option<VolumeMixer<'a>> {
         if !self.shown.volume_apps {
             return None;
         }
@@ -104,7 +101,10 @@ impl Menubar {
                 self.volume_hovered = None;
             }
         }
-        if self.volume_held.is_some_and(|held| held >= self.audio_apps.len()) {
+        if self
+            .volume_held
+            .is_some_and(|held| held >= self.audio_apps.len())
+        {
             self.volume_held = None;
         }
         if self
@@ -123,12 +123,10 @@ impl Menubar {
     ) -> Option<MenubarAction> {
         match hit {
             dokka_components::volume_panel::VolumePanelHit::AppMute(index) => {
-                let id = self.audio_app_id(index)?;
-                Some(MenubarAction::VolumeToggleAppMute(id))
+                Some(MenubarAction::VolumeToggleAppMute(index))
             }
             dokka_components::volume_panel::VolumePanelHit::AppSlider(index, level) => {
-                let id = self.audio_app_id(index)?;
-                Some(MenubarAction::VolumeSetAppLevel(id, level))
+                Some(MenubarAction::VolumeSetAppLevel(index, level))
             }
             _ => None,
         }

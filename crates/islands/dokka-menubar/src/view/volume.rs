@@ -37,10 +37,7 @@ impl Menubar {
                             ..base
                         },
                         blur: dokka_theme::settings::SWITCH_LIFT_SHADOW_BLUR,
-                        offset: (
-                            0.0,
-                            dokka_theme::settings::SWITCH_LIFT_SHADOW_OFFSET_Y,
-                        ),
+                        offset: (0.0, dokka_theme::settings::SWITCH_LIFT_SHADOW_OFFSET_Y),
                     },
                 }
             })
@@ -57,23 +54,28 @@ impl Menubar {
         }
         let apps = self.app_volumes();
         let props = self.volume_props_with(&apps);
-        let parts = volume_mixer(&self.theme, &self.volume_icons, bounds, &props, &self.audio_outputs)?;
+        let parts = volume_mixer(
+            &self.theme,
+            &self.volume_icons,
+            bounds,
+            &props,
+            &self.audio_outputs,
+        )?;
         if parts.area.height <= 0.0 {
             return None;
         }
         let mut flats: Vec<dokka_scene::Panel> = parts.sliders.iter().flatten().copied().collect();
         // Con una app en la mano, su tirador va en `lifted`: se deja a cero.
-        if let Some(held) = props.mixer.and_then(|mixer| mixer.held) {
-            if props.swell.lift() > 0.0 {
-                if let Some(panel) = flats.get_mut(held * 4 + 3) {
-                    panel.bounds = Rect {
-                        x: 0.0,
-                        y: 0.0,
-                        width: 0.0,
-                        height: 0.0,
-                    };
-                }
-            }
+        if let Some(held) = props.mixer.and_then(|mixer| mixer.held)
+            && props.swell.lift() > 0.0
+            && let Some(panel) = flats.get_mut(held * 4 + 3)
+        {
+            panel.bounds = Rect {
+                x: 0.0,
+                y: 0.0,
+                width: 0.0,
+                height: 0.0,
+            };
         }
         let mut icons = parts.icons;
         let taken = self.volume_menu.as_ref().map(|menu| menu.app);
@@ -112,14 +114,20 @@ impl Menubar {
                 continue;
             };
             let hovered = self.volume_hovered
-                == Some(dokka_components::volume_panel::VolumePanelHit::AppOutputs(index));
+                == Some(dokka_components::volume_panel::VolumePanelHit::AppOutputs(
+                    index,
+                ));
             buttons.push(output_button_icon(&self.theme, button, hovered));
         }
         buttons
     }
 
     /// El menú de salidas como `submenu` sobre el panel.
-    pub(crate) fn volume_menu_overlay(&self, bar_width: f32, screen_height: f32) -> Option<Overlay> {
+    pub(crate) fn volume_menu_overlay(
+        &self,
+        bar_width: f32,
+        screen_height: f32,
+    ) -> Option<Overlay> {
         if self.tray_kind() != Some(crate::TrayKind::Volume) {
             return None;
         }
@@ -133,13 +141,14 @@ impl Menubar {
 }
 
 /// Botón redondo con tres puntos, como el compacto de la librería.
-fn output_button_icon(
-    theme: &dokka_theme::Theme,
-    button: Rect,
-    hovered: bool,
-) -> Icon {
+fn output_button_icon(theme: &dokka_theme::Theme, button: Rect, hovered: bool) -> Icon {
     use dokka_scene::{Color, Drawing, Shape};
-    let dot = |x: f32, color: Color| Shape::Circle { x, y: 50.0, radius: 8.0, color };
+    let dot = |x: f32, color: Color| Shape::Circle {
+        x,
+        y: 50.0,
+        radius: 8.0,
+        color,
+    };
     let image = Drawing {
         shapes: vec![
             dot(26.0, theme.tray.text),

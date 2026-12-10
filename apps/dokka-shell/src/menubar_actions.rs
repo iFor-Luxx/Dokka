@@ -70,14 +70,21 @@ pub(crate) fn run_menubar_action(
         MenubarAction::ChooseOutput(index) => {
             crate::menubar_volume::choose_output(session, index)?;
         }
-        MenubarAction::VolumeSetAppLevel(id, level) => {
-            crate::menubar_volume_apps::set_app_level(session, &id, level)?;
+        MenubarAction::VolumeSetAppLevel(index, level) => {
+            if let Some(id) = session.menubar.audio_app_id(index) {
+                crate::menubar_volume_apps::set_app_level(session, &id, level)?;
+            }
         }
-        MenubarAction::VolumeToggleAppMute(id) => {
-            crate::menubar_volume_apps::toggle_app_mute(session, &id)?;
+        MenubarAction::VolumeToggleAppMute(index) => {
+            if let Some(id) = session.menubar.audio_app_id(index) {
+                crate::menubar_volume_apps::toggle_app_mute(session, &id)?;
+            }
         }
-        MenubarAction::VolumeSetAppOutput(id, output) => {
-            crate::menubar_volume_apps::set_app_output(session, &id, output)?;
+        MenubarAction::VolumeSetAppOutput(index, output) => {
+            if let Some(id) = session.menubar.audio_app_id(index) {
+                let output = output.and_then(|output| session.menubar.audio_output_id(output));
+                crate::menubar_volume_apps::set_app_output(session, &id, output)?;
+            }
         }
         MenubarAction::OpenSoundSettings => {
             crate::menubar_volume::open_sound_settings(session, surface)?;

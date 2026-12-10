@@ -179,6 +179,7 @@ dependencies = [
  "dokka-updater",
  "dokka-updates",
  "dokka-win-apps",
+ "dokka-win-audio-apps",
  "dokka-win-audio-output",
  "dokka-win-battery",
  "dokka-win-composition",

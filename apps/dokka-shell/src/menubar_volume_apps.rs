@@ -81,10 +81,10 @@ pub(crate) fn set_app_level(
     id: &str,
     level: f32,
 ) -> Result<(), Box<dyn Error>> {
-    if let Some(reader) = session.volume_apps.as_ref() {
-        if let Err(error) = reader.set_app_level(id, level) {
-            eprintln!("Dokka no pudo cambiar el volumen de la app: {error}");
-        }
+    if let Some(reader) = session.volume_apps.as_ref()
+        && let Err(error) = reader.set_app_level(id, level)
+    {
+        eprintln!("Dokka no pudo cambiar el volumen de la app: {error}");
     }
     session.volume_apps_last = Vec::new();
     refresh_volume_apps(session);
@@ -99,10 +99,10 @@ pub(crate) fn toggle_app_mute(session: &mut DockSession, id: &str) -> Result<(),
         .find(|app| app.id == id)
         .map(|app| !app.is_muted)
         .unwrap_or(true);
-    if let Some(reader) = session.volume_apps.as_ref() {
-        if let Err(error) = reader.set_app_muted(id, muted) {
-            eprintln!("Dokka no pudo cambiar el silencio de la app: {error}");
-        }
+    if let Some(reader) = session.volume_apps.as_ref()
+        && let Err(error) = reader.set_app_muted(id, muted)
+    {
+        eprintln!("Dokka no pudo cambiar el silencio de la app: {error}");
     }
     session.volume_apps_last = Vec::new();
     refresh_volume_apps(session);
@@ -116,10 +116,10 @@ pub(crate) fn set_app_output(
     id: &str,
     output: Option<String>,
 ) -> Result<(), Box<dyn Error>> {
-    if let Some(reader) = session.volume_apps.as_ref() {
-        if let Err(error) = reader.set_app_output(id, output.as_deref()) {
-            eprintln!("Dokka no pudo cambiar la salida de la app: {error}");
-        }
+    if let Some(reader) = session.volume_apps.as_ref()
+        && let Err(error) = reader.set_app_output(id, output.as_deref())
+    {
+        eprintln!("Dokka no pudo cambiar la salida de la app: {error}");
     }
     session.volume_apps_last = Vec::new();
     refresh_volume_apps(session);

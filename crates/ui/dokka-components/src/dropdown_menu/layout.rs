@@ -1,6 +1,6 @@
 use dokka_scene::{Rect, Size};
 
-use crate::{DropdownRow, DropdownStyle};
+use crate::dropdown_menu::{DropdownRow, DropdownStyle};
 
 /// Medidas de cada estilo.
 pub(crate) struct Metrics {
