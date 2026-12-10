@@ -23,12 +23,15 @@ buscador separado, sin tocar la reserva, y `draw_menubar`), redibujándola solo 
 (`MenubarPainted`: mes, hover, idioma, apertura y datos de cada panel incluidos).
 Los paneles viven un archivo por panel en el shell (`menubar_volume.rs`,
 `menubar_brightness.rs`, `menubar_network.rs`, `menubar_language.rs`, `menubar_music.rs`,
-`menubar_battery.rs`, `menubar_search.rs`: el shell les pasa `VolumeState`/brillo/`NetworkState`/
+`menubar_battery.rs`, `menubar_energy.rs`, `menubar_search.rs`: el shell les pasa `VolumeState`/brillo/`NetworkState`/
 `Vec<LanguageEntry>`/`NowPlayingInfo`/`Vec<DeviceBattery>`/`Vec<AudioOutput>` y ejecuta su `MenubarAction` en
 `run_menubar_action`; el centro de control delega en esas mismas variantes; la
 batería (`WindowsBatteries` apagado al nacer, `set_enabled` y `set_receiver_reading`
 al arrancar y al cambiar Preferencias, copia a la barra solo si cambió, `request_refresh`
-al abrir y cada 30 s con el panel abierto) sin acciones dentro. El segundo plano (`background_panel`:
+al abrir y cada 30 s con el panel abierto) y energía (`WindowsEnergy` apagado al
+nacer, encendido solo con batería y `battery_energy`, copia a la barra con los
+iconos de `IconCache` solo si cambió respecto a lo último leído, mismo ritmo de
+relectura, `set_mode` al elegir modo) sin acciones dentro. El segundo plano (`background_panel`:
 cristal único Tahoe con título, una fila por app con círculo suave, icono real y nombre
 recortado, hasta diez filas según la ventana, "Sin apps en segundo plano" si no hay,
 capas constantes y golpe por fila) lo rellena `menubar_background.rs` cada `Tick` con la

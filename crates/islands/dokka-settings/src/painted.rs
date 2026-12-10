@@ -14,6 +14,8 @@ pub enum PaintedControl {
     BatterySegment(usize),
     /// Interruptor de receptores USB de la batería.
     BatteryReceivers,
+    /// Interruptor de energía y modos de la batería.
+    BatteryEnergy,
     /// Interruptor de la barra de tareas.
     TaskbarSwitch,
     /// Deslizador del Dock: 0 tamaño, 1 ampliación.

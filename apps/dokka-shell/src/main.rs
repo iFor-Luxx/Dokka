@@ -18,6 +18,7 @@ mod menubar_battery;
 mod menubar_brightness;
 mod menubar_click;
 mod menubar_dismiss;
+mod menubar_energy;
 mod menubar_gallery;
 mod menubar_hover;
 mod menubar_language;

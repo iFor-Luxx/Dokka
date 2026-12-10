@@ -189,6 +189,7 @@ dependencies = [
  "dokka-win-control",
  "dokka-win-install",
  "dokka-win-media",
+ "dokka-win-power",
  "dokka-win-surface",
  "dokka-win-system",
  "dokka-win-tracking",

@@ -191,13 +191,23 @@ pub(crate) fn battery_segment_at(
 
 /// Interruptor de receptores USB bajo el punto, si cae en él.
 pub(crate) fn battery_switch_at(section: usize, width: f32, x: f32, y: f32) -> Option<()> {
+    battery_switch_row_at(section, width, x, y, 2)
+}
+
+/// Interruptor de energía y modos bajo el punto, si cae en él.
+pub(crate) fn battery_energy_switch_at(section: usize, width: f32, x: f32, y: f32) -> Option<()> {
+    battery_switch_row_at(section, width, x, y, 3)
+}
+
+/// Interruptor de la fila `row` de la tarjeta de batería bajo el punto.
+fn battery_switch_row_at(section: usize, width: f32, x: f32, y: f32, row: usize) -> Option<()> {
     if section != SECTION_MENUBAR {
         return None;
     }
     let tops = card_tops(section);
     let top = tops.get(1)?;
     let heights = super::content::card_heights(section, 1);
-    let touch = content_switch(*top, &heights, 2, width);
+    let touch = content_switch(*top, &heights, row, width);
     in_touch(&touch, x, y).then_some(())
 }
 
@@ -208,6 +218,7 @@ pub(crate) fn content_control_at(section: usize, width: f32, x: f32, y: f32) -> 
         || menubar_switch_at(section, width, x, y).is_some()
         || battery_segment_at(section, width, x, y).is_some()
         || battery_switch_at(section, width, x, y).is_some()
+        || battery_energy_switch_at(section, width, x, y).is_some()
         || taskbar_switch_at(section, width, x, y).is_some()
         || dock_slider_at(section, width, x, y).is_some()
         || dock_segment_at(section, width, x, y).is_some()

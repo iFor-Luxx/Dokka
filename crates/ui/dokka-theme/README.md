@@ -9,7 +9,7 @@
   Preferencias (negro ~30%, desenfoque ~30, caída de 8). `TRAY_TILE` y
   `TRAY_TILE_TRANSLUCENT` comparten el tono neutro de `MIST` y `MIST_STRONG` con
   menos alfa para las piezas Liquid Glass, sin aclarar el resto de paneles.
-- `palette.rs`: `BATTERY_GREEN` (#1f8a3b) y `BATTERY_TRACK` (negro al 10%) para la batería; el rojo de nivel bajo reutiliza `INSTALLER_RED` (#c4261d). El punto naranja de actualización reutiliza `ORANGE` (#fa8c28, el de la maqueta) mediante `TrayColors.update_dot`: no se añadió ningún color. El número dentro de la batería del panel trae `BATTERY_NUMBER_LIGHT` (blanco) y `BATTERY_NUMBER_DARK` (#141418) como `battery_number_light`/`battery_number_dark` de `TrayColors`.
+- `palette.rs`: `BATTERY_GREEN` (#1f8a3b) y `BATTERY_TRACK` (negro al 10%) para la batería; el rojo de nivel bajo reutiliza `INSTALLER_RED` (#c4261d). El punto naranja de actualización reutiliza `ORANGE` (#fa8c28, el de la maqueta) mediante `TrayColors.update_dot`: no se añadió ningún color.
 - `theme.rs`: para qué se usa cada color. `PanelColors` (`theme.panel`: fondo,
   borde, texto, texto atenuado de los días vecinos y resaltado de hoy), `MenuColors` (`theme.menu`), `MenubarColors`
   (`theme.menubar`: mismo cristal del dock, texto y hover suave del icono), `TooltipColors`
