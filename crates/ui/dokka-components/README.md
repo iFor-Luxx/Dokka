@@ -80,13 +80,7 @@ color, secciones con título gris y línea separadora, cada control dibujado
 por la vista previa del centro al mismo tamaño con su nombre debajo —los del
 centro atenuados—, y pie fijo con aviso y botón azul "Aceptar"; sin lógica:
 categoría, búsqueda, desplazamientos y el golpe `GalleryHit` los da el
-componente y la isla decide) y panel de batería (`battery_panel`: cristal único de 286 con radio de 18 y título
-"Batería", fuente de energía y tiempo de carga en la cabecera del equipo; en lista modos
-de energía con círculo azul, aparatos con batería y número dentro más "hace N min"
-si el dato es viejo y apps que más gastan con su icono, más "Ajustes de Batería…";
-en anillos rejilla de 4 columnas con anillo de 54, porcentaje y nombre; tamaño por
-datos con `battery_panel_size`, fila pulsable con `battery_hit` y resaltado; sin equipo
-solo aparatos y ajustes) y tarjeta
+componente y la isla decide) y tarjeta
 de actualización (`update_card`: cristal claro de 360 × 136 con radio de 26,
 insignia azul de 52 arriba a la izquierda centrada con los textos, título
 en negrita a 13 ("Actualizar a Dokka X" o "Probar Dokka X"), descripción en
@@ -94,4 +88,4 @@ dos líneas a 13 y dos botones grises abajo del mismo ancho ("Más tarde" e
 "Instalar"/"Probar", radio concéntrico de 10 con resaltado al pasar);
 clic fuera de los botones no hace nada).
 
-**No hace:** no conoce ninguna isla ni contiene lógica de negocio. No dibuja: describe qué dibujar.
+**No hace:** no conoce ninguna isla ni contiene lógica de negocio. No dibuja: describe qué dibujar. `battery_panel` no vive aquí: se reexporta de la dependencia externa `dokka-battery-panel`.

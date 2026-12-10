@@ -2,7 +2,7 @@
 
 pub mod app_grid;
 pub mod background_panel;
-pub mod battery_panel;
+pub use dokka_battery_panel as battery_panel;
 pub mod calendar_panel;
 pub mod control_center_panel;
 pub mod control_gallery;

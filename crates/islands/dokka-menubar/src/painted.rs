@@ -213,7 +213,11 @@ impl crate::Menubar {
             artwork: self.artwork.clone(),
             batteries: self.batteries.clone(),
             energy: self.energy.clone(),
-            app_icons: self.app_icons.clone(),
+            app_icons: self
+                .energy_apps
+                .iter()
+                .map(|app| app.icon.clone())
+                .collect(),
             battery_highlighted: self.battery_highlighted,
             background_ids: self.background_apps.iter().map(|app| app.id).collect(),
             background_names: self

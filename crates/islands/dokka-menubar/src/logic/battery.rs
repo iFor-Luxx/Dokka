@@ -5,13 +5,15 @@
 //! equipo; sin él hay aparatos y ajustes, sin rayas dobles.
 
 use dokka_components::battery_panel::{
-    BatteryHit, BatteryPanelProps, battery_hit, battery_panel, battery_panel_size,
+    BatteryHit, BatteryPanelProps, EnergyApp as PanelEnergyApp, battery_hit, battery_panel,
+    battery_panel_size,
 };
 use dokka_model::{BatteryKind, DeviceBattery, EnergyState};
 use dokka_scene::Overlay;
 use dokka_theme::menubar as bar_measures;
 
 use super::tray::tray_place;
+use super::{model_mode, panel_mode};
 use crate::{Menubar, MenubarAction};
 
 impl Menubar {
@@ -32,10 +34,19 @@ impl Menubar {
         app_icons: Vec<Option<std::sync::Arc<dokka_scene::Bitmap>>>,
     ) {
         self.energy = energy;
-        self.app_icons = app_icons;
+        self.energy_apps = self
+            .energy
+            .apps
+            .iter()
+            .enumerate()
+            .map(|(index, app)| PanelEnergyApp {
+                name: app.name.clone(),
+                icon: app_icons.get(index).cloned().flatten(),
+            })
+            .collect();
         if let Some(hovered) = self.battery_highlighted {
             let still = match hovered {
-                BatteryHit::App(index) => index < self.energy.apps.len(),
+                BatteryHit::App(index) => index < self.energy_apps.len(),
                 _ => true,
             };
             if !still {
@@ -81,9 +92,8 @@ impl Menubar {
             style: self.shown.battery_panel,
             plugged: self.energy.plugged,
             minutes_to_full: self.energy.minutes_to_full,
-            mode: self.energy.mode,
-            apps: &self.energy.apps,
-            app_icons: &self.app_icons,
+            mode: panel_mode(self.energy.mode),
+            apps: &self.energy_apps,
             highlighted: self.battery_highlighted,
         }
     }
@@ -131,9 +141,10 @@ impl Menubar {
         let props = self.battery_props();
         match battery_hit(bounds, x, y, &props)? {
             BatteryHit::Mode(mode) => {
-                self.energy.mode = Some(mode);
+                let model = model_mode(mode);
+                self.energy.mode = Some(model);
                 self.battery_highlighted = Some(BatteryHit::Mode(mode));
-                Some(MenubarAction::SetEnergyMode(mode))
+                Some(MenubarAction::SetEnergyMode(model))
             }
             BatteryHit::App(_) => Some(MenubarAction::TaskManager),
             BatteryHit::Settings => Some(MenubarAction::OpenBatterySettings),
