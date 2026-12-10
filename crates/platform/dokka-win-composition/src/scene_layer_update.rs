@@ -125,7 +125,6 @@ fn sync_lenses(
     parent: &ContainerVisual,
     lenses: &mut Vec<LensLayer>,
     lifted: &[LiftedPiece],
-    clipped: None,
 ) {
     while lenses.len() > lifted.len() {
         let Some(old) = lenses.pop() else {
