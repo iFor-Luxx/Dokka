@@ -1,5 +1,6 @@
 use crate::{
-    Divider, Dot, HeaderVeil, Icon, Label, Overlay, Panel, Shadow, Text, TextCursor, Thumbnail,
+    Divider, Dot, HeaderVeil, Icon, Label, LiftedPiece, Overlay, Panel, Shadow, Text, TextCursor,
+    Thumbnail,
 };
 
 /// Todo lo que muestra una superficie.
@@ -16,6 +17,10 @@ pub struct Scene {
     /// cristal muestrearía el fondo de pantalla e ignoraría lo que hay debajo
     /// dentro de la ventana. El dock, el Launchpad y los paneles no los usan.
     pub flat_panels: Vec<Panel>,
+    /// Piezas levantadas sobre el contenido y bajo la franja: cristal con su
+    /// sombra, como la gota del interruptor de Preferencias. El resto va vacío
+    /// y se ve igual que hoy.
+    pub lifted: Vec<LiftedPiece>,
     pub icons: Vec<Icon>,
     pub dots: Vec<Dot>,
     pub dividers: Vec<Divider>,

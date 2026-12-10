@@ -35,6 +35,10 @@ pub const SWITCH_INSET: f32 = 2.0;
 /// Tamaño del tirador hinchado en lente mientras se usa.
 pub const SWITCH_LENS_WIDTH: f32 = 44.0;
 pub const SWITCH_LENS_HEIGHT: f32 = 32.0;
+/// Desenfoque de la sombra bajo el tirador en lente, como en la librería.
+pub const SWITCH_LIFT_SHADOW_BLUR: f32 = 12.0;
+/// La sombra cae 5 hacia abajo, como en la librería.
+pub const SWITCH_LIFT_SHADOW_OFFSET_Y: f32 = 5.0;
 /// Ancho del deslizador de Preferencias, a la derecha de su fila.
 pub const SLIDER_WIDTH: f32 = 168.0;
 /// Alto de la zona de toque del deslizador, más alta que la barra.

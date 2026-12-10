@@ -7,14 +7,15 @@
 //! capas que se ocultan sin reconstruir (`layer_sync`); si crecen, se
 //! reconstruye una vez y la reserva ya cubre las vueltas.
 
-use dokka_scene::Scene;
-use windows::UI::Composition::Compositor;
+use dokka_scene::{LiftedPiece, Scene};
+use windows::UI::Composition::{Compositor, ContainerVisual};
 use windows::core::Result;
 
 use crate::header_veil_layer::veil_matches;
 use crate::layer_sync::{
     sync_cursors, sync_dividers, sync_dots, sync_icons, sync_labels, sync_texts,
 };
+use crate::lens_layer::LensLayer;
 use crate::painter::Painter;
 use crate::scene_layers::{SceneLayers, highlight_style_of, panel_style_of};
 
@@ -54,6 +55,8 @@ impl SceneLayers {
             // lado al otro reconstruye en vez de reutilizar el cristal.
             // Los planos animados (interruptor en gota) cambian tinte, borde y
             // radio por fotograma: `update` los aplica sin reconstruir.
+            // Las levantadas tampoco reconstruyen: van y vienen por fotogramas
+            // y `sync_lenses` las crea o quita sin tocar el resto.
             && self.flat_styles.len() == scene.flat_panels.len()
             && self.dots.len() >= scene.dots.len()
             && self.dividers.len() >= scene.dividers.len()
@@ -100,10 +103,44 @@ impl SceneLayers {
             layers.update(compositor, painter, submenu)?;
         }
         sync_labels(&mut self.labels, compositor, painter, &scene.labels)?;
+        sync_lenses(
+            compositor,
+            &self.content_root(),
+            &mut self.lenses,
+            &scene.lifted,
+        );
         if let (Some(layer), Some(veil)) = (&mut self.veil, &scene.header_veil) {
             layer.update(compositor, painter, &scene.panel, veil)?;
         }
         self.apply_stage(compositor, scene)?;
         Ok(())
+    }
+}
+
+/// Crea o quita gotas según cambie su número, sin reconstruir el resto.
+/// Las levantadas no entran en `matches`: van y vienen por fotogramas.
+/// Si una falla, solo ella se pierde.
+fn sync_lenses(
+    compositor: &Compositor,
+    parent: &ContainerVisual,
+    lenses: &mut Vec<LensLayer>,
+    lifted: &[LiftedPiece],
+) {
+    while lenses.len() > lifted.len() {
+        let Some(old) = lenses.pop() else {
+            break;
+        };
+        if let Ok(children) = parent.Children() {
+            let _ = children.Remove(&old.container);
+        }
+    }
+    for piece in lifted.iter().skip(lenses.len()) {
+        match LensLayer::add(compositor, parent, piece) {
+            Ok(layer) => lenses.push(layer),
+            Err(_) => break,
+        }
+    }
+    for (layer, piece) in lenses.iter_mut().zip(lifted.iter()) {
+        let _ = layer.update(compositor, piece);
     }
 }

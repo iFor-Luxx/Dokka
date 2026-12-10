@@ -103,8 +103,9 @@ pub fn settings_scene(theme: &Theme, settings: &mut Settings) -> Scene {
         filtered_hover(theme, selected, settings.hovered(), &order),
     ];
     flats.extend(content.flats);
-    // La gota del interruptor crece sobre los planos ya dibujados.
-    settings.animate_switches(theme, &mut flats);
+    // La gota del interruptor crece sobre los planos ya dibujados: su tirador
+    // sale de `flats` y vuelve como pieza levantada con su sombra.
+    let lifted = settings.animate_switches(theme, &mut flats);
     let cursors = vec![settings_search_cursor(
         theme.settings.search_text,
         search,
@@ -159,6 +160,7 @@ pub fn settings_scene(theme: &Theme, settings: &mut Settings) -> Scene {
         // reconstruir: la tarjeta, el resaltado, los interruptores, las líneas,
         // los agarres y los textos son siempre los mismos.
         flat_panels: flats,
+        lifted,
         highlight: None,
         dividers,
         cursors,
@@ -193,6 +195,10 @@ fn shift_scene(scene: &mut Scene, dx: f32, dy: f32) {
     for panel in &mut scene.flat_panels {
         panel.bounds.x += dx;
         panel.bounds.y += dy;
+    }
+    for piece in &mut scene.lifted {
+        piece.panel.bounds.x += dx;
+        piece.panel.bounds.y += dy;
     }
     if let Some(highlight) = &mut scene.highlight {
         highlight.bounds.x += dx;

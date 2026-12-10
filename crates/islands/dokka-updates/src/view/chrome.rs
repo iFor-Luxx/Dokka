@@ -28,6 +28,7 @@ pub(super) fn base_scene(theme: &Theme) -> dokka_scene::Scene {
         }),
         panels: Vec::new(),
         flat_panels: Vec::new(),
+        lifted: Vec::new(),
         highlight: None,
         dividers: Vec::new(),
         cursors: Vec::new(),

@@ -123,6 +123,7 @@ impl Dock {
             },
             panels: Vec::new(),
             flat_panels: Vec::new(),
+            lifted: Vec::new(),
             icons,
             dots,
             dividers: divider_inside(placement.divider, bar)
@@ -232,6 +233,7 @@ impl Dock {
             },
             panels: Vec::new(),
             flat_panels: Vec::new(),
+            lifted: Vec::new(),
             icons: Vec::new(),
             dots: Vec::new(),
             dividers: Vec::new(),
