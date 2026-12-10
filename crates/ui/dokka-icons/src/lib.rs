@@ -1,6 +1,7 @@
 //! Iconos de Dokka: los de color son propios; los de interfaz salen de Lucide.
 
 mod app_tile;
+mod audio_devices;
 mod battery;
 mod battery_devices;
 mod battery_strokes;
@@ -26,6 +27,7 @@ pub mod update_window;
 mod volume;
 
 pub use app_tile::app_tile;
+pub use audio_devices::{headphones, monitor, speakers};
 
 pub use battery::{BatteryBarColors, BatteryRingColors, battery_bar_icon, battery_ring};
 pub use battery_devices::{
