@@ -37,3 +37,6 @@ dokka-win-webview.workspace = true
 
 [lints]
 workspace = true
+
+[build-dependencies]
+winres = "0.1"
