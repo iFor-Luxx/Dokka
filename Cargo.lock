@@ -11,6 +11,7 @@ name = "dokka-components"
 version = "0.0.2"
 dependencies = [
  "dokka-icons",
+ "dokka-liquid",
  "dokka-liquid-glass",
  "dokka-model",
  "dokka-scene",
@@ -89,6 +90,13 @@ dependencies = [
  "dokka-model",
  "dokka-scene",
  "dokka-theme",
+]
+
+[[package]]
+name = "dokka-liquid"
+version = "0.0.2"
+dependencies = [
+ "dokka-scene",
 ]
 
 [[package]]

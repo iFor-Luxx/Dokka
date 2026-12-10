@@ -23,15 +23,18 @@ pub const CONTENT_PADDING: f32 = 16.0;
 /// Tamaño del texto de cada fila de ajustes.
 pub const CONTENT_LABEL_SIZE: f32 = 13.0;
 /// Ancho del interruptor Tahoe.
-pub const SWITCH_WIDTH: f32 = 40.0;
+pub const SWITCH_WIDTH: f32 = 50.0;
 /// Alto del interruptor Tahoe.
 pub const SWITCH_HEIGHT: f32 = 22.0;
 /// Tirador alargado del interruptor, en cápsula blanca.
-pub const SWITCH_KNOB_WIDTH: f32 = 24.0;
+pub const SWITCH_KNOB_WIDTH: f32 = 30.0;
 /// Alto del tirador alargado del interruptor.
 pub const SWITCH_KNOB_HEIGHT: f32 = 18.0;
 /// Aire del tirador al borde de la pista.
 pub const SWITCH_INSET: f32 = 2.0;
+/// Tamaño del tirador hinchado en lente mientras se usa.
+pub const SWITCH_LENS_WIDTH: f32 = 44.0;
+pub const SWITCH_LENS_HEIGHT: f32 = 32.0;
 /// Ancho del deslizador de Preferencias, a la derecha de su fila.
 pub const SLIDER_WIDTH: f32 = 168.0;
 /// Alto de la zona de toque del deslizador, más alta que la barra.
