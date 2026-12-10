@@ -300,6 +300,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "dokka-win-power"
+version = "0.0.2"
+dependencies = [
+ "dokka-contracts",
+ "dokka-model",
+ "windows",
+]
+
+[[package]]
 name = "dokka-win-surface"
 version = "0.0.2"
 dependencies = [
