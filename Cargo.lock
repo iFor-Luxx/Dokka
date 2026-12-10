@@ -239,6 +239,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "dokka-win-audio-apps"
+version = "0.0.2"
+dependencies = [
+ "dokka-contracts",
+ "dokka-model",
+ "windows",
+]
+
+[[package]]
 name = "dokka-win-audio-output"
 version = "0.0.2"
 dependencies = [
