@@ -9,6 +9,7 @@ mod control_cells_flow;
 mod control_item;
 mod device_battery;
 mod dock_app;
+mod energy;
 mod open_window;
 mod preferences;
 mod system_info;
@@ -25,6 +26,7 @@ pub use control_cells::{ControlCell, ControlCells};
 pub use control_item::{ControlItem, HiddenControls};
 pub use device_battery::{BatteryKind, DeviceBattery};
 pub use dock_app::DockApp;
+pub use energy::{EnergyApp, EnergyMode, EnergyState};
 pub use open_window::OpenWindow;
 pub use preferences::{
     DOCK_ICON_SCALE_RANGE, DOCK_MAGNIFICATION_RANGE, DockPosition, DockPreferences,

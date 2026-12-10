@@ -1,12 +1,15 @@
 //! Batería de la barra: lector de Windows y relecturas.
 //!
-//! La isla guarda la lista y decide el icono y el panel; aquí solo se
-//! mantiene `WindowsBatteries` como `Option` en la sesión. Nace apagado y
-//! se enciende con Preferencias. Un error se registra una vez y la parte
-//! queda apagada, sin afectar al resto de la barra.
+//! La isla guarda la lista, la energía y decide el icono y el panel; aquí
+//! solo se mantiene `WindowsBatteries` como `Option` en la sesión. Nace
+//! apagado y se enciende con Preferencias. Un error se registra una vez y la
+//! parte queda apagada, sin afectar al resto de la barra.
+
+use std::error::Error;
 
 use dokka_contracts::BatteryStatus;
 use dokka_win_battery::WindowsBatteries;
+use dokka_win_surface::Surface;
 
 use crate::dock_session::DockSession;
 
@@ -62,4 +65,20 @@ pub(crate) fn tick_battery(session: &mut DockSession) {
     if session.menubar_ticks.is_multiple_of(REFRESH_TICKS) {
         request_battery(session);
     }
+}
+
+/// Abre los ajustes de batería por delante, sin devolver el foco antes.
+pub(crate) fn open_battery_settings(
+    session: &mut DockSession,
+    surface: &mut Surface,
+) -> Result<(), Box<dyn Error>> {
+    use dokka_contracts::AppLauncher as _;
+    use dokka_win_apps::system_place;
+
+    surface.menubar_menu_dismissed();
+    session.launcher.launch(&system_place(
+        "Configuración de batería",
+        "ms-settings:powersleep",
+    ))?;
+    Ok(())
 }

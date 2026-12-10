@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use dokka_components::background_panel::{BackgroundApp, BackgroundHit};
+use dokka_components::battery_panel::BatteryHit as BatteryPanelHit;
 use dokka_components::battery_panel::BatteryPanelIcons;
 use dokka_components::control_center_panel::ControlCenterIcons;
 use dokka_components::language_panel::{LanguageEntry, LanguageHit, LanguageIcons};
@@ -20,16 +21,15 @@ use dokka_icons::{
     control_center_volume_icon, control_center_wifi_icon, menubar_icon, update_tray_icon,
 };
 use dokka_model::{
-    AudioOutput, DeviceBattery, MenubarPreferences, NetworkKind, NetworkState, NowPlayingInfo,
-    UpdateNotice, VolumeState,
+    AudioOutput, DeviceBattery, EnergyState, MenubarPreferences, NetworkKind, NetworkState,
+    NowPlayingInfo, UpdateNotice, VolumeState,
 };
 use dokka_scene::{Bitmap, Drawing, Rect};
 use dokka_theme::Theme;
 
 use super::logic::{ControlMotion, HoverOpen, OpenCalendar, OpenMenu, TrayKind};
 
-/// Lo que la barra recuerda entre eventos: nombre, hora, idioma, menú,
-/// calendario, fila derecha con sus datos y resaltados.
+/// Lo que la barra recuerda entre eventos: nombre, hora, idioma, menú, calendario, fila y resaltados.
 #[derive(Debug)]
 pub struct Menubar {
     pub(crate) theme: Arc<Theme>,
@@ -46,6 +46,9 @@ pub struct Menubar {
     pub(crate) search_icons: SearchPanelIcons,
     pub(crate) battery_icons: BatteryPanelIcons,
     pub(crate) batteries: Vec<DeviceBattery>,
+    pub(crate) energy: EnergyState,
+    pub(crate) app_icons: Vec<Option<Arc<Bitmap>>>,
+    pub(crate) battery_highlighted: Option<BatteryPanelHit>,
     pub(crate) app_name: String,
     pub(crate) clock: String,
     pub(crate) icon_hovered: bool,
@@ -148,6 +151,9 @@ impl Menubar {
             search_icons: SearchPanelIcons::new(&theme),
             battery_icons: BatteryPanelIcons::new(&theme),
             batteries: Vec::new(),
+            energy: EnergyState::default(),
+            app_icons: Vec::new(),
+            battery_highlighted: None,
             chevrons: MenuChevrons::new(&theme),
             checks: MenuChecks::new(&theme),
             nav_pill: NavPillIcons::new(&theme),
@@ -279,22 +285,5 @@ impl Menubar {
         self.calendar = None;
         self.nav_hovered = None;
         self.clock_hovered = false;
-    }
-
-    pub fn close_tray(&mut self) {
-        self.tray = None;
-        self.hover = HoverOpen::default();
-        self.control_dismiss = None;
-        self.tray_hovered = None;
-        self.volume_hovered = None;
-        self.network_hovered = None;
-        self.language_hovered = None;
-        self.background_hovered = None;
-        self.dragging_slider = false;
-        self.dragging_brightness = false;
-        self.control_motion.reset();
-        self.control_idle_ticks = 0;
-        self.control_cursor_inside = false;
-        self.control_editing = false; // sale del modo editar
     }
 }

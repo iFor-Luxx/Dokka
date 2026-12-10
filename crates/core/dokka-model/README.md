@@ -20,3 +20,6 @@ cuáles no se ven. La barra trae además la batería (`MenubarItem::Battery`, el
 primero en `FACTORY_ORDER`, con `battery` encendido por defecto, `battery_bar`
 `Icon` o `IconAndPercent`, `battery_panel` `List` o `Rings` y `battery_receivers`;
 `DeviceBattery` con `BatteryKind` es el último dato de cada aparato).
+La energía del equipo (`EnergyState`: enchufado, minutos para cargarse, `mode`
+opcional y `apps` que más gastan como `EnergyApp` con `EnergyMode`) la guarda
+la barra para el panel de batería.

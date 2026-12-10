@@ -42,4 +42,8 @@ pub enum MenubarAction {
     TrayActivate(dokka_model::TrayItemId),
     /// Clic derecho en una app en segundo plano: su menú propio.
     TrayMenu(dokka_model::TrayItemId),
+    /// Elegir este modo de energía en el panel de batería.
+    SetEnergyMode(dokka_model::EnergyMode),
+    /// Abrir los ajustes de batería del sistema.
+    OpenBatterySettings,
 }

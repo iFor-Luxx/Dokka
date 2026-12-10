@@ -1,15 +1,17 @@
-//! Panel de batería que cuelga de la barra, estilo Tahoe: un solo cristal
-//! oscuro con título y dos estilos. Anillos: rejilla de 3 columnas con
-//! anillo de 64, porcentaje y tipo/"Cargando"/"Hace N min". Lista: filas
-//! con círculo de 34, nombre, detalle y porcentaje con batería. Sin
-//! aparatos, solo el título. Sin interacción: no hay `hit`.
+//! Panel de batería que cuelga de la barra, como el de macOS Tahoe: un solo
+//! cristal con el porcentaje del equipo, de dónde se alimenta y los ajustes.
+//! En lista añade los modos de energía, los aparatos y las apps que más gastan;
+//! en anillos, una rejilla con un anillo por aparato.
 
+mod hit;
 mod icons;
 mod layout;
 mod props;
+mod rows;
 mod texts;
 mod view;
 
+pub use hit::battery_hit;
 pub use icons::BatteryPanelIcons;
-pub use props::BatteryPanelProps;
+pub use props::{BatteryHit, BatteryPanelProps};
 pub use view::{battery_panel, battery_panel_size};

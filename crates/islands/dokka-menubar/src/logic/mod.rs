@@ -3,6 +3,7 @@ mod battery;
 mod calendar;
 mod click;
 mod clock;
+mod close;
 mod control_center;
 mod control_center_edit;
 mod control_dismiss;
