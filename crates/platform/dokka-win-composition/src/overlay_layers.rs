@@ -197,15 +197,8 @@ impl OverlayLayers {
                 DotLayer::add(compositor, pieces.dot_parent(&container, &map, index), dot)
             })
             .collect::<Result<Vec<_>>>()?;
-        let texts = overlay
-            .texts
-            .iter()
-            .enumerate()
-            .map(|(index, _)| {
-                TextLayer::add(compositor, pieces.text_parent(&container, &map, index))
-            })
-            .collect::<Result<Vec<_>>>()?;
-        // Encima del resaltado y junto a los textos: no se solapan con ellos.
+        // Iconos antes que textos: cada capa se inserta arriba, y hay textos que
+        // van sobre un dibujo (el número dentro de la batería).
         let icons = overlay
             .icons
             .iter()
@@ -217,6 +210,14 @@ impl OverlayLayers {
                     pieces.icon_parent(&container, &map, index),
                     icon,
                 )
+            })
+            .collect::<Result<Vec<_>>>()?;
+        let texts = overlay
+            .texts
+            .iter()
+            .enumerate()
+            .map(|(index, _)| {
+                TextLayer::add(compositor, pieces.text_parent(&container, &map, index))
             })
             .collect::<Result<Vec<_>>>()?;
         let mut layers = Self {
