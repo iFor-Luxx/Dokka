@@ -41,7 +41,7 @@ pub(crate) fn card_heights(section: usize, card: usize) -> Vec<f32> {
     } else if section == SECTION_MENUBAR {
         match card {
             0 => vec![measures::CONTENT_ROW_HEIGHT; 8],
-            1 => vec![measures::CONTENT_ROW_HEIGHT; 4],
+            1 => vec![measures::CONTENT_ROW_HEIGHT; 5],
             _ => Vec::new(),
         }
     } else if section == SECTION_TASKBAR {
@@ -92,6 +92,7 @@ pub(crate) fn section_cards(section: usize) -> Vec<Vec<&'static str>> {
                 "Mostrar el panel",
                 "Leer accesorios con receptor USB",
                 "Energía y modos (portátiles)",
+                "Volumen por app",
             ],
         ]
     } else if section == SECTION_TASKBAR {

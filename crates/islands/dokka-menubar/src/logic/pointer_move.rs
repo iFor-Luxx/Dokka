@@ -26,12 +26,16 @@ impl Menubar {
             }
             return None;
         }
-        if self.dragging_slider {
+        if self.dragging_slider || self.volume_held.is_some() {
             return match self.tray_kind() {
                 Some(super::TrayKind::Volume) => self.volume_drag(x),
-                Some(super::TrayKind::ControlCenter) => self.control_drag(x),
+                Some(super::TrayKind::ControlCenter) if self.dragging_slider => {
+                    self.control_drag(x)
+                }
                 _ => {
                     self.dragging_slider = false;
+                    self.volume_held = None;
+                    self.volume_swell.release();
                     None
                 }
             };

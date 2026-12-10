@@ -16,6 +16,8 @@ pub enum PaintedControl {
     BatteryReceivers,
     /// Interruptor de energía y modos de la batería.
     BatteryEnergy,
+    /// Interruptor de volumen por app.
+    VolumeApps,
     /// Interruptor de la barra de tareas.
     TaskbarSwitch,
     /// Deslizador del Dock: 0 tamaño, 1 ampliación.

@@ -26,6 +26,7 @@ mod menubar_music;
 mod menubar_network;
 mod menubar_search;
 mod menubar_volume;
+mod menubar_volume_apps;
 mod onboarding;
 mod onboarding_pages;
 mod perform_click;

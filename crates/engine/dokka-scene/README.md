@@ -33,7 +33,11 @@
   cristal de la misma ventana, como el buscador, la selección y el hover de
   Preferencias; el dock y el Launchpad no los usan.
 - `Scene` añade `lifted`: piezas levantadas sobre el contenido y bajo la
-  franja, como la gota del interruptor de Preferencias; el resto va vacío.
+  franja, como la gota del interruptor de Preferencias y los tiradores del
+  volumen; el resto va vacío.
+- `Scene` añade `clipped`: lista recortada sobre el `overlay` y bajo las
+  levantadas, como las apps del volumen (`area` con su recorte, planos,
+  textos e iconos); el resto va `None`.
 - `LiftedPiece` es cristal con su sombra para una pieza levantada.
 - `Scene` añade `opacity` y `scale`: cuánto se ve todo (1 en reposo) y cuánto
   escala el contenido sobre el fondo, con origen en su centro. El dock siempre vale 1.

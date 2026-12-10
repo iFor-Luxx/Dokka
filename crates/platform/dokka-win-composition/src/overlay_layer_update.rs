@@ -50,11 +50,9 @@ impl OverlayLayers {
                     pill_style_of(*old) == pill_style_of(*new)
                 })
             && self.flat_styles.len() == overlay.flat_panels.len()
-            && self
-                .flat_styles
-                .iter()
-                .zip(&overlay.flat_panels)
-                .all(|(old, new)| pill_style_of(*old) == pill_style_of(*new))
+            // Los planos animados (barra, gota e interruptor del volumen)
+            // cambian tamaño, tinte y radio por fotograma: `update` los
+            // aplica sin reconstruir, como los de la escena.
             && self.dividers.len() == overlay.dividers.len()
             && self.cursors.len() == overlay.cursors.len()
             && self.dots.len() == overlay.dots.len()

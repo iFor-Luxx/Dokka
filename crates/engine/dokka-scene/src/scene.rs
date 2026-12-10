@@ -1,6 +1,6 @@
 use crate::{
-    Divider, Dot, HeaderVeil, Icon, Label, LiftedPiece, Overlay, Panel, Shadow, Text, TextCursor,
-    Thumbnail,
+    ClippedPieces, Divider, Dot, HeaderVeil, Icon, Label, LiftedPiece, Overlay, Panel, Shadow,
+    Text, TextCursor, Thumbnail,
 };
 
 /// Todo lo que muestra una superficie.
@@ -21,6 +21,9 @@ pub struct Scene {
     /// sombra, como la gota del interruptor de Preferencias. El resto va vacío
     /// y se ve igual que hoy.
     pub lifted: Vec<LiftedPiece>,
+    /// Lista recortada sobre el overlay, como las apps del volumen. El resto
+    /// va `None`.
+    pub clipped: Option<ClippedPieces>,
     pub icons: Vec<Icon>,
     pub dots: Vec<Dot>,
     pub dividers: Vec<Divider>,

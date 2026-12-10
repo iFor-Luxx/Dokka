@@ -77,6 +77,7 @@ pub(crate) fn click_menubar(
             }
             Some(dokka_menubar::TrayKind::Volume) => {
                 crate::menubar_volume::refresh_audio_outputs(session);
+                crate::menubar_volume_apps::refresh_volume_apps(session);
             }
             Some(dokka_menubar::TrayKind::ControlCenter) => {
                 crate::menubar_brightness::request_brightness(session);

@@ -23,7 +23,7 @@ pub(crate) use content::{
 pub(crate) use content_hit::{
     DockSwitch, SliderTarget, about_button_at, battery_energy_switch_at, battery_segment_at,
     battery_switch_at, dock_segment_at, dock_slider_at, dock_switch_at, general_row_at,
-    menubar_switch_at, storage_button_at, taskbar_switch_at,
+    menubar_switch_at, storage_button_at, taskbar_switch_at, volume_apps_switch_at,
 };
 pub(crate) use datetime::{datetime_button_at, datetime_switch_at};
 pub(crate) use datetime_edit::{edit_button_top, edit_card_tops, edit_row, stepper_rects};

@@ -9,7 +9,10 @@
 
 use dokka_model::AudioOutput;
 use dokka_scene::Rect;
-use dokka_theme::{tray_glass as glass, volume as measures};
+use dokka_theme::{settings, tray_glass as glass, volume as measures};
+
+use super::VolumeMixer;
+use super::mixer::shown_height;
 
 /// Fila del título con el porcentaje, arriba a la izquierda y a la derecha.
 pub(crate) fn title_row(bounds: Rect) -> Rect {
@@ -116,25 +119,56 @@ fn outputs_block(outputs: &[AudioOutput]) -> f32 {
     }
 }
 
-/// Fila compacta que silencia, bajo la primera línea.
-pub(crate) fn mute_row(bounds: Rect, outputs: &[AudioOutput]) -> Rect {
+/// Fin de las salidas: de aquí cuelga lo demás.
+fn outputs_end(bounds: Rect, outputs: &[AudioOutput]) -> f32 {
     let touch = slider_touch(bounds);
-    let top = touch.y
-        + touch.height
-        + outputs_block(outputs)
-        + measures::SECTION_GAP
-        + dokka_theme::tray_glass::SEPARATOR_HEIGHT;
+    touch.y + touch.height + outputs_block(outputs) + measures::SECTION_GAP
+}
+
+/// La fila "Opciones avanzadas", bajo su línea.
+pub(crate) fn advanced_row(bounds: Rect, outputs: &[AudioOutput]) -> Rect {
     Rect {
         x: bounds.x + glass::ROW_MARGIN,
-        y: top,
+        y: outputs_end(bounds, outputs) + glass::SEPARATOR_HEIGHT,
         width: bounds.width - glass::ROW_MARGIN * 2.0,
         height: measures::ROW_HEIGHT,
     }
 }
 
+/// Lo que añade el mezclador: su línea, su fila y las apps a la vista.
+pub(crate) fn mixer_block(mixer: Option<&VolumeMixer>) -> f32 {
+    mixer.map_or(0.0, |mixer| {
+        glass::SEPARATOR_HEIGHT + measures::ROW_HEIGHT + shown_height(mixer)
+    })
+}
+
+/// Fila compacta que silencia, bajo su línea.
+pub(crate) fn mute_row(bounds: Rect, outputs: &[AudioOutput], mixer: Option<&VolumeMixer>) -> Rect {
+    Rect {
+        x: bounds.x + glass::ROW_MARGIN,
+        y: outputs_end(bounds, outputs) + mixer_block(mixer) + glass::SEPARATOR_HEIGHT,
+        width: bounds.width - glass::ROW_MARGIN * 2.0,
+        height: measures::ROW_HEIGHT,
+    }
+}
+
+/// Interruptor a la derecha de la fila de silencio, a la altura del chevrón.
+pub(crate) fn mute_switch(row: Rect) -> Rect {
+    Rect {
+        x: row.x + row.width - glass::ROW_INSET - settings::SWITCH_WIDTH,
+        y: row.y + (row.height - settings::SWITCH_HEIGHT) / 2.0,
+        width: settings::SWITCH_WIDTH,
+        height: settings::SWITCH_HEIGHT,
+    }
+}
+
 /// Fila compacta de ajustes, bajo la segunda línea.
-pub(crate) fn settings_row(bounds: Rect, outputs: &[AudioOutput]) -> Rect {
-    let mute = mute_row(bounds, outputs);
+pub(crate) fn settings_row(
+    bounds: Rect,
+    outputs: &[AudioOutput],
+    mixer: Option<&VolumeMixer>,
+) -> Rect {
+    let mute = mute_row(bounds, outputs, mixer);
     Rect {
         x: bounds.x + glass::ROW_MARGIN,
         y: mute.y + mute.height + dokka_theme::tray_glass::SEPARATOR_HEIGHT,
@@ -143,19 +177,40 @@ pub(crate) fn settings_row(bounds: Rect, outputs: &[AudioOutput]) -> Rect {
     }
 }
 
-/// Línea que separa secciones: la primera sobre silenciar, la segunda
-/// bajo él. Solo geometría; el color lo pone el dibujo.
-pub(crate) fn separator_rect(bounds: Rect, outputs: &[AudioOutput], index: usize) -> Rect {
-    let mute = mute_row(bounds, outputs);
-    let y = if index == 0 {
-        mute.y - measures::SECTION_GAP
-    } else {
-        mute.y + mute.height
-    };
+/// Una línea entre secciones, a `y` del panel.
+pub(crate) fn separator_rect(bounds: Rect, y: f32) -> Rect {
     Rect {
         x: bounds.x + glass::ROW_MARGIN + glass::ROW_INSET,
         y,
         width: bounds.width - (glass::ROW_MARGIN + glass::ROW_INSET) * 2.0,
-        height: dokka_theme::tray_glass::SEPARATOR_HEIGHT,
+        height: glass::SEPARATOR_HEIGHT,
     }
+}
+
+/// Dónde van las líneas: sobre el mezclador, sobre silenciar y bajo él.
+pub(crate) fn separators(
+    bounds: Rect,
+    outputs: &[AudioOutput],
+    mixer: Option<&VolumeMixer>,
+) -> Vec<Rect> {
+    let mute = mute_row(bounds, outputs, mixer);
+    let mut lines = Vec::with_capacity(3);
+    if mixer.is_some() {
+        lines.push(separator_rect(bounds, outputs_end(bounds, outputs)));
+    }
+    lines.push(separator_rect(bounds, mute.y - glass::SEPARATOR_HEIGHT));
+    lines.push(separator_rect(bounds, mute.y + mute.height));
+    lines
+}
+
+/// Recorta los nombres largos con "…".
+pub(crate) fn short(name: &str) -> String {
+    if name.chars().count() <= measures::MAX_NAME_CHARACTERS {
+        return name.to_owned();
+    }
+    let kept: String = name
+        .chars()
+        .take(measures::MAX_NAME_CHARACTERS - 1)
+        .collect();
+    format!("{}…", kept.trim_end())
 }

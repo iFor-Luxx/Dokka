@@ -8,6 +8,7 @@ papelera con la confirmación de Windows.
 
 `VolumeControl`, `NetworkStatus` y `KeyboardLanguages` sirven a los iconos de la derecha de la barra.
 `AudioOutputs` lista las salidas activas y cambia la predeterminada.
+`AudioApps` da el volumen, el silencio y la salida de cada app que suena.
 `BrightnessControl` da el brillo del monitor principal por DDC/CI
 (`brightness` de 0 a 1, `None` sin DDC) y lo cambia sin esperar.
 `SystemInfo` da el resumen del equipo para "Acerca de este PC" sin bloquear

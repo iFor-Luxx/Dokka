@@ -4,14 +4,14 @@
 //! secundario), su nombre y su interruptor. La fila arrastrada sigue al
 //! cursor en vertical, resaltada en plano; las demás se apartan dejando el
 //! hueco donde caerá, sin salirse de la tarjeta. Debajo queda el grupo de
-//! batería con dos segmentados y dos interruptores, y al final el texto pequeño
+//! batería con dos segmentados y tres interruptores, y al final el texto pequeño
 //! que explica el arrastre. Los planos van antes que iconos y textos para que
 //! el resaltado nunca tape el texto de las demás filas.
 //!
 //! La cantidad y el estilo no cambian mientras se arrastra: tarjetas, un
 //! resaltado siempre presente (de tamaño cero en reposo), dos planos por
 //! interruptor, siete líneas, ocho agarres, ocho nombres, la tarjeta de
-//! batería con sus dos segmentados y sus dos interruptores, y el texto de ayuda.
+//! batería con sus dos segmentados y sus tres interruptores, y el texto de ayuda.
 //! El orden de la lista es fijo (el base al pulsar): solo se mueven los
 //! huecos, así `SceneLayers` no reconstruye.
 
@@ -178,7 +178,7 @@ pub(crate) fn menubar_content(
     }
 }
 
-/// Tarjeta de batería con sus dos segmentados y sus dos interruptores.
+/// Tarjeta de batería con sus dos segmentados y sus tres interruptores.
 /// Devuelve su borde inferior para colocar la ayuda debajo.
 fn battery_pieces(
     theme: &Theme,
@@ -192,7 +192,7 @@ fn battery_pieces(
     let heights = card_heights(SECTION_MENUBAR, 1);
     let labels = section_cards(SECTION_MENUBAR).get(1).cloned()?;
     let (panel_card, mut card_dividers, mut card_texts) =
-        group_pieces(theme, top, &labels, &heights, &[false; 4], width);
+        group_pieces(theme, top, &labels, &heights, &[false; 5], width);
     flats.push(panel_card);
     dividers.append(&mut card_dividers);
     texts.append(&mut card_texts);
@@ -224,6 +224,14 @@ fn battery_pieces(
         &heights,
         3,
         menubar.battery_energy,
+        width,
+    ));
+    flats.append(&mut switch_pieces(
+        theme,
+        top,
+        &heights,
+        4,
+        menubar.volume_apps,
         width,
     ));
     Some(battery_bottom(top))

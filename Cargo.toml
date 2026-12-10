@@ -38,6 +38,7 @@ dokka-theme = { path = "crates/ui/dokka-theme" }
 dokka-updater = { path = "crates/services/dokka-updater" }
 dokka-updates = { path = "crates/islands/dokka-updates" }
 dokka-win-apps = { path = "crates/platform/dokka-win-apps" }
+dokka-win-audio-apps = { path = "crates/platform/dokka-win-audio-apps" }
 dokka-win-audio-output = { path = "crates/platform/dokka-win-audio-output" }
 dokka-win-battery = { path = "crates/platform/dokka-win-battery" }
 dokka-win-composition = { path = "crates/platform/dokka-win-composition" }

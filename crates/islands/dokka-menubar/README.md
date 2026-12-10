@@ -30,7 +30,8 @@ sale del modo (cerrando). Navega meses con las flechas, con hover, midiendo siem
 pasar o con su panel abierto. Solo uno de los nueve a la vez: abrir uno cierra
 los demás. Guarda el nombre, la hora, el hoy, el código de idioma, si el menú,
 el calendario o la fila están abiertos, el desfase de mes,
-los resaltados y los datos de cada panel (volumen, brillo DDC, red, idiomas, batería
+los resaltados y los datos de cada panel (volumen con tirador en gota, silencio en lente y
+mezclador con apps, iconos y menú, brillo DDC, red, idiomas, batería
 con energía e iconos de apps por identidad, segundo plano con iconos
 por identidad, canción y
 carátula, texto y resultados de búsqueda); decide el clic, el botón abajo y el arrastre
@@ -44,7 +45,8 @@ encogiéndose y desvaneciéndose, escalonadas desde la más cercana
 (`logic/control_dismiss.rs` con la orden de `dokka-scene` y los tiempos de
 `dokka-theme`, animadas por Composition); el foco vuelve al instante,
 dentro no acepta clics mientras dura y la huella incluye si se está cerrando. Da su `Scene` (con el menú, el
-calendario o el panel real como `overlay`) y sus zonas activas (la franja y,
+calendario o el panel real como `overlay`, el menú de salidas del volumen o la galería como `submenu`,
+las gotas en `lifted` y el mezclador en `clipped`) y sus zonas activas (la franja y,
 abierto, lo desplegado con su hueco; el buscador la casilla y la tarjeta con el
 aire de la sombra para no recortarla, sin los huecos vacíos; en modo editar
 el área cubre también lo que sobresalen los "−"; el clic en ese
@@ -79,7 +81,10 @@ Cada panel usa su pieza de `dokka-components` (una carpeta por panel con
 
 | Archivo | Enganche |
 |---|---|
-| `volume.rs` | `open_volume` (mide y coloca), `set_volume`, `set_audio_outputs` (recoloca el alto), gesto de botón abajo y arrastre del deslizador con `VolumeSetLevel` en vivo, `ChooseOutput` por índice |
+| `volume.rs` | `open_volume` (mide y coloca), `set_volume`, `set_audio_outputs` (recoloca el alto), gesto de botón abajo y arrastre del deslizador con `VolumeSetLevel` en vivo, `ChooseOutput` por índice; el silencio cruza en lente con `VolumeToggleMute` y "Opciones avanzadas" despliega el mezclador |
+| `volume_apps.rs` | `set_audio_apps` (guarda apps e iconos, recoloca el alto), `audio_app_id`, `audio_app_output_id` y clic en filas de app (`VolumeSetAppLevel`, `VolumeToggleAppMute`) |
+| `volume_menu.rs` | menú de salidas de una app como `dropdown_menu` compacto (`open_volume_menu`, resaltado, `volume_menu_click` con `VolumeSetAppOutput`, `volume_submenu` en el `submenu`) |
+| `volume_tick.rs` | `tick_volume` (tiradores, interruptor, despliegue y menú) e `is_volume_animating`; `volume_window_height` para que la superficie quepa al desplegar |
 | `network.rs` | `open_network`, `set_network`, clic en ajustes |
 | `language.rs` | `open_language`, `set_languages`, elección de idioma |
 | `music.rs` | `open_music`, `set_now_playing` (canción y carátula), botón anterior/pausa/siguiente; expone `artwork` para reutilizarla |
@@ -107,7 +112,7 @@ iconos nuevos, en un archivo propio de `dokka-icons` (no en `lucide.rs`, casi ll
 | Panel | Datos que le pasa el shell | Cómo vuelve su acción |
 |---|---|---|
 | Batería | `Vec<DeviceBattery>` cada `Tick` si cambió (`set_batteries`) y `EnergyState` con iconos (`set_energy`) | `SetEnergyMode(EnergyMode)` / `TaskManager` / `OpenBatterySettings` |
-| Volumen | `VolumeState` cada `Tick` y `Vec<AudioOutput>` al abrir y tras elegir | `VolumeSetLevel(f32)` / `VolumeToggleMute` / `ChooseOutput(usize)` / `OpenSoundSettings` |
+| Volumen | `VolumeState` cada `Tick`, `Vec<AudioOutput>` al abrir y tras elegir y `Vec<AudioApp>` con iconos solo con el panel abierto | `VolumeSetLevel(f32)` / `VolumeToggleMute` / `ChooseOutput(usize)` / `VolumeSetAppLevel(id, level)` / `VolumeToggleAppMute(id)` / `VolumeSetAppOutput(id, Option<id>)` / `OpenSoundSettings` |
 | Red | `NetworkState` cada pocos `Tick` y al abrir | `OpenNetworkSettings` |
 | Música | `NowPlayingInfo` y carátula (`artwork`) cada `Tick` | `MusicPrevious` / `MusicToggle` / `MusicNext` |
 | Idioma | `Vec<LanguageEntry>` + código (leído antes de tomar el foco) | `ChooseLanguage(id)` / `OpenLanguageSettings` |

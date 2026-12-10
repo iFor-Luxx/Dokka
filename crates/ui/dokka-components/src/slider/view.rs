@@ -1,3 +1,4 @@
+use dokka_liquid::{Swell, lens_panel};
 use dokka_scene::{Panel, Rect};
 use dokka_theme::settings as measures;
 
@@ -150,6 +151,25 @@ pub fn slider_panels(track: Rect, props: &SliderProps, colors: &SliderColors) ->
         slider_tick_panel(track, props.neutral, colors),
         slider_knob_panel(track, props.value, colors.knob, colors.knob_border),
     ]
+}
+
+/// Como `slider_panels`, con el tirador abriéndose en lente según `swell`. Con
+/// `swell.lift()` mayor que cero píntalo como cristal claro y con sombra.
+pub fn slider_liquid(
+    track: Rect,
+    props: &SliderProps,
+    colors: &SliderColors,
+    swell: &Swell,
+) -> [Panel; 4] {
+    let [bar, fill, tick, knob] = slider_panels(track, props, colors);
+    let lift = swell.lift();
+    let lens = if lift > 0.0 {
+        let grown = (measures::SLIDER_LENS_WIDTH, measures::SLIDER_LENS_HEIGHT);
+        lens_panel(knob.bounds, grown, lift, colors.knob, colors.knob)
+    } else {
+        knob
+    };
+    [bar, fill, tick, lens]
 }
 
 /// Valor bajo el punto sobre la pista, de 0 a 1. Usa la misma pista que el

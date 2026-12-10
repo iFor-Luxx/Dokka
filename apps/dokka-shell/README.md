@@ -23,8 +23,8 @@ buscador separado, sin tocar la reserva, y `draw_menubar`), redibujándola solo 
 (`MenubarPainted`: mes, hover, idioma, apertura y datos de cada panel incluidos).
 Los paneles viven un archivo por panel en el shell (`menubar_volume.rs`,
 `menubar_brightness.rs`, `menubar_network.rs`, `menubar_language.rs`, `menubar_music.rs`,
-`menubar_battery.rs`, `menubar_energy.rs`, `menubar_search.rs`: el shell les pasa `VolumeState`/brillo/`NetworkState`/
-`Vec<LanguageEntry>`/`NowPlayingInfo`/`Vec<DeviceBattery>`/`Vec<AudioOutput>` y ejecuta su `MenubarAction` en
+`menubar_battery.rs`, `menubar_energy.rs`, `menubar_volume_apps.rs`, `menubar_search.rs`: el shell les pasa `VolumeState`/brillo/`NetworkState`/
+`Vec<LanguageEntry>`/`NowPlayingInfo`/`Vec<DeviceBattery>`/`Vec<AudioOutput>`/`Vec<AudioApp>` y ejecuta su `MenubarAction` en
 `run_menubar_action`; el centro de control delega en esas mismas variantes; la
 batería (`WindowsBatteries` apagado al nacer, `set_enabled` y `set_receiver_reading`
 al arrancar y al cambiar Preferencias, copia a la barra solo si cambió, `request_refresh`
@@ -40,7 +40,12 @@ una vez y parte apagada; `TrayActivate`/`TrayMenu` cierran con `menubar_menu_dis
 para no devolver el foco; clic derecho con `MenubarRightClicked`).
 Volumen cada `Tick` y salidas al abrir el panel y tras elegir (`ChooseOutput`
 las cambia, las relee con el volumen y deja el panel abierto; un error se
-avisa una vez y la sección desaparece); brillo DDC sin esperar (`SystemBrightness`
+avisa una vez y la sección desaparece); volumen por app solo con el panel
+abierto (`WindowsAudioApps` apagado al nacer, encendido solo con volumen y
+`volume_apps`, copia a la barra con los iconos de `IconCache` solo si cambió,
+`set_app_level`/`set_app_muted`/`set_app_output` al actuar; sin preferencia o
+con error, el mezclador queda en `None` y el panel se muestra sin "Opciones
+avanzadas"); brillo DDC sin esperar (`SystemBrightness`
 en su hilo, último valor cada `Tick`, relectura solo al abrir el centro y
 `BrightnessSetLevel` con valor adelantado; sin DDC no hay tarjeta y el panel
 es el de antes); red e idioma cada pocos `Tick` y al abrir (el idioma solo

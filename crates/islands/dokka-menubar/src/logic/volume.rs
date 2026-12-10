@@ -1,8 +1,13 @@
-//! Panel de volumen: datos, salidas, apertura, dibujo y gestos.
+//! Panel de volumen nuevo: barra en gota, silencio y mezclador.
+//!
+//! Copia en comportamiento la demo de la librería: pulsar fija el nivel ya,
+//! arrastrar lo sigue, soltar suelta los tiradores; el silencio cruza en
+//! lente; "Opciones avanzadas" despliega las apps con su volumen, su
+//! silencio y su menú de salidas.
 
 use dokka_components::volume_panel::{
-    VolumePanelHit, VolumePanelProps, volume_panel, volume_panel_hit, volume_panel_size,
-    volume_slider_value,
+    AppVolume, VolumePanelHit, VolumePanelProps, volume_app_value, volume_panel, volume_panel_hit,
+    volume_panel_size, volume_slider_value,
 };
 use dokka_model::AudioOutput;
 use dokka_scene::Overlay;
@@ -14,9 +19,13 @@ use crate::{Menubar, MenubarAction};
 
 impl Menubar {
     /// Nivel y silencio que muestra el panel (el shell los lee cada `Tick`).
+    /// Sincroniza la lente salvo que se esté pulsando.
     pub fn set_volume(&mut self, level: f32, is_muted: bool) {
         self.volume.level = level;
         self.volume.is_muted = is_muted;
+        if !self.volume_mute.is_pressed() {
+            self.volume_mute.set(is_muted);
+        }
     }
 
     /// Salidas activas para la sección "Salida"; recoloca el alto si el
@@ -35,26 +44,11 @@ impl Menubar {
             *last = default;
         }
         self.audio_outputs = kept;
-        if let Some(hovered) = self.volume_hovered {
-            let still = match hovered {
-                VolumePanelHit::Output(index) => index < visible_outputs(&self.audio_outputs),
-                _ => true,
-            };
-            if !still {
-                self.volume_hovered = None;
-            }
-        }
+        self.clamp_volume_state();
         if self.tray_kind() == Some(super::TrayKind::Volume) {
-            let height = volume_panel_size(self.audio_outputs.len()).height;
-            self.tray = self.tray.map(|open| super::OpenTray {
-                panel: dokka_scene::Rect {
-                    x: open.panel.x,
-                    y: open.panel.y,
-                    width: volume_panel_size(self.audio_outputs.len()).width,
-                    height,
-                },
-                ..open
-            });
+            self.resize_volume();
+            // La salida elegida de cada app es por índice: si la lista
+            // cambia, sus vistas se recalculan solas al dibujar.
         }
     }
 
@@ -65,90 +59,212 @@ impl Menubar {
             .map(|output| output.id.clone())
     }
 
-    /// Mide con su tamaño real (según las salidas) y lo coloca bajo su icono.
+    /// Mide con su tamaño real (según salidas y mezclador) y lo coloca bajo
+    /// su icono.
     pub fn open_volume(&mut self, bar_width: f32) {
         let Some(anchor) = self.tray_anchor(super::TrayKind::Volume, bar_width) else {
             return;
         };
-        let size = volume_panel_size(self.audio_outputs.len());
+        let apps = self.app_volumes();
+        let mixer = self.volume_mixer_for(&apps);
+        let size = volume_panel_size(&self.audio_outputs, mixer.as_ref());
         self.show_tray(super::TrayKind::Volume, tray_place(anchor, size, bar_width));
         self.volume_hovered = None;
+        self.volume_held = None;
+        self.volume_menu = None;
     }
 
-    pub(crate) fn volume_props(&self) -> VolumePanelProps {
+    /// Lo que pide el componente, con el mezclador si toca.
+    pub(crate) fn volume_props_with<'a>(&self, apps: &'a [AppVolume]) -> VolumePanelProps<'a> {
         VolumePanelProps {
             level: self.volume.level,
             is_muted: self.volume.is_muted,
             hovered: self.volume_hovered,
+            swell: self.volume_swell,
+            mute_switch: self.volume_mute,
+            mixer: self.volume_mixer_for(apps),
         }
     }
 
     pub(crate) fn volume_overlay(&self) -> Overlay {
-        let count = self.audio_outputs.len();
+        let apps = self.app_volumes();
+        let mixer = self.volume_mixer_for(&apps);
+        let props = self.volume_props_with(&apps);
         let bounds = self.tray_bounds().unwrap_or(dokka_scene::Rect {
             x: 0.0,
             y: bar_measures::HEIGHT,
-            width: volume_panel_size(count).width,
-            height: volume_panel_size(count).height,
+            width: volume_panel_size(&self.audio_outputs, mixer.as_ref()).width,
+            height: volume_panel_size(&self.audio_outputs, mixer.as_ref()).height,
         });
-        volume_panel(
+        let mut overlay = volume_panel(
             &self.theme,
             &self.volume_icons,
             bounds,
-            &self.volume_props(),
+            &props,
             &self.audio_outputs,
-        )
+        );
+        zero_overlay_knob(&mut overlay, &props);
+        overlay
     }
 
-    /// Botón abajo: el deslizador fija el nivel ya, lo demás espera al clic.
+    /// Botón abajo: el deslizador fija el nivel ya y abre su gota; el
+    /// silencio empieza a hincharse; la salida de una app abre su menú.
+    /// Con el menú abierto, solo cambia a otra app.
     pub(crate) fn volume_press(&mut self, x: f32, y: f32) -> Option<MenubarAction> {
         let bounds = self.tray_bounds()?;
-        match volume_panel_hit(bounds, x, y, &self.audio_outputs) {
-            Some(VolumePanelHit::Slider(level)) => {
+        let apps = self.app_volumes();
+        let mixer = self.volume_mixer_for(&apps);
+        let hit = volume_panel_hit(bounds, x, y, &self.audio_outputs, mixer.as_ref())?;
+        // Con el menú abierto, solo se cambia a otra app.
+        if self.volume_menu_open() {
+            if let VolumePanelHit::AppOutputs(index) = hit {
+                self.open_volume_menu(index, (x, y));
+            }
+            return None;
+        }
+        match hit {
+            VolumePanelHit::Slider(level) => {
                 self.dragging_slider = true;
+                self.volume_swell.press();
                 self.volume_hovered = Some(VolumePanelHit::Slider(level));
                 Some(MenubarAction::VolumeSetLevel(level))
+            }
+            VolumePanelHit::Mute => {
+                self.volume_mute.press();
+                None
+            }
+            VolumePanelHit::AppSlider(index, level) => {
+                self.volume_held = Some(index);
+                self.volume_swell.press();
+                self.volume_hovered = Some(VolumePanelHit::AppSlider(index, level));
+                Some(MenubarAction::VolumeSetAppLevel(index, level))
+            }
+            VolumePanelHit::AppOutputs(index) => {
+                self.open_volume_menu(index, (x, y));
+                None
             }
             _ => None,
         }
     }
 
-    /// Arrastrando desde la barra: el nivel sigue al cursor en vivo.
+    /// Arrastrando: el nivel sigue al cursor en vivo, y la app deja su silencio.
     pub(crate) fn volume_drag(&mut self, x: f32) -> Option<MenubarAction> {
+        let bounds = self.tray_bounds()?;
+        if let Some(index) = self.volume_held {
+            let apps = self.app_volumes();
+            let mixer = self.volume_mixer_for(&apps)?;
+            let level = volume_app_value(bounds, x, index, &self.audio_outputs, &mixer);
+            self.volume_hovered = Some(VolumePanelHit::AppSlider(index, level));
+            return Some(MenubarAction::VolumeSetAppLevel(index, level));
+        }
         if !self.dragging_slider {
             return None;
         }
-        let bounds = self.tray_bounds()?;
         let level = volume_slider_value(bounds, x);
         self.volume_hovered = Some(VolumePanelHit::Slider(level));
         Some(MenubarAction::VolumeSetLevel(level))
     }
 
-    pub(crate) fn volume_click(&mut self, x: f32, y: f32) -> Option<MenubarAction> {
+    /// Suelta el botón: elige salida, silencio, ajustes o despliegue. Soltar
+    /// tras arrastrar no es un clic y no elige nada más.
+    pub(crate) fn volume_click(
+        &mut self,
+        x: f32,
+        y: f32,
+        bar_width: f32,
+        screen_height: f32,
+    ) -> Option<MenubarAction> {
+        // El menú se queda con el clic mientras está abierto.
+        if self.volume_menu_open() {
+            return self.volume_menu_click(x, y, bar_width, screen_height);
+        }
+        // Soltar tras arrastrar no es un clic: el cursor pudo quedar sobre
+        // el altavoz y silenciaría sin querer. Suelta los tiradores igual.
+        let was_drag =
+            std::mem::take(&mut self.dragging_slider) || self.volume_held.take().is_some();
+        self.volume_swell.release();
+        if was_drag {
+            return None;
+        }
+        // El silencio se suelta aquí: si fue clic, cruza; si se soltó fuera,
+        // vuelve sin acción.
+        if self.volume_mute.is_pressed() {
+            let bounds = self.tray_bounds()?;
+            let apps = self.app_volumes();
+            let mixer = self.volume_mixer_for(&apps);
+            let on_mute = matches!(
+                volume_panel_hit(bounds, x, y, &self.audio_outputs, mixer.as_ref()),
+                Some(VolumePanelHit::Mute)
+            );
+            self.volume_mute.release();
+            if on_mute {
+                return Some(MenubarAction::VolumeToggleMute);
+            }
+            return None;
+        }
         let bounds = self.tray_bounds()?;
-        match volume_panel_hit(bounds, x, y, &self.audio_outputs) {
+        let apps = self.app_volumes();
+        let mixer = self.volume_mixer_for(&apps);
+        match volume_panel_hit(bounds, x, y, &self.audio_outputs, mixer.as_ref()) {
             Some(VolumePanelHit::Slider(level)) => Some(MenubarAction::VolumeSetLevel(level)),
             Some(VolumePanelHit::Output(index)) => Some(MenubarAction::ChooseOutput(index)),
             Some(VolumePanelHit::Mute) => Some(MenubarAction::VolumeToggleMute),
             Some(VolumePanelHit::Settings) => Some(MenubarAction::OpenSoundSettings),
+            Some(VolumePanelHit::Advanced) => {
+                self.volume_mixer_target = !self.volume_mixer_target;
+                if !self.volume_mixer_target {
+                    self.volume_menu = None;
+                }
+                self.resize_volume();
+                None
+            }
+            Some(hit @ (VolumePanelHit::AppMute(_) | VolumePanelHit::AppSlider(_, _))) => {
+                self.volume_app_click(hit)
+            }
+            Some(VolumePanelHit::AppOutputs(_)) => None,
             None => None,
         }
     }
 
-    pub(crate) fn volume_hover(&mut self, x: f32, y: f32) {
-        let hit = self
-            .tray_bounds()
-            .and_then(|bounds| volume_panel_hit(bounds, x, y, &self.audio_outputs));
+    pub(crate) fn volume_hover(&mut self, x: f32, y: f32, bar_width: f32) {
+        if self.volume_menu_open() {
+            self.volume_menu_hover(x, y, bar_width);
+            return;
+        }
+        let hit = self.tray_bounds().and_then(|bounds| {
+            let apps = self.app_volumes();
+            let mixer = self.volume_mixer_for(&apps);
+            volume_panel_hit(bounds, x, y, &self.audio_outputs, mixer.as_ref())
+        });
         // El valor bajo el cursor cambia al mover: para no repintar por
         // cada píxel, la huella solo recuerda si hay barra o no.
         self.volume_hovered = hit.map(|hit| match hit {
             VolumePanelHit::Slider(_) => VolumePanelHit::Slider(0.0),
+            VolumePanelHit::AppSlider(index, _) => VolumePanelHit::AppSlider(index, 0.0),
             rest => rest,
         });
     }
 }
 
-/// Salidas visibles de la lista guardada.
-fn visible_outputs(outputs: &[AudioOutput]) -> usize {
-    measures::visible_outputs(outputs.len())
+/// Deja a tamaño cero el tirador en lente del `overlay`, sin cambiar el
+/// número de planos: su cristal va en `scene.lifted`.
+fn zero_overlay_knob(overlay: &mut Overlay, props: &VolumePanelProps) {
+    use dokka_scene::Rect;
+    let zero = Rect {
+        x: 0.0,
+        y: 0.0,
+        width: 0.0,
+        height: 0.0,
+    };
+    // Planos: 4 del deslizador + 2 del interruptor.
+    if overlay.flat_panels.len() < 6 {
+        return;
+    }
+    let held_app = props.mixer.is_some_and(|mixer| mixer.held.is_some());
+    if props.swell.lift() > 0.0 && !held_app {
+        overlay.flat_panels[3].bounds = zero;
+    }
+    if props.mute_switch.lift() > 0.0 {
+        overlay.flat_panels[5].bounds = zero;
+    }
 }

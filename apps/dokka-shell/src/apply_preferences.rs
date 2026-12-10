@@ -14,6 +14,7 @@ use crate::dock_session::DockSession;
 use crate::menubar_background::apply_background_apps;
 use crate::menubar_battery::{apply_battery, setup_battery};
 use crate::menubar_energy::{apply_energy, setup_energy};
+use crate::menubar_volume_apps::{apply_volume_apps, setup_volume_apps};
 use crate::taskbar_mode::{hide_taskbar_now, persist_taskbar_mode, show_taskbar_now};
 
 /// Lee lo guardado y lo deja en la sesión, el dock y la barra.
@@ -40,6 +41,7 @@ pub(crate) fn load_preferences(session: &mut DockSession) {
         .set_week_start(stored.general.week_starts_monday);
     setup_battery(session);
     setup_energy(session);
+    setup_volume_apps(session);
     apply_background_apps(session, stored.menubar.background_apps);
     if !stored.dock.previews {
         session.previews.close();
@@ -72,6 +74,7 @@ pub(crate) fn apply_preferences(
         .set_week_start(preferences.general.week_starts_monday);
     apply_battery(session);
     apply_energy(session);
+    apply_volume_apps(session);
     apply_background_apps(session, preferences.menubar.background_apps);
     if !preferences.dock.previews {
         session.previews.close();

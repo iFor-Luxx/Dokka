@@ -12,6 +12,12 @@ pub enum MenubarAction {
     /// Fijar el volumen de 0 a 1 (clic o arrastre en el deslizador).
     VolumeSetLevel(f32),
     VolumeToggleMute,
+    /// Fijar el volumen de una app por su índice, de 0 a 1.
+    VolumeSetAppLevel(usize, f32),
+    /// Silenciar o no a una app por su id.
+    VolumeToggleAppMute(usize),
+    /// Salida de una app por su índice; `None` vuelve a la predeterminada.
+    VolumeSetAppOutput(usize, Option<usize>),
     /// Fijar el brillo DDC de 0 a 1 (clic o arrastre en su deslizador).
     BrightnessSetLevel(f32),
     OpenSoundSettings,

@@ -33,9 +33,23 @@ pub struct SliderColors {
 }
 
 impl SliderColors {
+    /// Sobre una tarjeta clara (ajustes): relleno del color de acento y
+    /// tirador blanco.
+    pub fn card(theme: &Theme) -> Self {
+        let settings = theme.settings;
+        Self {
+            track: settings.slider_track,
+            fill: settings.slider_fill,
+            muted: settings.slider_muted,
+            tick: settings.slider_tick,
+            knob: settings.switch_knob,
+            knob_border: settings.card_border,
+        }
+    }
+
     /// Sobre cristal (volumen y centro de control): pista del tema, relleno
     /// blanco, atenuado secundario y tirador blanco con borde sutil.
-    pub(crate) fn glass(theme: &Theme) -> Self {
+    pub fn glass(theme: &Theme) -> Self {
         Self {
             track: theme.tray.track,
             fill: theme.tray.fill,

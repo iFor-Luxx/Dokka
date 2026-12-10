@@ -1,8 +1,13 @@
 # dokka-win-composition
 
 **Hace:** dibuja una `Scene` (cristal, paneles extra, iconos, puntos, separador, cursor tras un texto medido, textos sueltos, resaltado,
-piezas levantadas con sombra y cristal (`lens_layer`: sombra, desenfoque del fondo, tinte, brillo y filo sobre el contenido y bajo la franja; solo Preferencias, falla sola) y
-etiquetas) y coloca las miniaturas en vivo de Windows (DWM). Solo repinta un icono cuando cambia
+piezas levantadas con sombra y cristal (`lens_layer`: sombra, desenfoque del fondo, tinte, brillo y filo sobre el contenido y bajo la franja; la piden Preferencias y el volumen, falla sola) y
+etiquetas) y coloca las miniaturas en vivo de Windows (DWM). La lista recortada
+(`Scene.clipped`, como las apps del volumen: `clipped_layers`, contenedor con
+recorte a `area` encima del `overlay` y debajo de las gotas; por fotograma solo
+cambian área, geometría, tinte y tamaño, y `matches` solo exige la misma
+cantidad; si falla, solo ella se pierde) pinta planos, textos e iconos ya
+recortados. Solo repinta un icono cuando cambia
 su imagen y solo cambia el pincel de un punto cuando cambia su color. Un fondo con tinte y borde
 transparentes (centro de control y buscador) no crea cristal ni se ve: `matches` lo distingue
 del resto. La etiqueta es una píldora de cristal con punta redondeada de la misma pieza: reutiliza
@@ -53,7 +58,12 @@ o `Overlay.tile_shadow` para el buscador) con color, desenfoque y
 desplazamiento del tema; se actualiza al mover o redimensionar sin reconstruir.
 Los planos de la escena (`flat_panels`, como los interruptores de Preferencias)
 actualizan por fotograma tamaño, tinte, borde y radio sin reconstruir la ventana
-(`PanelLayer::update`; `matches` solo exige la misma cantidad).
+(`PanelLayer::update`; `matches` solo exige la misma cantidad). Los planos del
+`overlay` (barra, gota e interruptor del volumen) también actualizan por
+fotograma tamaño, tinte y radio sin reconstruir y el panel crece de alto sin
+parpadear (`overlay_layer_update`: `matches` solo exige la misma cantidad de
+planos). Las gotas (`Scene.lifted`) también las pide el volumen, con la misma
+sombra del interruptor.
 
 **No hace:** no decide qué dibujar ni crea ventanas. Las miniaturas siempre quedan por encima del resto.
 Todavía no se recupera si falla la tarjeta gráfica.

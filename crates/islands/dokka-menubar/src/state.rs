@@ -13,6 +13,8 @@ use dokka_components::network_panel::NetworkHit;
 use dokka_components::network_panel::NetworkIcons;
 use dokka_components::search_panel::{SearchPanelIcons, SearchPanelItem};
 use dokka_components::update_card::UpdateCardIcons;
+use dokka_components::volume_panel::Lens as VolumeLens;
+use dokka_components::volume_panel::Swell as VolumeSwell;
 use dokka_components::volume_panel::VolumePanelHit;
 use dokka_components::volume_panel::VolumePanelIcons;
 use dokka_icons::{
@@ -22,13 +24,13 @@ use dokka_icons::{
     control_center_volume_icon, control_center_wifi_icon, menubar_icon, update_tray_icon,
 };
 use dokka_model::{
-    AudioOutput, DeviceBattery, EnergyState, MenubarPreferences, NetworkKind, NetworkState,
-    NowPlayingInfo, UpdateNotice, VolumeState,
+    AudioApp, AudioOutput, DeviceBattery, EnergyState, MenubarPreferences, NetworkKind,
+    NetworkState, NowPlayingInfo, UpdateNotice, VolumeState,
 };
 use dokka_scene::{Bitmap, Drawing, Rect};
 use dokka_theme::Theme;
 
-use super::logic::{ControlMotion, HoverOpen, OpenCalendar, OpenMenu, TrayKind};
+use super::logic::{ControlMotion, HoverOpen, OpenCalendar, OpenMenu, TrayKind, VolumeOutputMenu};
 
 /// Lo que la barra recuerda entre eventos: nombre, hora, idioma, menú, calendario, fila y resaltados.
 #[derive(Debug)]
@@ -64,6 +66,21 @@ pub struct Menubar {
     pub(crate) volume: VolumeState,
     pub(crate) volume_hovered: Option<VolumePanelHit>,
     pub(crate) audio_outputs: Vec<AudioOutput>,
+    /// Tirador de la barra general abierto en gota.
+    pub(crate) volume_swell: VolumeSwell,
+    /// Interruptor de silencio animado.
+    pub(crate) volume_mute: VolumeLens,
+    /// Apps que suenan para "Opciones avanzadas", con sus iconos.
+    pub(crate) audio_apps: Vec<AudioApp>,
+    pub(crate) volume_app_icons: Vec<Option<Arc<Bitmap>>>,
+    /// Cuánto está desplegado el mezclador, de 0 a 1.
+    pub(crate) volume_mixer_open: f32,
+    /// Destino del despliegue: `true` abierto.
+    pub(crate) volume_mixer_target: bool,
+    /// App con la barra pulsada, para abrir su tirador en lente.
+    pub(crate) volume_held: Option<usize>,
+    /// Menú de salidas de una app, si está abierto.
+    pub(crate) volume_menu: Option<VolumeOutputMenu>,
     pub(crate) network: NetworkState,
     pub(crate) network_hovered: Option<NetworkHit>,
     pub(crate) languages: Vec<LanguageEntry>,
@@ -180,6 +197,14 @@ impl Menubar {
             },
             volume_hovered: None,
             audio_outputs: Vec::new(),
+            volume_swell: VolumeSwell::default(),
+            volume_mute: VolumeLens::at(false),
+            audio_apps: Vec::new(),
+            volume_app_icons: Vec::new(),
+            volume_mixer_open: 0.0,
+            volume_mixer_target: false,
+            volume_held: None,
+            volume_menu: None,
             network: NetworkState {
                 kind: NetworkKind::Offline,
                 name: String::new(),
@@ -226,65 +251,5 @@ impl Menubar {
             week_monday: false,
             hover: HoverOpen::default(),
         }
-    }
-
-    pub fn set_app(&mut self, name: String) {
-        self.app_name = name;
-    }
-
-    pub fn set_clock(&mut self, text: String) {
-        self.clock = text;
-    }
-
-    pub fn set_today(&mut self, year: u16, month: u16, day: u16) {
-        self.today = (year, month, day);
-    }
-
-    /// Guarda si la semana del calendario empieza en lunes (Dokka).
-    pub fn set_week_start(&mut self, monday_first: bool) {
-        self.week_monday = monday_first;
-    }
-
-    pub fn app_name(&self) -> &str {
-        &self.app_name
-    }
-
-    pub fn clock_text(&self) -> &str {
-        &self.clock
-    }
-
-    pub fn is_menu_open(&self) -> bool {
-        self.menu.is_some()
-    }
-
-    pub fn is_calendar_open(&self) -> bool {
-        self.calendar.is_some()
-    }
-
-    pub fn is_tray_open(&self) -> bool {
-        self.tray.is_some()
-    }
-
-    pub fn tray_kind(&self) -> Option<TrayKind> {
-        self.tray.map(|open| open.kind)
-    }
-
-    pub(crate) fn calendar_month_offset(&self) -> i32 {
-        self.calendar.map(|open| open.month_offset).unwrap_or(0)
-    }
-
-    pub fn highlighted(&self) -> Option<usize> {
-        self.menu.as_ref().and_then(|menu| menu.highlighted)
-    }
-
-    pub fn close_menu(&mut self) {
-        self.menu = None;
-        self.icon_hovered = false;
-    }
-
-    pub fn close_calendar(&mut self) {
-        self.calendar = None;
-        self.nav_hovered = None;
-        self.clock_hovered = false;
     }
 }

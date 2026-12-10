@@ -39,6 +39,18 @@ impl Menubar {
             });
         }
         if std::mem::take(&mut self.dragging_slider) {
+            self.volume_swell.release();
+            return None;
+        }
+        // Arrastrar una app fuera del panel tampoco es un clic.
+        if self.volume_held.take().is_some() {
+            self.volume_swell.release();
+            return None;
+        }
+        // Silencio a medias soltado fuera: se suelta sin acción y sigue abierto.
+        if self.volume_mute.is_pressed() && !self.tray_contains(x, y) {
+            self.volume_mute.release();
+            self.volume_swell.release();
             return None;
         }
         // Gota pulsada: la suelta decide por su forma dibujada. Sin clic no
@@ -66,6 +78,7 @@ impl Menubar {
         // Un arrastre anterior sin suelta no debe tragarse este clic.
         self.dragging_slider = false;
         self.dragging_brightness = false;
+        self.volume_held = None;
         match self.tray_kind() {
             Some(super::TrayKind::Volume) if self.tray_contains(x, y) => self.volume_press(x, y),
             Some(super::TrayKind::ControlCenter) if self.tray_contains(x, y) => {
@@ -211,13 +224,18 @@ impl Menubar {
         if let Some(click) = self.control_closing_click(x, y, bar_width) {
             return click;
         }
+        // Con el menú de salidas abierto, el clic es suyo aunque caiga fuera
+        // del panel: elige o cierra sin tocar la fila.
+        if let Some(click) = self.click_volume_menu(x, y, bar_width, screen_height) {
+            return click;
+        }
         // Dentro del panel real: su propio golpe decide (o no cierra).
         if self.tray_contains(x, y)
             && let Some(kind) = self.tray_kind()
         {
             let chosen = match kind {
                 super::TrayKind::Battery => self.battery_click(x, y),
-                super::TrayKind::Volume => self.volume_click(x, y),
+                super::TrayKind::Volume => self.volume_click(x, y, bar_width, screen_height),
                 super::TrayKind::Network => self.network_click(x, y),
                 super::TrayKind::Music => self.music_click(x, y),
                 super::TrayKind::Background => self.background_click(x, y),

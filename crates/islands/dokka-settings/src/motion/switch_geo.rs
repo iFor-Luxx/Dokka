@@ -39,6 +39,9 @@ pub(crate) fn switch_control_at(settings: &Settings, x: f32, y: f32) -> Option<P
     if crate::logic::battery_energy_switch_at(selected, width, x, y).is_some() {
         return Some(PaintedControl::BatteryEnergy);
     }
+    if crate::logic::volume_apps_switch_at(selected, width, x, y).is_some() {
+        return Some(PaintedControl::VolumeApps);
+    }
     if crate::logic::taskbar_switch_at(selected, width, x, y).is_some() {
         return Some(PaintedControl::TaskbarSwitch);
     }
@@ -79,6 +82,7 @@ pub(crate) fn switch_is_on(settings: &Settings, control: PaintedControl) -> Opti
         }
         PaintedControl::BatteryReceivers => Some(preferences.menubar.battery_receivers),
         PaintedControl::BatteryEnergy => Some(preferences.menubar.battery_energy),
+        PaintedControl::VolumeApps => Some(preferences.menubar.volume_apps),
         PaintedControl::TaskbarSwitch => Some(settings.taskbar_auto()),
         PaintedControl::DateTimeSwitch => Some(preferences.general.hour_24),
         PaintedControl::DateTimeAutoTime => Some(
@@ -125,13 +129,17 @@ pub(crate) fn switch_touch_for(settings: &Settings, control: PaintedControl) -> 
             let heights = card_heights(SECTION_MENUBAR, 0);
             Some(switch_touch(content_row(top, &heights, row.min(7), width)))
         }
-        PaintedControl::BatteryReceivers | PaintedControl::BatteryEnergy => {
+        PaintedControl::BatteryReceivers
+        | PaintedControl::BatteryEnergy
+        | PaintedControl::VolumeApps => {
             let top = battery_top()?;
             let heights = card_heights(SECTION_MENUBAR, 1);
             let index = if control == PaintedControl::BatteryReceivers {
                 2
-            } else {
+            } else if control == PaintedControl::BatteryEnergy {
                 3
+            } else {
+                4
             };
             Some(switch_touch(content_row(top, &heights, index, width)))
         }
