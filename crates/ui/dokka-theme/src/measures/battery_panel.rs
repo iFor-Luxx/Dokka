@@ -67,3 +67,46 @@ pub const DEVICES_TITLE: &str = "Dispositivos";
 pub const APPS_TITLE: &str = "Consumen mucha energía";
 pub const NO_APPS: &str = "Ninguna app consume mucha energía";
 pub const SETTINGS: &str = "Ajustes de Batería…";
+
+// Medidas de las filas de dos líneas y de los anillos de 64: no las usa el
+// panel de esta librería; quedan para las apps que dibujen las suyas.
+/// Aire dentro del cristal único.
+pub const PADDING: f32 = crate::measures::tray_glass::PADDING;
+/// Alto de la fila del título.
+pub const TITLE_HEIGHT: f32 = crate::measures::tray_glass::TITLE_HEIGHT;
+/// Separación entre el título y el contenido.
+pub const TITLE_GAP: f32 = 6.0;
+/// Tamaño del título y de las líneas pequeñas.
+pub const TITLE_SIZE: f32 = crate::measures::tray_glass::TITLE_SIZE;
+pub const PERCENT_SIZE: f32 = crate::measures::tray_glass::TITLE_SIZE;
+pub const RING_WIDTH: f32 = 6.0;
+/// Hueco entre columnas y entre filas de la rejilla.
+pub const RING_COLUMN_GAP: f32 = 8.0;
+pub const RING_ROW_GAP: f32 = 12.0;
+/// Aire entre el anillo y el porcentaje, y entre este y el detalle.
+pub const RING_PERCENT_GAP: f32 = 4.0;
+pub const RING_DETAIL_GAP: f32 = 2.0;
+/// Alto de cada línea bajo el anillo.
+pub const RING_PERCENT_HEIGHT: f32 = 16.0;
+pub const RING_DETAIL_HEIGHT: f32 = 14.0;
+/// Alto de cada fila de la lista y separación entre filas.
+pub const LIST_ROW_HEIGHT: f32 = 52.0;
+pub const LIST_ROW_GAP: f32 = 4.0;
+/// Círculo con el dibujo del aparato y lado del dibujo dentro.
+pub const LIST_CIRCLE: f32 = 34.0;
+pub const LIST_CIRCLE_ICON: f32 = 20.0;
+/// Lado cuadrado que contiene el icono de batería de la fila.
+pub const LIST_BATTERY_SIDE: f32 = 28.0;
+/// Aire entre el círculo y los textos, y entre textos y porcentaje.
+pub const LIST_TEXT_GAP: f32 = 10.0;
+/// Ancho reservado al porcentaje a la derecha: cabe "100%".
+pub const LIST_PERCENT_WIDTH: f32 = 44.0;
+/// Etiqueta de cada clase de aparato.
+pub const KIND_COMPUTER: &str = "Equipo";
+pub const KIND_MOUSE: &str = "Mouse";
+pub const KIND_KEYBOARD: &str = "Teclado";
+pub const KIND_HEADSET: &str = "Audífonos";
+pub const KIND_GAMEPAD: &str = "Mando";
+pub const KIND_OTHER: &str = "Accesorio";
+/// Línea cuando el aparato está cargando.
+pub const CHARGING_LABEL: &str = "Cargando";

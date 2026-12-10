@@ -17,6 +17,8 @@ publish = false
 
 [workspace.dependencies]
 dokka-animation = { path = "crates/engine/dokka-animation" }
+# Panel de batería importado como dependencia externa: sin copia en Dokka.
+dokka-battery-panel = { git = "https://github.com/iFor-Luxx/Dokka-Component.git", tag = "v0.1.0" }
 dokka-components = { path = "crates/ui/dokka-components" }
 dokka-config = { path = "crates/services/dokka-config" }
 dokka-contracts = { path = "crates/core/dokka-contracts" }
@@ -104,3 +106,11 @@ opt-level = 3
 opt-level = 3
 [profile.dev.package.dokka-theme]
 opt-level = 3
+
+# La librería de componentes usa la base de Dokka, no la suya: así sus tipos
+# (tema, escena, modelo, iconos) son los mismos que los nuestros.
+[patch."https://github.com/iFor-Luxx/Dokka-Component.git"]
+dokka-theme = { path = "crates/ui/dokka-theme" }
+dokka-icons = { path = "crates/ui/dokka-icons" }
+dokka-model = { path = "crates/core/dokka-model" }
+dokka-scene = { path = "crates/engine/dokka-scene" }

@@ -3,6 +3,7 @@ use std::sync::Arc;
 use dokka_components::background_panel::{BackgroundApp, BackgroundHit};
 use dokka_components::battery_panel::BatteryHit as BatteryPanelHit;
 use dokka_components::battery_panel::BatteryPanelIcons;
+use dokka_components::battery_panel::EnergyApp as PanelEnergyApp;
 use dokka_components::control_center_panel::ControlCenterIcons;
 use dokka_components::language_panel::{LanguageEntry, LanguageHit, LanguageIcons};
 use dokka_components::menu_panel::{MenuChecks, MenuChevrons};
@@ -47,7 +48,7 @@ pub struct Menubar {
     pub(crate) battery_icons: BatteryPanelIcons,
     pub(crate) batteries: Vec<DeviceBattery>,
     pub(crate) energy: EnergyState,
-    pub(crate) app_icons: Vec<Option<Arc<Bitmap>>>,
+    pub(crate) energy_apps: Vec<PanelEnergyApp>,
     pub(crate) battery_highlighted: Option<BatteryPanelHit>,
     pub(crate) app_name: String,
     pub(crate) clock: String,
@@ -152,7 +153,7 @@ impl Menubar {
             battery_icons: BatteryPanelIcons::new(&theme),
             batteries: Vec::new(),
             energy: EnergyState::default(),
-            app_icons: Vec::new(),
+            energy_apps: Vec::new(),
             battery_highlighted: None,
             chevrons: MenuChevrons::new(&theme),
             checks: MenuChecks::new(&theme),
