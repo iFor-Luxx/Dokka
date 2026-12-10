@@ -88,7 +88,10 @@ cierra el panel si otro primer plano llega por `Refresh` sin el cursor
 encima, sin quitarlo de debajo del cursor. `dock_fit.rs` pega la ventana
 al borde (margen 0) mientras una app ocupa la pantalla con auto-ocultado,
 para que el píxel 0 siga dentro de la ventana al volver; sin oclusión usa
-el margen habitual.
+el margen habitual. Los interruptores de Preferencias avanzan por fotogramas
+solo mientras alguna lente se mueve (`handle_frame.rs` con
+`tick_switches`, `is_animating` con `switches_animating`); en reposo no hay
+hilos ni bucles continuos.
 
 **No hace:** no contiene lógica. Se cierra con Ctrl+C.
 

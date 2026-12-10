@@ -50,6 +50,9 @@ geometría D2D combinada, sin imágenes; si no se puede crear, se ve sin ella).
 La pide la escena (`Scene.panel_shadow` para Preferencias, `Overlay.panel_shadow`
 o `Overlay.tile_shadow` para el buscador) con color, desenfoque y
 desplazamiento del tema; se actualiza al mover o redimensionar sin reconstruir.
+Los planos de la escena (`flat_panels`, como los interruptores de Preferencias)
+actualizan por fotograma tamaño, tinte, borde y radio sin reconstruir la ventana
+(`PanelLayer::update`; `matches` solo exige la misma cantidad).
 
 **No hace:** no decide qué dibujar ni crea ventanas. Las miniaturas siempre quedan por encima del resto.
 Todavía no se recupera si falla la tarjeta gráfica.

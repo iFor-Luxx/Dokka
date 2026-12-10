@@ -1,9 +1,9 @@
 use dokka_scene::Panel;
 use windows::UI::Composition::{
-    CompositionRoundedRectangleGeometry, Compositor, ContainerVisual, RectangleClip, ShapeVisual,
-    SpriteVisual,
+    CompositionColorBrush, CompositionRoundedRectangleGeometry, CompositionSpriteShape, Compositor,
+    ContainerVisual, RectangleClip, ShapeVisual, SpriteVisual,
 };
-use windows::core::Result;
+use windows::core::{Interface, Result};
 use windows_numerics::{Vector2, Vector3};
 
 use std::cell::Cell;
@@ -28,6 +28,9 @@ pub(crate) struct PanelLayer {
     /// Último tinte y radio de gota aplicados (solo gotas).
     pub(crate) last_liquid_tint: Cell<(u8, u8, u8, u8)>,
     pub(crate) last_liquid_radius: Cell<f32>,
+    /// Último borde y grosor aplicados (planos animados por fotograma).
+    pub(crate) last_border: Cell<(u8, u8, u8, u8)>,
+    pub(crate) last_border_width: Cell<f32>,
 }
 
 impl PanelLayer {
@@ -55,6 +58,8 @@ impl PanelLayer {
             last_outline: Cell::new((f32::NAN, f32::NAN)),
             last_liquid_tint: Cell::new((0, 0, 0, 0)),
             last_liquid_radius: Cell::new(f32::NAN),
+            last_border: Cell::new((0, 0, 0, 0)),
+            last_border_width: Cell::new(f32::NAN),
         })
     }
 
@@ -87,6 +92,8 @@ impl PanelLayer {
             last_outline: Cell::new((f32::NAN, f32::NAN)),
             last_liquid_tint: Cell::new((0, 0, 0, 0)),
             last_liquid_radius: Cell::new(f32::NAN),
+            last_border: Cell::new((0, 0, 0, 0)),
+            last_border_width: Cell::new(f32::NAN),
         })
     }
 
@@ -110,29 +117,46 @@ impl PanelLayer {
             last_outline: Cell::new((f32::NAN, f32::NAN)),
             last_liquid_tint: Cell::new((0, 0, 0, 0)),
             last_liquid_radius: Cell::new(f32::NAN),
+            last_border: Cell::new((0, 0, 0, 0)),
+            last_border_width: Cell::new(f32::NAN),
         })
     }
 
     pub(crate) fn update(&self, panel: &Panel) -> Result<()> {
         let bounds = panel.bounds;
+        let tint_key = (
+            panel.tint.red,
+            panel.tint.green,
+            panel.tint.blue,
+            panel.tint.alpha,
+        );
+        let border_key = (
+            panel.border.red,
+            panel.border.green,
+            panel.border.blue,
+            panel.border.alpha,
+        );
+        let outline = outline_size(panel);
         // Una pieza quieta no toca nada: cada ajuste obliga al compositor
-        // a repintar, como ya hace la sombra.
+        // a repintar, como ya hace la sombra. El interruptor cambia tinte,
+        // borde y radio por fotograma sin reconstruir.
         if self.last_offset.get() == (bounds.x, bounds.y)
             && self.last_size.get() == (bounds.width, bounds.height)
+            && self.last_outline.get() == outline
+            && self.last_liquid_tint.get() == tint_key
+            && self.last_border.get() == border_key
+            && self.last_liquid_radius.get() == panel.corner_radius
+            && self.last_border_width.get() == panel.border_width
         {
-            let outline = outline_size(panel);
-            if self.last_outline.get() == outline {
-                return Ok(());
-            }
-            self.tint_outline.SetSize(Vector2 {
-                X: outline.0,
-                Y: outline.1,
-            })?;
-            self.last_outline.set(outline);
             return Ok(());
         }
         self.last_offset.set((bounds.x, bounds.y));
         self.last_size.set((bounds.width, bounds.height));
+        self.last_outline.set(outline);
+        self.last_liquid_tint.set(tint_key);
+        self.last_border.set(border_key);
+        self.last_liquid_radius.set(panel.corner_radius);
+        self.last_border_width.set(panel.border_width);
         let offset = Vector3 {
             X: bounds.x,
             Y: bounds.y,
@@ -147,17 +171,46 @@ impl PanelLayer {
             glass.SetSize(size)?;
             clip.SetRight(size.X)?;
             clip.SetBottom(size.Y)?;
+            let radius = Vector2 {
+                X: panel.corner_radius,
+                Y: panel.corner_radius,
+            };
+            clip.SetTopLeftRadius(radius)?;
+            clip.SetTopRightRadius(radius)?;
+            clip.SetBottomLeftRadius(radius)?;
+            clip.SetBottomRightRadius(radius)?;
         }
         self.tint.SetOffset(offset)?;
         self.tint.SetSize(size)?;
         // Un panel escondido mide cero: restarle el borde daría un tamaño negativo,
         // que Windows rechaza y corta el resto del dibujo.
-        let outline = outline_size(panel);
+        let inset = panel.border_width / 2.0;
+        self.tint_outline
+            .SetOffset(Vector2 { X: inset, Y: inset })?;
         self.tint_outline.SetSize(Vector2 {
             X: outline.0,
             Y: outline.1,
         })?;
-        self.last_outline.set(outline);
+        self.tint_outline.SetCornerRadius(Vector2 {
+            X: (panel.corner_radius - inset).max(0.0),
+            Y: (panel.corner_radius - inset).max(0.0),
+        })?;
+        if let Ok(shapes) = self.tint.Shapes()
+            && let Ok(shape) = shapes.GetAt(0)
+            && let Ok(sprite) = shape.cast::<CompositionSpriteShape>()
+        {
+            if let Ok(fill) = sprite.FillBrush()
+                && let Ok(color) = fill.cast::<CompositionColorBrush>()
+            {
+                let _ = color.SetColor(windows_color(panel.tint));
+            }
+            if let Ok(stroke) = sprite.StrokeBrush()
+                && let Ok(color) = stroke.cast::<CompositionColorBrush>()
+            {
+                let _ = color.SetColor(windows_color(panel.border));
+            }
+            let _ = sprite.SetStrokeThickness(panel.border_width);
+        }
         Ok(())
     }
 }

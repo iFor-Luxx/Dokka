@@ -69,6 +69,8 @@ impl PanelLayer {
             last_outline: std::cell::Cell::new((f32::NAN, f32::NAN)),
             last_liquid_tint: std::cell::Cell::new((0, 0, 0, 0)),
             last_liquid_radius: std::cell::Cell::new(f32::NAN),
+            last_border: std::cell::Cell::new((0, 0, 0, 0)),
+            last_border_width: std::cell::Cell::new(f32::NAN),
         })
     }
 

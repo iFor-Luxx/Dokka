@@ -52,12 +52,9 @@ impl SceneLayers {
                 .all(|(style, panel)| *style == panel_style_of(panel))
             // Lo plano y el cristal van en listas distintas: un cambio de un
             // lado al otro reconstruye en vez de reutilizar el cristal.
+            // Los planos animados (interruptor en gota) cambian tinte, borde y
+            // radio por fotograma: `update` los aplica sin reconstruir.
             && self.flat_styles.len() == scene.flat_panels.len()
-            && self
-                .flat_styles
-                .iter()
-                .zip(&scene.flat_panels)
-                .all(|(style, panel)| *style == panel_style_of(panel))
             && self.dots.len() >= scene.dots.len()
             && self.dividers.len() >= scene.dividers.len()
             && self.cursors.len() >= scene.cursors.len()
@@ -87,6 +84,7 @@ impl SceneLayers {
         for (layer, panel) in self.flats.iter().zip(&scene.flat_panels) {
             layer.update(panel)?;
         }
+        self.flat_styles = scene.flat_panels.iter().map(panel_style_of).collect();
         if let (Some(layer), Some(panel)) = (&self.highlight, &scene.highlight) {
             layer.update(panel)?;
         }

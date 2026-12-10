@@ -43,5 +43,10 @@ pub(crate) fn handle_frame(
         crate::preview_safety::check_preview_cursor(session, surface);
         session.previews.advance(seconds);
     }
+    // El interruptor de Preferencias se hincha en gota y cruza solo mientras
+    // alguna lente se mueve; en reposo no pide fotogramas.
+    if session.settings.is_open() && session.settings.switches_animating() {
+        session.settings.tick_switches(seconds);
+    }
     Ok(())
 }

@@ -7,7 +7,7 @@ use dokka_theme::settings as measures;
 use super::drawings::CachedDrawings;
 use super::general::GeneralPage;
 use super::navigation::Navigation;
-use super::painted::{PaintedSettings, painted_drag, painted_reorder};
+use super::painted::{PaintedSettings, painted_drag, painted_reorder, painted_switches};
 use super::values::ContentValues;
 
 /// Ventana abierta o cerrada, zoom, hovers y dibujos creados una vez.
@@ -33,6 +33,10 @@ pub struct Settings {
     pub(crate) uninstall_available: bool,
     pub(crate) scroll: f32,
     pub(crate) datetime_edit: crate::datetime_edit::DateTimeEdit,
+    pub(crate) switches: Vec<(
+        super::painted::PaintedControl,
+        dokka_components::switch::Lens,
+    )>,
 }
 
 impl Default for Settings {
@@ -54,6 +58,7 @@ impl Default for Settings {
             uninstall_available: false,
             scroll: 0.0,
             datetime_edit: crate::datetime_edit::DateTimeEdit::default(),
+            switches: Vec::new(),
         }
     }
 }
@@ -74,6 +79,7 @@ impl Settings {
         self.values.control = None;
         self.values.drag = None;
         self.values.reorder = None;
+        self.switches.clear();
     }
 
     /// Cierra y limpia el estado de navegación: al volver a abrir empieza en
@@ -95,6 +101,7 @@ impl Settings {
         self.datetime_edit.manual_editing = false;
         self.datetime_edit.zone_open = false;
         self.datetime_edit.zone_scroll = 0;
+        self.switches.clear();
     }
 
     pub fn is_open(&self) -> bool {
@@ -237,6 +244,7 @@ impl Settings {
             manual_minute: self.datetime_edit.minute,
             zone_open: self.datetime_edit.zone_open,
             zone_scroll: self.datetime_edit.zone_scroll,
+            switches: painted_switches(&self.switches),
         }
     }
 

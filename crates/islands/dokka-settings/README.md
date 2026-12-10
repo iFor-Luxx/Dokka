@@ -115,11 +115,15 @@ de almacenamiento y la versión de Dokka viven en `storage_state.rs`; en qué
 punto está la actualización vive en `update_state.rs` (`set_update_status` la
 fija y `painted` la incluye para repintar); si el
 botón de desinstalar responde vive en `uninstall_state.rs`; la fecha
-viva de "Fecha y hora" vive en `values.rs` (`now`).
+viva de "Fecha y hora" vive en `values.rs` (`now`). Los interruptores se
+animan como en la librería (`motion/switches.rs`: una lente por interruptor
+activo de todas las páginas; al pulsar se hincha en gota, cruza y vuelve a ser
+sólido con `switch_animate` sobre los planos ya dibujados; la huella incluye
+su posición e hinchado para repintar solo mientras se mueven).
 
 **No hace:** no crea ventanas, no habla con Windows ni guarda en disco. Sin
-animaciones: la ventana aparece, cambia de sección y se arrastra sin
-transiciones. No mide la fuente. La navegación (sección, historial, búsqueda)
+animaciones salvo la gota del interruptor: la ventana aparece, cambia de sección y se arrastra sin
+transiciones. La gota falla sola y no pinta sombra propia. No mide la fuente. La navegación (sección, historial, búsqueda)
 vive en `navigation.rs` para que `state.rs` no crezca; el zoom (`zoomed`) y el
 ancho actual (`content_width`, desde `dokka-theme`) adaptan cabecera, tarjetas,
 controles y golpes sin duplicar código: con el tamaño normal el resultado es
