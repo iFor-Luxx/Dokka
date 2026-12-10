@@ -10,8 +10,9 @@ use crate::Menubar;
 impl Menubar {
     /// Franja de lado a lado con icono, app, fila derecha y hora; el menú,
     /// el calendario o el panel provisional va en `overlay` (nunca dos), el
-    /// menú de salidas del volumen o la galería del modo editar en `submenu`
-    /// encima del centro y las gotas en `lifted` con el mezclador en `clipped`.
+    /// menú de salidas quieto del volumen o la galería del modo editar en
+    /// `submenu` encima del centro, su gota en `menu_drop` mientras se mueve
+    /// y las gotas en `lifted` con el mezclador en `clipped`.
     pub fn scene(&self, bar_width: f32, screen_height: f32) -> Scene {
         let bar = Rect {
             x: 0.0,
@@ -66,7 +67,12 @@ impl Menubar {
             submenu: self
                 .gallery_overlay(bar_width, screen_height)
                 .or_else(|| self.volume_menu_overlay(bar_width, screen_height)),
-            menu_drop: None,
+            menu_drop: self.volume_menu_drop(Rect {
+                x: 0.0,
+                y: 0.0,
+                width: bar_width,
+                height: screen_height,
+            }),
             panel_shadow: None,
             opacity: 1.0,
             scale: 1.0,

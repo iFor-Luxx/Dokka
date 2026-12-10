@@ -12,7 +12,7 @@ use dokka_scene::{Overlay, Rect};
 use crate::motion::resistance;
 use crate::{Menubar, MenubarAction};
 
-use super::volume_menu::{DRAG, SHADOW, contains};
+use super::volume_menu::{DRAG, contains};
 
 impl Menubar {
     /// Botón abajo con el menú abierto: dentro lo deja pulsado, fuera lo cierra.
@@ -95,11 +95,12 @@ impl Menubar {
         Some(MenubarAction::VolumeSetAppOutput(app, choice))
     }
 
-    /// El menú como `submenu`: gota al abrir/cerrar, resaltado que se desliza
-    /// y flexión al pulsar.
+    /// El menú quieto como `submenu`: resaltado que se desliza y flexión
+    /// al pulsar. Mientras la gota se mueve va `None` y la gota va en
+    /// `scene.menu_drop` (`volume_menu_drop`).
     pub(crate) fn volume_submenu(&self, screen: Rect) -> Option<Overlay> {
         let menu = self.volume_menu.as_ref()?;
-        if !menu.drop.is_visible() {
+        if !menu.drop.is_visible() || !menu.drop.is_settled() {
             return None;
         }
         let theme = self.menu_theme();
@@ -112,24 +113,7 @@ impl Menubar {
             &rows,
             menu.highlighted,
         );
-        overlay.panel_shadow = Some(SHADOW);
-        if !menu.drop.is_settled() {
-            let trigger = self.menu_button(menu.app)?;
-            let frame = menu.drop.frame(trigger, bounds);
-            overlay.fused = vec![dokka_scene::FusedGlass {
-                members: Vec::new(),
-                outlines: vec![frame.outline],
-                look: dokka_scene::Panel {
-                    bounds,
-                    corner_radius: 20.0,
-                    border_width: 1.0,
-                    tint: theme.menu.background,
-                    border: theme.menu.border,
-                },
-                source: dokka_scene::GlassSource::Desktop,
-            }];
-            return Some(overlay);
-        }
+        overlay.panel_shadow = Some(Self::menu_shadow(&theme));
         if let (Some(highlight), Some(top)) = (overlay.highlight.as_mut(), menu.plate) {
             highlight.bounds.y = bounds.y + top;
         }

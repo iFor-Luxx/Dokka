@@ -11,7 +11,7 @@ use dokka_components::volume_panel::{
     volume_output_button, volume_output_menu_bounds, volume_output_rows,
 };
 use dokka_icons::{headphones, monitor, speakers};
-use dokka_scene::{Rect, Shadow};
+use dokka_scene::{DropdownDropFrame, DropdownDropMenu, Icon, IconImage, Rect, Shadow};
 
 use crate::Menubar;
 use crate::motion::{glide_plate, settle_flex};
@@ -57,10 +57,6 @@ impl VolumeOutputMenu {
         }
     }
 
-    pub(crate) fn hovering(&self) -> bool {
-        self.highlighted.is_some()
-    }
-
     /// Avanza la gota, el resaltado y la flexión; `true` si hay que repintar.
     pub(crate) fn tick(
         &mut self,
@@ -83,7 +79,11 @@ impl VolumeOutputMenu {
         let dropping = self.drop.tick(seconds);
         let gliding = glide_plate(&mut self.plate, top, seconds);
         let flexing = settle_flex(&mut self.flex, self.pushed_from.is_some(), seconds);
-        dropping || gliding || flexing
+        let moving = dropping || gliding || flexing;
+        if moving {
+            self.motion = self.motion.wrapping_add(1);
+        }
+        moving
     }
 
     /// `true` si el menú abierto cubre ese punto.
@@ -131,12 +131,72 @@ impl Menubar {
         Some(volume_output_menu_bounds(button, &rows, screen))
     }
 
-    /// Tema del menú compacto, de la librería.
+    /// Tema del menú compacto, de la librería: el cristal y el borde del
+    /// `dropdown` del tema, con los mismos valores.
     pub(crate) fn menu_theme(&self) -> dokka_theme::Theme {
         let mut theme = (*self.theme).clone();
-        theme.menu.background = dokka_scene::Color::rgba(255, 255, 255, 150);
-        theme.menu.border = dokka_scene::Color::rgba(0, 0, 0, 26);
+        theme.menu.background = theme.menu.dropdown_background;
+        theme.menu.border = theme.menu.dropdown_border;
         theme
+    }
+
+    /// Sombra de la gota del menú compacto, de la librería.
+    pub(crate) fn menu_shadow(theme: &dokka_theme::Theme) -> Shadow {
+        Shadow {
+            color: theme.menu.dropdown_shadow,
+            blur: dokka_theme::menu::DROPDOWN_SHADOW_BLUR,
+            offset: dokka_theme::menu::DROPDOWN_SHADOW_OFFSET,
+        }
+    }
+
+    /// Gota del menú a medio abrir o cerrar, para `scene.menu_drop`.
+    /// `None` con el menú quieto (va en el `submenu`) o sin menú visible.
+    /// Copia `OutputMenu::paint` de `demos/volume_panel/src/menu.rs`: el
+    /// botón que se apaga, la cara que viaja y el menú sin fondo propio.
+    pub(crate) fn volume_menu_drop(&self, screen: Rect) -> Option<DropdownDropMenu> {
+        let menu = self.volume_menu.as_ref()?;
+        if !menu.drop.is_visible() || menu.drop.is_settled() {
+            return None;
+        }
+        let theme = self.menu_theme();
+        let rows = self.menu_rows()?;
+        let bounds = self.volume_menu_bounds(screen)?;
+        let trigger = self.menu_button(menu.app)?;
+        let frame = menu.drop.frame(trigger, bounds);
+        let mut content = dropdown_menu(
+            &theme,
+            DropdownStyle::Compact,
+            bounds,
+            &rows,
+            menu.highlighted,
+        );
+        content.panel.tint.alpha = 0;
+        content.panel.border.alpha = 0;
+        content.panel_shadow = None;
+        Some(DropdownDropMenu {
+            trigger,
+            button: drop_button(&theme, trigger),
+            button_border: theme.menu.border,
+            face: drop_face(&theme, trigger),
+            frame: DropdownDropFrame {
+                outline: frame.outline,
+                center: frame.center,
+                lean: frame.lean,
+                glass_opacity: frame.glass_opacity,
+                face_opacity: frame.face_opacity,
+                face_scale: frame.face_scale,
+                face_blur: frame.face_blur,
+                content_opacity: frame.content_opacity,
+                content_scale: frame.content_scale,
+                content_blur: frame.content_blur,
+                content_origin: frame.content_origin,
+            },
+            menu: content,
+            glass_tint: theme.menu.background,
+            glass_border: theme.menu.border,
+            shadow: Self::menu_shadow(&theme),
+            flex: menu.flex,
+        })
     }
 
     /// Escape con el menú abierto: lo cierra con su gota.
@@ -144,6 +204,49 @@ impl Menubar {
         if let Some(menu) = self.volume_menu.as_mut() {
             menu.drop.set(false);
         }
+    }
+}
+
+/// Botón redondo del que sale la gota, como en la librería.
+fn drop_button(theme: &dokka_theme::Theme, trigger: Rect) -> Icon {
+    let side = dokka_theme::menu::DROPDOWN_DOTS_SIDE;
+    Icon {
+        x: trigger.x + (trigger.width - side) / 2.0,
+        y: trigger.y + (trigger.height - side) / 2.0,
+        side,
+        image: Some(IconImage::Drawing(std::sync::Arc::new(drop_face_drawing(
+            theme,
+        )))),
+        placeholder: theme.menu.background,
+        placeholder_radius: trigger.height / 2.0,
+    }
+}
+
+/// Lo que lleva el botón, viajando con la gota.
+fn drop_face(theme: &dokka_theme::Theme, trigger: Rect) -> Icon {
+    let side = dokka_theme::menu::DROPDOWN_DOTS_SIDE;
+    Icon {
+        x: trigger.x + (trigger.width - side) / 2.0,
+        y: trigger.y + (trigger.height - side) / 2.0,
+        side,
+        image: Some(IconImage::Drawing(std::sync::Arc::new(drop_face_drawing(
+            theme,
+        )))),
+        placeholder: theme.tray.clear,
+        placeholder_radius: 0.0,
+    }
+}
+
+/// Tres puntos del compacto de la librería.
+fn drop_face_drawing(theme: &dokka_theme::Theme) -> dokka_scene::Drawing {
+    dokka_scene::Drawing {
+        shapes: vec![dokka_scene::Shape::Glyph {
+            glyph: char::from(lucide_icons::Icon::Ellipsis),
+            x: 50.0,
+            y: 50.0,
+            size: 100.0,
+            color: theme.menu.text,
+        }],
     }
 }
 

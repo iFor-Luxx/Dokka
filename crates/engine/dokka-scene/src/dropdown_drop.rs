@@ -54,4 +54,6 @@ pub struct DropdownDropMenu {
     pub glass_border: Color,
     /// Sombra bajo la gota.
     pub shadow: Shadow,
+    /// Flexión al pulsar: escala y desplazamiento, como en el `submenu`.
+    pub flex: (f32, f32, f32),
 }

@@ -3,7 +3,8 @@
 //! Las gotas de `volume_panel_lenses` van a `scene.lifted` con la sombra del
 //! interruptor; su plano en el `overlay` queda a tamaño cero. El mezclador de
 //! `volume_mixer` va a `scene.clipped` recortado a su área. El menú de
-//! salidas va a `scene.submenu` como `dropdown_menu` compacto.
+//! salidas quieto va a `scene.submenu` como `dropdown_menu` compacto;
+//! mientras la gota se mueve va a `scene.menu_drop`.
 
 use std::sync::Arc;
 
@@ -141,9 +142,9 @@ impl Menubar {
 }
 
 /// Botón redondo con tres puntos, como el compacto de la librería.
-fn output_button_icon(theme: &dokka_theme::Theme, button: Rect, hovered: bool) -> Icon {
+pub(crate) fn output_button_icon(theme: &dokka_theme::Theme, button: Rect, hovered: bool) -> Icon {
     use dokka_scene::{Color, Drawing, Shape};
-    let mut tint = Color::rgba(255, 255, 255, 150);
+    let mut tint = theme.menu.dropdown_background;
     if hovered {
         tint = Color {
             alpha: tint.alpha.saturating_add(40),

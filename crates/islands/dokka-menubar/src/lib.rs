@@ -4,6 +4,8 @@ mod events;
 mod logic;
 mod motion;
 mod painted;
+mod painted_eq;
+mod painted_snapshot;
 mod state;
 mod view;
 
