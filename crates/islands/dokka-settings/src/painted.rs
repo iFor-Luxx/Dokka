@@ -110,6 +110,8 @@ pub struct PaintedSettings {
     /// Desplegable de zonas abierto y su desplazamiento.
     pub zone_open: bool,
     pub zone_scroll: usize,
+    /// Lentes en movimiento: control con su posición y su hinchado.
+    pub switches: Vec<(PaintedControl, OrderedF32, OrderedF32)>,
 }
 
 /// Fila arrastrada en la huella: hueco de origen, destino y altura.
@@ -152,4 +154,20 @@ pub(crate) fn painted_reorder(values: &ContentValues) -> Option<PaintedReorder> 
         target: drag.target(),
         height: OrderedF32(drag.current_y()),
     })
+}
+
+/// Huella de las lentes para repintar solo mientras se mueven.
+pub(crate) fn painted_switches(
+    switches: &[(PaintedControl, dokka_components::switch::Lens)],
+) -> Vec<(PaintedControl, OrderedF32, OrderedF32)> {
+    switches
+        .iter()
+        .map(|(control, lens)| {
+            (
+                *control,
+                OrderedF32(lens.position()),
+                OrderedF32(lens.lift()),
+            )
+        })
+        .collect()
 }

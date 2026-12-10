@@ -177,10 +177,12 @@ impl Settings {
             self.values_mut().control = None;
             self.values_mut().drag = None;
             self.values_mut().reorder = None;
+            self.switches.clear();
         }
     }
 
-    /// Botón abajo: si cae en un deslizador, lo agarra; si cae en una fila de
+    /// Botón abajo: si cae en un deslizador, lo agarra; si cae en un
+    /// interruptor, lo pulsa (empieza a hincharse); si cae en una fila de
     /// la barra fuera del interruptor, recuerda la fila para reordenar.
     pub fn press(&mut self, x: f32, y: f32) -> bool {
         let selected = self.selected();
@@ -212,17 +214,21 @@ impl Settings {
             };
             return true;
         }
+        if self.press_switch_at(x, y) {
+            return true;
+        }
         self.remember_reorder_press(x, y);
         false
     }
 
-    /// Movimiento con el botón abajo: sigue al deslizador o a la fila.
+    /// Movimiento con el botón abajo: sigue al deslizador, al tirador o a la fila.
     pub fn drag_to(&mut self, x: f32, y: f32) {
         self.pointer_moved(x, y);
+        self.drag_switches(x);
     }
 
-    /// Suelta el botón: si había un deslizador o una fila agarrados, emite
-    /// `Changed` una sola vez con el valor final; si no, resuelve el clic.
+    /// Suelta el botón: si había un deslizador, una lente o una fila agarrados,
+    /// emite una sola vez con el valor final; si no, resuelve el clic.
     pub fn release(&mut self, x: f32, y: f32) -> SettingsAction {
         let width = self.content_width();
         let general = self.general();
@@ -245,6 +251,9 @@ impl Settings {
             }
             self.values_mut().preferences = preferences;
             return SettingsAction::Changed(preferences);
+        }
+        if let Some(action) = self.finish_switch_release(x, y) {
+            return action;
         }
         if self.values().reorder.is_some() {
             let was_active = self.reorder_active();

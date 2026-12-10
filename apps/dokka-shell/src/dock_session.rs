@@ -240,6 +240,7 @@ impl DockSession {
             || self.menubar.is_control_moving()
             || (self.launchpad.is_open() && self.launchpad.is_moving())
             || (self.launchpad.is_open() && self.launchpad.is_zooming())
+            || (self.settings.is_open() && self.settings.switches_animating())
     }
 
     /// Guarda si la barra está oculta; quien la cambia recoloca con `resize`.

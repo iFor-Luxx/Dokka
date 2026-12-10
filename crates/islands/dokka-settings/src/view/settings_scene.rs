@@ -103,6 +103,8 @@ pub fn settings_scene(theme: &Theme, settings: &mut Settings) -> Scene {
         filtered_hover(theme, selected, settings.hovered(), &order),
     ];
     flats.extend(content.flats);
+    // La gota del interruptor crece sobre los planos ya dibujados.
+    settings.animate_switches(theme, &mut flats);
     let cursors = vec![settings_search_cursor(
         theme.settings.search_text,
         search,
