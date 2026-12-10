@@ -88,7 +88,7 @@ pub(crate) const ROLE_MULTIMEDIA: i32 = 1;
 
 // SAFETY: firmas ABI de `combase.dll` copiadas de la documentación pública;
 // solo se llaman con punteros válidos desde bloques con su propio `SAFETY`.
-#[link(name = "combase")]
+#[link(name = "combase", kind = "raw-dylib")]
 unsafe extern "system" {
     pub(crate) fn WindowsCreateString(src: *const u16, len: u32, out: *mut *mut c_void) -> HRESULT;
     pub(crate) fn WindowsDeleteString(handle: *mut c_void) -> HRESULT;
